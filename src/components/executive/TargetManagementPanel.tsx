@@ -474,16 +474,16 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
       {/* Top Banner & Header */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-card-pad sm:p-card-pad-lg">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-emerald-900 text-white flex items-center justify-center shrink-0 shadow-md">
-              <Target className="w-6 h-6 text-[#F59E0B]" />
+          <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-900 text-white flex items-center justify-center shrink-0 shadow-md">
+              <Target className="w-5 h-5 sm:w-6 sm:h-6 text-[#F59E0B]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">
                   Annual LGA Target Management & Approval
                 </h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
                   Live Supabase Layer
                 </span>
               </div>
@@ -493,11 +493,11 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full md:w-auto">
             <button
               onClick={loadTargets}
               disabled={isLoading}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+              className="flex-1 sm:flex-initial justify-center px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-emerald-700' : ''}`} />
               <span>Refresh</span>
@@ -509,7 +509,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   resetForm();
                   setIsCreateModalOpen(true);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#F59E0B]" />
                 <span>Define Annual Target</span>
@@ -550,7 +550,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
         )}
 
         {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-card-gap mt-5 pt-5 border-t border-slate-100">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-card-gap mt-5 pt-5 border-t border-slate-100">
           <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-3">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
               Total Targets
@@ -898,18 +898,18 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
 
       {/* Target Creation / Edit Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl my-8 overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-5 sm:p-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-[#F59E0B]">
-                  <Target className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden">
+            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-4 sm:p-6 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-[#F59E0B] shrink-0">
+                  <Target className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-black tracking-tight text-white">
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-black tracking-tight text-white truncate">
                     {editingTarget ? 'Edit Target Definition' : 'Define New Annual Target'}
                   </h3>
-                  <p className="text-xs text-emerald-200">
+                  <p className="text-[11px] sm:text-xs text-emerald-200">
                     Saves to public.hcd_indicator_targets in draft status pending executive approval.
                   </p>
                 </div>
@@ -919,13 +919,13 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   setIsCreateModalOpen(false);
                   resetForm();
                 }}
-                className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveTarget} className="p-6 space-y-5">
+            <form onSubmit={handleSaveTarget} className="p-4 sm:p-6 space-y-5 overflow-y-auto flex-1">
               {formError && (
                 <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -991,7 +991,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
               {/* Indicator Detail Drawer */}
               {selectedFormIndicator && (
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-extrabold text-slate-900">
                       {selectedFormIndicator.indicator_code}: {selectedFormIndicator.indicator_name}
                     </span>
@@ -1002,7 +1002,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   <p className="text-[11px] text-slate-600 leading-relaxed">
                     <strong>Definition:</strong> {selectedFormIndicator.definition}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-200">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-200">
                     <div>
                       <span className="font-bold text-slate-700 block">Unit:</span>
                       <span>{selectedFormIndicator.measurement_unit}</span>
@@ -1191,14 +1191,14 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
+              <div className="pt-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     setIsCreateModalOpen(false);
                     resetForm();
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -1206,7 +1206,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -1228,24 +1228,24 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
 
       {/* Target Details / Approval History Modal */}
       {viewingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
-            <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#F59E0B]" />
-                <h3 className="font-extrabold text-sm text-white">Target Approval & Metadata</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[94dvh] flex flex-col overflow-hidden">
+            <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ShieldCheck className="w-5 h-5 text-[#F59E0B] shrink-0" />
+                <h3 className="font-extrabold text-sm text-white truncate">Target Approval & Metadata</h3>
               </div>
               <button
                 onClick={() => setViewingTarget(null)}
-                className="text-white/70 hover:text-white p-1"
+                className="text-white/70 hover:text-white p-1 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs text-slate-700">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between">
+            <div className="p-4 sm:p-6 space-y-4 text-xs text-slate-700 overflow-y-auto flex-1">
+              <div className="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-black text-slate-900 text-sm">
                     {viewingTarget.lga_name} — {viewingTarget.indicator_code}
                   </span>
@@ -1259,7 +1259,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                     {viewingTarget.target_status}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-slate-200">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-[11px] pt-2 border-t border-slate-200">
                   <div>
                     <span className="text-slate-400 block">Reporting Year:</span>
                     <strong className="text-slate-800">{viewingTarget.reporting_year}</strong>
@@ -1282,7 +1282,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
               {/* Approval Metadata */}
               <div className="space-y-2 border-t border-slate-100 pt-3">
                 <span className="font-bold text-slate-900 block">Governance Audit Trail</span>
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-[11px] text-slate-600">
                   <div>
                     <span className="text-slate-400 block">Created By:</span>
                     <span className="font-mono text-[10px] truncate block">{viewingTarget.created_by || 'System'}</span>

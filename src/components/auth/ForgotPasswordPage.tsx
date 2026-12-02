@@ -52,7 +52,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
     <div className="min-h-[calc(100vh-8rem)] py-dashboard-y px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col justify-center items-center bg-[#F6F8F7]">
       <div className="w-full max-w-md">
         {/* Navigation Breadcrumb / Return */}
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <button
             onClick={() => onNavigate('/sign-in')}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 hover:text-emerald-700 transition-colors cursor-pointer"
@@ -72,16 +72,16 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
         {/* Card Container */}
         <div className="bg-white rounded-2xl shadow-xl border border-[#E2E8E5] overflow-hidden">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-6 sm:p-7 relative overflow-hidden">
-            <div className="flex items-center gap-3.5 mb-2">
+          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-4 sm:p-7 relative overflow-hidden">
+            <div className="flex items-center gap-3 sm:gap-3.5 mb-2">
               <div className="p-1.5 rounded-xl bg-white border border-[#D97706]/50 shadow-xs shrink-0">
                 <HcdLogo className="w-8 h-8 object-contain" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   Credential Recovery
                 </span>
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-tight">
                   Recover Account Access
                 </h1>
               </div>
@@ -92,7 +92,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           </div>
 
           {/* Form Content */}
-          <div className="p-6 sm:p-7 space-y-5">
+          <div className="p-4 sm:p-7 space-y-4 sm:space-y-5">
             {errorMessage && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium flex items-start gap-2.5 animate-in fade-in">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />

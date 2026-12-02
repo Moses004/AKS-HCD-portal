@@ -1,11 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 import { repairActivityMediaMetadata } from '../src/services/mediaService';
 
-const SUPABASE_URL = 'https://refjawgovrmsyigtcfdl.supabase.co';
-const ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlZmphd2dvdnJtc3lpZ3RjZmRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzODk4ODMsImV4cCI6MjEwNjk2NTg4M30.NJvqlQZVvfn8xfW_FimNWoKy-51Weu-35YqwB6EVBNs';
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  '';
 
-const client = createClient(SUPABASE_URL, ANON_KEY);
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  throw new Error(
+    'Missing SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY) environment variables.'
+  );
+}
+
+const client = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function inspectAndRepairMedia() {
   console.log('--- Inspecting live activities in Supabase ---');

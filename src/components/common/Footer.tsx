@@ -1,15 +1,16 @@
 import React from 'react';
 import { ALL_31_LGAS } from '../../data/lgas';
 import { HcdLogo } from './Logos';
-import { ShieldCheck, MapPin, Database, Award, ArrowUpRight } from 'lucide-react';
+import { ShieldCheck, MapPin, Mail, FileSpreadsheet, ArrowUpRight } from 'lucide-react';
 
 import { useData } from '../../context/DataContext';
 
 interface FooterProps {
   onSelectLga?: (lgaId: string) => void;
+  onNavigate?: (route: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectLga }) => {
+export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
   const { pillars } = useData();
 
   return (
@@ -36,9 +37,23 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga }) => {
             <p className="text-xs text-emerald-200/80 leading-relaxed">
               Unified digital infrastructure aggregating, measuring, and verifying human capacity investments across all 31 Local Government Areas in alignment with the ARISE Agenda.
             </p>
-            <div className="flex items-center gap-2 text-xs text-emerald-300">
-              <MapPin className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span>Government House, Uyo, Akwa Ibom State</span>
+            <div className="space-y-2 pt-1 text-xs text-emerald-300">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+                <span>Government House, Uyo, Akwa Ibom State</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+                <a
+                  href="mailto:hcd.support@akwaibomstate.gov.ng"
+                  className="hover:text-white underline decoration-emerald-500/50 underline-offset-2 transition-colors break-all"
+                >
+                  hcd.support@akwaibomstate.gov.ng
+                </a>
+              </div>
+              <p className="text-[11px] text-emerald-200/75 leading-relaxed">
+                Citizen Helpdesk &amp; Transparency Desk · Mon–Fri, 8:00 AM – 4:00 PM WAT
+              </p>
             </div>
           </div>
 
@@ -97,6 +112,19 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga }) => {
                 LGA contributors cannot mutate peer council datasets. All published metrics require State Cabinet sign-off.
               </p>
             </div>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/reports')}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-white/10 hover:bg-[#D97706] text-white text-xs font-semibold border border-emerald-700/50 hover:border-[#D97706] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <span>Reports &amp; Data Export Centre</span>
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            )}
           </div>
         </div>
 

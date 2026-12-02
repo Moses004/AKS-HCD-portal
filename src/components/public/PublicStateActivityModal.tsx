@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StateHCDActivity,
   StateHCDPublicActionItem,
@@ -21,6 +21,8 @@ import {
   Sparkles,
   MapPin,
   FileText,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { HcdLogo } from '../common/Logos';
 import { exportStateActivitySinglePdfDossier } from '../../utils/reportLogoHelper';
@@ -36,6 +38,23 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
   actionItems,
   onClose,
 }) => {
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    setCopiedLink(false);
+  }, [activity?.id]);
+
+  useEffect(() => {
+    if (!activity) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activity, onClose]);
+
   if (!activity) return null;
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -45,9 +64,25 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
     window.print();
   };
 
+  const handleCopyShareLink = async () => {
+    const shareUrl = `${window.location.origin}/?state-activity=${encodeURIComponent(activity.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 3000);
+    } catch {
+      // Fallback handled silently if clipboard permissions blocked
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 my-4 sm:my-8">
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="state-activity-modal-title"
+    >
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[94dvh] overflow-y-auto shadow-2xl border border-slate-200 my-2 sm:my-6">
         {/* Sticky Header */}
         <div className="sticky top-0 z-10 print-keep-header bg-white border-b border-slate-200 p-4 sm:p-5 flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -67,14 +102,19 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                   {STATE_CATEGORY_LABELS[activity.category]}
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+              <h2
+                id="state-activity-modal-title"
+                className="text-base sm:text-lg font-black text-slate-900 leading-snug"
+              >
                 {activity.title}
               </h2>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close state activity dialog"
             className="no-print p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
             title="Close dialog"
           >
@@ -263,8 +303,9 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
 
         {/* Modal Footer */}
         <div className="sticky bottom-0 no-print bg-white border-t border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => void exportStateActivitySinglePdfDossier(activity, associatedActions)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
             >
@@ -272,15 +313,29 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
               <span>Download PDF Dossier</span>
             </button>
             <button
+              type="button"
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Dossier Brief</span>
             </button>
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors cursor-pointer shadow-xs"
+            >
+              {copiedLink ? (
+                <Check className="w-3.5 h-3.5 text-emerald-700" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5 text-emerald-700" />
+              )}
+              <span>{copiedLink ? 'Share Link Copied' : 'Copy Share Link'}</span>
+            </button>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
           >

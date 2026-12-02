@@ -331,33 +331,33 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
       {/* Header Banner */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-card-pad sm:p-card-pad-lg overflow-hidden relative">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                 Pillar: HCD Settings (agriculture)
               </span>
               <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                Live 4-Setting Initiative Infrastructure
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>Live 4-Setting Initiative Infrastructure</span>
               </span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight">
               HCD Settings: Strategic Initiative Performance
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed break-words">
               Monitoring distinct human capital development initiatives delivered across four strategic frontline settings: 
               <strong> Homes</strong>, <strong>Communities</strong>, <strong>Learning Institutions</strong>, and <strong>Workplaces</strong>. 
-              Authoritative results powered by <code className="font-mono text-emerald-900 bg-emerald-50 px-1 py-0.2 rounded text-[11px]">public.hcd_lga_target_performance</code>.
+              Authoritative results powered by <code className="font-mono text-emerald-900 bg-emerald-50 px-1 py-0.2 rounded text-[11px] break-all">public.hcd_lga_target_performance</code>.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
             <button
               onClick={loadPerformanceData}
               disabled={isLoading}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+              className="flex-1 sm:flex-initial justify-center px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-emerald-700' : ''}`} />
               <span>Refresh View</span>
@@ -366,9 +366,9 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
             {onRecordInitiative && (
               <button
                 onClick={() => onRecordInitiative()}
-                className="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+                <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <span>Record HCD Initiative</span>
               </button>
             )}
@@ -475,12 +475,12 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
       </div>
 
       {/* KPI Summary Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
         <div className="bg-white border border-slate-200 rounded-xl p-card-pad-sm sm:p-card-pad shadow-xs">
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
             Approved Targets Total
           </span>
-          <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
+          <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono mt-1 block">
             {summaryTotals.hasAnyTarget ? summaryTotals.totalTarget : '—'}
           </span>
           <span className="text-[10px] text-slate-500 mt-0.5 block">
@@ -539,13 +539,13 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
               className={`bg-gradient-to-br ${card.bgGradient} rounded-2xl border ${card.accentColor} p-card-pad shadow-xs flex flex-col justify-between space-y-4`}
             >
               {/* Card Header */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-white shadow-xs border border-slate-200 shrink-0">
+              <div className="flex flex-wrap items-start justify-between gap-2.5">
+                <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-white shadow-xs border border-slate-200 shrink-0">
                     {card.icon}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <span className="text-[11px] font-black uppercase tracking-wider text-slate-900 font-mono">
                         {card.indicatorCode}
                       </span>
@@ -553,7 +553,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
                         Setting: {card.setting}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 mt-1 leading-snug">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-1 leading-snug">
                       {card.title}
                     </h3>
                   </div>
@@ -566,7 +566,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
               </div>
 
               {/* Key Metrics Grid */}
-              <div className="grid grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs rounded-xl p-3 border border-slate-200/80">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs rounded-xl p-3 border border-slate-200/80">
                 {/* Approved Baseline */}
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -623,7 +623,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="text-[10px] text-slate-500 italic">
                     {rateInfo.helper}
                   </span>

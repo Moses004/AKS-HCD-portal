@@ -73,16 +73,26 @@ const resilientSupabaseFetch: typeof fetch = async (input, init) => {
   }
 };
 
+const isProdBuild = (): boolean => {
+  try {
+    return Boolean(typeof import.meta !== 'undefined' && (import.meta as any).env?.PROD);
+  } catch {
+    return false;
+  }
+};
+
 export const getSupabaseAnonKey = (): string => {
   return (
     getEnvVar('VITE_SUPABASE_ANON_KEY') ||
-    (typeof localStorage !== 'undefined' ? localStorage.getItem(RUNTIME_ANON_KEY_STORAGE) : null) ||
+    (!isProdBuild() && typeof localStorage !== 'undefined'
+      ? localStorage.getItem(RUNTIME_ANON_KEY_STORAGE)
+      : null) ||
     DEFAULT_SUPABASE_ANON_KEY
   );
 };
 
 export const setRuntimeAnonKey = (key: string): void => {
-  if (typeof localStorage === 'undefined') return;
+  if (isProdBuild() || typeof localStorage === 'undefined') return;
   resetSupabaseReachability();
   supabaseInstance = null;
   if (key) {

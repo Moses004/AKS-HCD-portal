@@ -456,15 +456,15 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
     <div className="space-y-subsection">
       {/* Top Analytical Overview Strip - STRICTLY REAL DATABASE AGGREGATES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 shrink-0">
-            <TrendingUp className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-800 shrink-0">
+            <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Active Database Records
             </div>
-            <div className="text-2xl font-black text-slate-900 font-mono flex items-baseline gap-1.5 mt-0.5">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono flex flex-wrap items-baseline gap-1.5 mt-0.5">
               <span>{published.length}</span>
               <span className="text-xs font-semibold text-emerald-700 font-sans">Published</span>
             </div>
@@ -474,15 +474,15 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
-            <Sparkles className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
+            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Verified Beneficiaries
             </div>
-            <div className="text-2xl font-black text-slate-900 font-mono flex items-baseline gap-1.5 mt-0.5">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono flex flex-wrap items-baseline gap-1.5 mt-0.5">
               <span>{totalBeneficiaries.toLocaleString()}</span>
               <span className="text-xs font-semibold text-amber-700 font-sans">Citizens</span>
             </div>
@@ -492,15 +492,15 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0">
-            <Building2 className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0">
+            <Building2 className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Reporting LGAs
             </div>
-            <div className="text-2xl font-black text-slate-900 font-mono mt-0.5 flex items-baseline gap-1.5">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono mt-0.5 flex flex-wrap items-baseline gap-1.5">
               <span>{activeReportingLgas} / 31</span>
               <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-sans">
                 {((activeReportingLgas / 31) * 100).toFixed(0)}%
@@ -512,21 +512,21 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-purple-800 shrink-0">
-            <Layers className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-card-pad-sm sm:p-card-pad shadow-xs flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-100 flex items-center justify-center text-purple-800 shrink-0">
+            <Layers className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Active Strategic Pillars
             </div>
-            <div className="text-2xl font-black text-slate-900 font-mono mt-0.5 flex items-baseline gap-1.5">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono mt-0.5 flex flex-wrap items-baseline gap-1.5">
               <span>{activePillarsCount} / {pillars.length || 6}</span>
               <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full font-sans">
                 ARISE
               </span>
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5 truncate max-w-xs" title={pillars.map((p) => p.display_name).join(', ')}>
+            <div className="text-[11px] text-slate-500 mt-0.5 truncate" title={pillars.map((p) => p.display_name).join(', ')}>
               {pillars.map((p) => p.display_name).join(', ')}
             </div>
           </div>
@@ -538,16 +538,16 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
       {/* ========================================================================= */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-card-pad sm:p-card-pad-lg space-y-subsection">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-200">
                 Monthly Trend Analysis
               </span>
               <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                <Calendar className="w-3.5 h-3.5" /> Live Database Horizon ({historicalMonthly.length} Months Logged)
+                <Calendar className="w-3.5 h-3.5 shrink-0" /> Live Database Horizon ({historicalMonthly.length} Months Logged)
               </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mt-1">
+            <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight mt-1 break-words">
               Monthly Capacity Building Activity Growth Across the 31 LGAs
             </h3>
             <p className="text-xs text-slate-500 max-w-2xl mt-0.5">
@@ -556,12 +556,12 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           </div>
 
           {/* Controls Bar for Monthly Chart */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             {/* Metric Toggle */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
+            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
               <button
                 onClick={() => setMonthlyMetric('activities')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyMetric === 'activities'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -571,7 +571,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyMetric('beneficiaries')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyMetric === 'beneficiaries'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -581,7 +581,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyMetric('budget')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyMetric === 'budget'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -592,10 +592,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             </div>
 
             {/* Velocity vs Cumulative Toggle */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
+            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
               <button
                 onClick={() => setMonthlyTrajectory('velocity')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyTrajectory === 'velocity'
                     ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -605,7 +605,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyTrajectory('cumulative')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyTrajectory === 'cumulative'
                     ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -693,16 +693,16 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
 
         {/* Statistical Estimation Notice when Forecast is Active */}
         {forecastAnalysis && showForecast && (
-          <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs text-amber-900 flex items-center justify-between gap-3 animate-in fade-in">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-700 shrink-0" />
+          <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+            <div className="flex items-start sm:items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
               <span>
                 <strong>Statistical Forecast Engaged:</strong> Dashed green curve and upcoming months are OLS linear regression mathematical models ({forecastAnalysis.equation}) extrapolated from historical trends. Solid lines represent verified database records.
               </span>
             </div>
             <button
               onClick={() => setShowForecast(false)}
-              className="px-2.5 py-1 bg-amber-200/70 hover:bg-amber-200 text-amber-950 font-semibold rounded-lg text-[11px] shrink-0 transition-colors"
+              className="self-start sm:self-auto px-2.5 py-1 bg-amber-200/70 hover:bg-amber-200 text-amber-950 font-semibold rounded-lg text-[11px] shrink-0 transition-colors"
             >
               Hide Projection
             </button>
@@ -724,14 +724,14 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           <>
             {/* OLS REGRESSION PANEL IF 2+ MONTHS EXIST */}
             {forecastAnalysis && showForecast && (
-              <div className="bg-gradient-to-br from-emerald-50/90 via-slate-50 to-emerald-50/40 rounded-2xl p-5 border border-emerald-200/90 shadow-xs space-y-4">
+              <div className="bg-gradient-to-br from-emerald-50/90 via-slate-50 to-emerald-50/40 rounded-2xl p-4 sm:p-5 border border-emerald-200/90 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100/90 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-xs">
+                  <div className="flex items-start sm:items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-xs shrink-0">
                       <Calculator className="w-4 h-4" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-black text-slate-900 text-sm tracking-tight">
                           Next Quarter Trend Forecast: Linear Regression Model (OLS)
                         </span>
@@ -753,7 +753,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 </div>
 
                 {/* 4 Analytical KPI Metric Blocks */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div className="bg-white rounded-xl p-3.5 border border-emerald-100/80 shadow-2xs">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                       Next Qtr Projected Output
@@ -817,23 +817,24 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             )}
 
             {/* Recharts Line Chart Container */}
-            <div className="w-full h-80 sm:h-96">
+            <div className="w-full h-64 sm:h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={monthlyData}
-                  margin={{ top: 15, right: 30, left: 10, bottom: 15 }}
+                  margin={{ top: 12, right: 12, left: -10, bottom: 12 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                   <XAxis
                     dataKey="month"
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 10, fill: '#64748b' }}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
                   />
                   <YAxis
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    width={44}
+                    tick={{ fontSize: 10, fill: '#64748b' }}
                     tickFormatter={formatYAxisNumber}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
@@ -845,7 +846,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                         const isForecastPoint = rowData?.isForecast;
 
                         return (
-                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs min-w-[250px] space-y-2">
+                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs w-[min(calc(100vw-40px),275px)] space-y-2">
                             <div className="font-bold text-[#F59E0B] border-b border-slate-700 pb-1.5 flex items-center justify-between">
                               <span>{label}</span>
                               {isForecastPoint ? (
@@ -988,16 +989,16 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
       {/* ========================================================================= */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-card-pad sm:p-card-pad-lg space-y-subsection">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
                 Multi-Year Strategic Progress
               </span>
               <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                <BarChart2 className="w-3.5 h-3.5" /> Longitudinal Database Horizon
+                <BarChart2 className="w-3.5 h-3.5 shrink-0" /> Longitudinal Database Horizon
               </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight mt-1">
+            <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight mt-1 break-words">
               Year-over-Year (YoY) Human Capital Development Progress Across the 31 LGAs
             </h3>
             <p className="text-xs text-slate-500 max-w-2xl mt-0.5">
@@ -1006,11 +1007,11 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           </div>
 
           {/* Controls Bar for YoY Chart */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
               <button
                 onClick={() => setYoyViewMode('pillars')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   yoyViewMode === 'pillars'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1020,7 +1021,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setYoyViewMode('districts')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   yoyViewMode === 'districts'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1030,7 +1031,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setYoyViewMode('lgaCoverage')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   yoyViewMode === 'lgaCoverage'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1041,10 +1042,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             </div>
 
             {yoyViewMode !== 'lgaCoverage' && (
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
+              <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
                 <button
                   onClick={() => setYoyMetric('beneficiaries')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                     yoyMetric === 'beneficiaries'
                       ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
@@ -1054,7 +1055,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 </button>
                 <button
                   onClick={() => setYoyMetric('projects')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                     yoyMetric === 'projects'
                       ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
@@ -1084,24 +1085,25 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 </span>
               </div>
             )}
-            <div className="w-full h-80 sm:h-96">
+            <div className="w-full h-64 sm:h-96">
             <ResponsiveContainer width="100%" height="100%">
               {yoyViewMode === 'pillars' ? (
                 <LineChart
                   data={yoyDataByPillars}
-                  margin={{ top: 15, right: 30, left: 0, bottom: 15 }}
+                  margin={{ top: 12, right: 12, left: -10, bottom: 12 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                   <XAxis
                     dataKey="year"
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b', fontWeight: 600 }}
+                    tick={{ fontSize: 10, fill: '#64748b', fontWeight: 600 }}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
                   />
                   <YAxis
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    width={44}
+                    tick={{ fontSize: 10, fill: '#64748b' }}
                     tickFormatter={formatYAxisNumber}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
@@ -1110,7 +1112,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs min-w-[240px] space-y-2">
+                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs w-[min(calc(100vw-40px),275px)] space-y-2">
                             <div className="font-bold text-[#F59E0B] border-b border-slate-700 pb-1.5 flex items-center justify-between">
                               <span>{label}</span>
                               <span className="text-[10px] text-emerald-300 font-mono">
@@ -1208,19 +1210,20 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               ) : yoyViewMode === 'districts' ? (
                 <LineChart
                   data={yoyDataByDistricts}
-                  margin={{ top: 15, right: 30, left: 0, bottom: 15 }}
+                  margin={{ top: 12, right: 12, left: -10, bottom: 12 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                   <XAxis
                     dataKey="year"
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b', fontWeight: 600 }}
+                    tick={{ fontSize: 10, fill: '#64748b', fontWeight: 600 }}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
                   />
                   <YAxis
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    width={44}
+                    tick={{ fontSize: 10, fill: '#64748b' }}
                     tickFormatter={formatYAxisNumber}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
@@ -1229,7 +1232,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs min-w-[240px] space-y-2">
+                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs w-[min(calc(100vw-40px),275px)] space-y-2">
                             <div className="font-bold text-[#F59E0B] border-b border-slate-700 pb-1.5 flex items-center justify-between">
                               <span>{label}</span>
                               <span className="text-[10px] text-emerald-300 font-mono">
@@ -1299,19 +1302,20 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               ) : (
                 <LineChart
                   data={yoyLgaCoverageData}
-                  margin={{ top: 15, right: 30, left: 0, bottom: 15 }}
+                  margin={{ top: 12, right: 12, left: -10, bottom: 12 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                   <XAxis
                     dataKey="year"
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b', fontWeight: 600 }}
+                    tick={{ fontSize: 10, fill: '#64748b', fontWeight: 600 }}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
                   />
                   <YAxis
                     stroke="#64748b"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    width={40}
+                    tick={{ fontSize: 10, fill: '#64748b' }}
                     tickLine={false}
                     axisLine={{ stroke: '#cbd5e1' }}
                   />
@@ -1319,7 +1323,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs min-w-[220px] space-y-2">
+                          <div className="bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-xl shadow-xl border border-slate-700 text-xs w-[min(calc(100vw-40px),250px)] space-y-2">
                             <div className="font-bold text-[#F59E0B] border-b border-slate-700 pb-1.5">
                               {label}
                             </div>
@@ -1370,14 +1374,14 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
         </div>
       )}
 
-        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start justify-between gap-3 text-xs text-slate-600">
+        <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs text-slate-600">
           <div className="flex items-start gap-2">
             <Layers className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
             <span>
               <strong>Real-Time Data Ledger Integrity:</strong> All metrics, percentages, and regressions reflect verified entries in the cloud database. Synthetic extrapolations are strictly disengaged to preserve official audit compliance.
             </span>
           </div>
-          <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded">
+          <span className="self-start sm:self-auto shrink-0 font-mono text-[11px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded">
             Live Streamed
           </span>
         </div>

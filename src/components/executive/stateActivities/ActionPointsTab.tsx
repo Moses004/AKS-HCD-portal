@@ -145,18 +145,18 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
             <button
               onClick={handleExportCsv}
               disabled={filteredItems.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-40"
+              className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
             </button>
             <button
               onClick={() => onOpenCreateActionModal()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Action Point</span>
@@ -343,16 +343,16 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
 
       {/* Complete Action Modal */}
       {completingItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[94dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <h4 className="font-bold text-slate-900 text-sm">Mark Action Point as Completed</h4>
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <h4 className="font-bold text-slate-900 text-sm truncate">Mark Action Point as Completed</h4>
               </div>
               <button
                 onClick={() => setCompletingItem(null)}
-                className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -360,7 +360,7 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
 
             <div>
               <p className="text-xs font-semibold text-slate-700">Action:</p>
-              <p className="text-xs text-slate-900 font-bold mt-0.5">{completingItem.action_title}</p>
+              <p className="text-xs text-slate-900 font-bold mt-0.5 break-words">{completingItem.action_title}</p>
               <p className="text-[11px] text-slate-500 mt-1">
                 Responsible MDA: {completingItem.responsible_institution}
               </p>
@@ -385,12 +385,12 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setCompletingItem(null)}
                 disabled={isSubmittingCompletion}
-                className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                className="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -398,7 +398,7 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
                 type="button"
                 onClick={handleCompleteSubmit}
                 disabled={isSubmittingCompletion}
-                className="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="w-full sm:w-auto justify-center px-4 py-2 sm:py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Confirm Completion</span>

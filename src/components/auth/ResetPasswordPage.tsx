@@ -282,7 +282,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
     <div className="min-h-[calc(100vh-8rem)] py-dashboard-y px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col justify-center items-center bg-[#F6F8F7]">
       <div className="w-full max-w-lg">
         {/* Navigation Breadcrumb / Return */}
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => onNavigate('/sign-in')}
@@ -300,16 +300,16 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
         {/* Card Container */}
         <div className="bg-white rounded-2xl shadow-xl border border-[#E2E8E5] overflow-hidden">
           {/* Header Banner with Akwa Ibom Forest & Gold Branding */}
-          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-6 sm:p-7 relative overflow-hidden">
-            <div className="flex items-center gap-3.5 mb-2">
+          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-4 sm:p-7 relative overflow-hidden">
+            <div className="flex items-center gap-3 sm:gap-3.5 mb-2">
               <div className="p-1.5 rounded-xl bg-white border border-[#D97706]/50 shadow-xs shrink-0">
                 <HcdLogo className="w-8 h-8 object-contain" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   Identity & Access Governance
                 </span>
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-tight">
                   Set New Account Password
                 </h1>
               </div>
@@ -320,7 +320,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
           </div>
 
           {/* Form Content / State Handlers */}
-          <div className="p-6 sm:p-8 space-y-5">
+          <div className="p-4 sm:p-8 space-y-4 sm:space-y-5">
             {/* 1. CHECKING SESSION LOADER */}
             {checkingSession ? (
               <div className="py-12 flex flex-col items-center justify-center space-y-3.5 text-center animate-in fade-in">
@@ -400,7 +400,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                     Your official password has been securely updated in the Akwa Ibom State Human Capital Development identity repository.
                   </p>
                   {accountEmail && (
-                    <div className="inline-block mt-1 px-3 py-1 rounded-lg bg-slate-100 font-mono text-[11px] text-slate-700 font-bold border border-slate-200">
+                    <div className="inline-block mt-1 px-3 py-1 rounded-lg bg-slate-100 font-mono text-[11px] text-slate-700 font-bold border border-slate-200 break-all max-w-full">
                       {accountEmail}
                     </div>
                   )}
@@ -447,9 +447,9 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                 )}
 
                 {accountEmail && (
-                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs flex items-center justify-between">
-                    <span className="text-emerald-900 font-medium">Updating Credentials for:</span>
-                    <span className="font-mono font-bold text-emerald-950 text-[11px] truncate max-w-[200px]">
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs flex flex-col min-[360px]:flex-row min-[360px]:items-center justify-between gap-1.5">
+                    <span className="text-emerald-900 font-medium shrink-0">Updating Credentials for:</span>
+                    <span className="font-mono font-bold text-emerald-950 text-[11px] break-all min-w-0">
                       {accountEmail}
                     </span>
                   </div>
@@ -458,7 +458,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* New Password Input */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                       <label htmlFor="reset-pwd" className="block text-xs font-bold text-slate-800">
                         New Account Password <span className="text-rose-600">*</span>
                       </label>
@@ -509,7 +509,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
 
                   {/* Confirm New Password Input */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                       <label htmlFor="reset-pwd-confirm" className="block text-xs font-bold text-slate-800">
                         Confirm New Password <span className="text-rose-600">*</span>
                       </label>

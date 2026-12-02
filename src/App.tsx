@@ -43,12 +43,41 @@ const ReportExportModal = lazy(() =>
     default: m.ReportExportModal,
   }))
 );
+const LgaReportExportCentre = lazy(() =>
+  import('./components/reports/LgaReportExportCentre').then((m) => ({
+    default: m.LgaReportExportCentre,
+  }))
+);
 
 type TabType = 'public' | 'lga' | 'executive' | 'ptr' | 'requests' | 'targets' | 'state-activities';
 
+const KNOWN_ROUTES = new Set([
+  '/',
+  '/sign-up',
+  '/sign-in',
+  '/forgot-password',
+  '/reset-password',
+  '/access-pending',
+  '/lga',
+  '/executive',
+  '/executive/requests',
+  '/executive/targets',
+  '/executive/state-activities',
+  '/reports',
+]);
+
+const PROTECTED_ROUTES = new Set([
+  '/lga',
+  '/executive',
+  '/executive/requests',
+  '/executive/targets',
+  '/executive/state-activities',
+]);
+
 const resolveInitialRoute = (): string => {
   if (typeof window === 'undefined') return '/';
-  const path = window.location.pathname;
+  const rawPath = window.location.pathname || '/';
+  const path = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
   const hash = window.location.hash || '';
   const search = window.location.search || '';
 
@@ -61,30 +90,20 @@ const resolveInitialRoute = (): string => {
     return '/reset-password';
   }
 
-  const validRoutes = [
-    '/',
-    '/sign-up',
-    '/sign-in',
-    '/forgot-password',
-    '/reset-password',
-    '/access-pending',
-    '/lga',
-    '/executive',
-    '/executive/requests',
-    '/executive/targets',
-    '/executive/state-activities',
-    '/reports',
-  ];
+  return path || '/';
+};
 
-  if (validRoutes.includes(path)) {
-    return path;
+const getQueryParam = (name: string): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return new URLSearchParams(window.location.search).get(name);
+  } catch {
+    return null;
   }
-
-  return '/';
 };
 
 function AppContent() {
-  const { currentUser, switchLga, isPasswordRecovery } = useAuth();
+  const { currentUser, authLoading, switchLga, isPasswordRecovery } = useAuth();
   const { activities } = useData();
 
   const [currentRoute, setCurrentRoute] = useState<string>(resolveInitialRoute);
@@ -102,6 +121,10 @@ function AppContent() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isReportExportOpen, setIsReportExportOpen] = useState(false);
   const [inspectedActivity, setInspectedActivity] = useState<HCDActivity | null>(null);
+  const [deepLinkActivityId, setDeepLinkActivityId] = useState<string | null>(() => getQueryParam('activity'));
+  const [deepLinkStateActivityId, setDeepLinkStateActivityId] = useState<string | null>(() =>
+    getQueryParam('state-activity')
+  );
   const [editingDraftActivityId, setEditingDraftActivityId] = useState<string | null>(null);
   const [editingDraftSection, setEditingDraftSection] = useState<'evidence' | undefined>(undefined);
   const [focusedPublicLgaId, setFocusedPublicLgaId] = useState<string | null>(null);
@@ -110,6 +133,16 @@ function AppContent() {
   const editingDraftActivity = editingDraftActivityId
     ? activities.find((a) => a.id === editingDraftActivityId) || null
     : null;
+
+  // Resolve ?activity=<id> deep links as soon as dataset is hydrated
+  useEffect(() => {
+    if (!deepLinkActivityId || activities.length === 0) return;
+    const match = activities.find((a) => a.id === deepLinkActivityId);
+    if (match) {
+      setInspectedActivity(match);
+      setDeepLinkActivityId(null);
+    }
+  }, [deepLinkActivityId, activities]);
 
   // Sync route on popstate (browser back/forward navigation)
   useEffect(() => {
@@ -122,6 +155,8 @@ function AppContent() {
       else if (nextRoute === '/executive/targets') setCurrentTab('targets');
       else if (nextRoute === '/executive/state-activities') setCurrentTab('state-activities');
       else if (nextRoute === '/') setCurrentTab('public');
+      setDeepLinkActivityId(getQueryParam('activity'));
+      setDeepLinkStateActivityId(getQueryParam('state-activity'));
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -147,7 +182,7 @@ function AppContent() {
     else if (route === '/executive/requests') setCurrentTab('requests');
     else if (route === '/executive/targets') setCurrentTab('targets');
     else if (route === '/executive/state-activities') setCurrentTab('state-activities');
-    else if (route === '/reports') setIsReportExportOpen(true);
+    else if (route === '/reports') setCurrentTab('public');
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -181,6 +216,15 @@ function AppContent() {
     }
   };
 
+  const handleCloseActivityModal = () => {
+    setInspectedActivity(null);
+    if (typeof window !== 'undefined' && window.location.search.includes('activity=')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('activity');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
+  };
+
   // Determine which page content to render based on route and auth guards
   const renderMainContent = () => {
     // 1. Standalone Authentication & Recovery Routes
@@ -202,6 +246,34 @@ function AppContent() {
 
     if (currentRoute === '/access-pending') {
       return <AccessPendingPage onNavigate={handleNavigate} />;
+    }
+
+    // 1B. Dedicated Reports & Export Portal Route
+    if (currentRoute === '/reports') {
+      return (
+        <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-dashboard-y">
+          <LgaReportExportCentre
+            isPageMode
+            defaultLgaId={currentUser.role === 'lga_admin' ? currentUser.assignedLgaId : undefined}
+            onClose={() => handleNavigate('/')}
+          />
+        </div>
+      );
+    }
+
+    // Wait for session hydration before rendering protected routes (prevents SignInPage flash on reload)
+    if (authLoading && (PROTECTED_ROUTES.has(currentRoute) || currentTab !== 'public')) {
+      return (
+        <div className="max-w-3xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-16">
+          <div className="bg-white rounded-2xl border border-[#E2E8E5] p-10 text-center space-y-3 shadow-xs">
+            <div className="w-8 h-8 border-2 border-[#0F5C3A] border-t-transparent rounded-full animate-spin mx-auto" />
+            <h2 className="text-sm font-bold text-slate-900">Verifying Administrative Session</h2>
+            <p className="text-xs text-slate-500">
+              Checking Akwa Ibom State HCD workspace credentials and permissions…
+            </p>
+          </div>
+        </div>
+      );
     }
 
     // 2. Privileged Access Requests Interface (State Executive only)
@@ -307,6 +379,41 @@ function AppContent() {
       return <SignInPage onNavigate={handleNavigate} />;
     }
 
+    // 5.7 Unknown Path / Clean 404 Recovery View
+    if (!KNOWN_ROUTES.has(currentRoute)) {
+      return (
+        <div className="max-w-2xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-16">
+          <div className="bg-white rounded-2xl border border-[#E2E8E5] p-8 sm:p-10 text-center space-y-4 shadow-sm">
+            <span className="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#B45309] bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
+              Page Not Found · 404
+            </span>
+            <h1 className="font-display text-2xl font-bold text-slate-950">
+              Requested Portal Route Unavailable
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              The address <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">{currentRoute}</span> does not match an active AKS-HCD portal module.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => handleNavigate('/')}
+                className="px-5 py-2.5 rounded-xl bg-[#0F5C3A] hover:bg-emerald-900 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Return to Public Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('/reports')}
+                className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Open Reports Centre
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     // 6. Public Transparency Portal (Default for '/' and logged-out visitors)
     // The / route must ALWAYS open the public transparency portal for logged-out visitors.
     // Do not force registration or login!
@@ -320,12 +427,29 @@ function AppContent() {
         onClearExternalLga={() => setFocusedPublicLgaId(null)}
         externalSearchQuery={publicSearchQuery}
         onExternalSearchQueryChange={setPublicSearchQuery}
+        externalStateActivityId={deepLinkStateActivityId}
+        onClearExternalStateActivity={() => {
+          setDeepLinkStateActivityId(null);
+          if (typeof window !== 'undefined' && window.location.search.includes('state-activity=')) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('state-activity');
+            window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+          }
+        }}
       />
     );
   };
 
   return (
     <div className="min-h-screen bg-[#F6F8F7] flex flex-col font-sans text-slate-800">
+      {/* WCAG Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0F5C3A] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Kinetic viewport scroll-progress hairline */}
       <ScrollProgressBar />
 
@@ -360,7 +484,7 @@ function AppContent() {
       {!inspectedActivity && !isReportExportOpen && <OfficialPrintLetterhead />}
 
       {/* Main Content Body */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <Suspense
           fallback={
             <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-dashboard-y">
@@ -375,7 +499,7 @@ function AppContent() {
       </main>
 
       {/* Official Government Footer */}
-      <Footer onSelectLga={handleNavigateToLga} />
+      <Footer onSelectLga={handleNavigateToLga} onNavigate={handleNavigate} />
 
       {/* Floating Modals */}
       <RoleSwitcher
@@ -421,9 +545,9 @@ function AppContent() {
             ? activities.find((a) => a.id === inspectedActivity.id) || inspectedActivity
             : null
         }
-        onClose={() => setInspectedActivity(null)}
+        onClose={handleCloseActivityModal}
         onEditDraft={(act, section) => {
-          setInspectedActivity(null);
+          handleCloseActivityModal();
           setEditingDraftSection(section);
           setEditingDraftActivityId(act.id);
         }}

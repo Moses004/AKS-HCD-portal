@@ -261,11 +261,11 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 max-w-5xl mx-auto space-y-8">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 max-w-5xl mx-auto space-y-6 sm:space-y-8">
       {/* Form Header */}
       <div className="border-b border-slate-200 pb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">
               State-Level Activities Module
             </span>
@@ -280,7 +280,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
               </span>
             )}
           </div>
-          <h2 className="text-xl font-black text-slate-900">
+          <h2 className="text-lg sm:text-xl font-black text-slate-900 break-words">
             {isEditing ? 'Edit State-Level Activity' : 'Record New State-Level Activity'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -467,9 +467,9 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
 
       {/* SECTION B: Participating Stakeholders */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <div className="flex items-center gap-2 text-slate-900">
-            <Users className="w-4 h-4 text-emerald-700" />
+            <Users className="w-4 h-4 text-emerald-700 shrink-0" />
             <h3 className="text-sm font-bold uppercase tracking-wider">
               Section B — Participating Stakeholders
             </h3>
@@ -661,7 +661,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
         )}
 
         {/* Upload Dropzone */}
-        <div className="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-6 text-center bg-slate-50/50 hover:bg-emerald-50/20 transition-all">
+        <div className="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-4 sm:p-6 text-center bg-slate-50/50 hover:bg-emerald-50/20 transition-all">
           <input
             type="file"
             id="state-evidence-file-input"
@@ -688,7 +688,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
                 <span className="text-xs font-bold text-slate-700">
                   Click to select evidence files or drag & drop
                 </span>
-                <span className="text-[11px] text-slate-400 mt-0.5">
+                <span className="text-[11px] text-slate-400 mt-0.5 max-w-full break-all">
                   PDF, DOCX, XLSX, JPEG, PNG (Vault Path: <span className="font-mono">state-level/{activityId}/</span>)
                 </span>
               </>
@@ -751,7 +751,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3">
           <button
             type="button"
             onClick={onCancel}
@@ -761,13 +761,13 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
             Cancel
           </button>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex flex-col min-[360px]:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto justify-end">
             {/* Save as Draft */}
             <button
               type="button"
               onClick={() => handleSave('draft')}
               disabled={isSaving || isUploading}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+              className="w-full min-[360px]:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5 text-slate-600" />
               <span>{isEditing ? 'Update Draft' : 'Save Draft'}</span>
@@ -778,7 +778,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
               type="button"
               onClick={() => handleSave('pending_approval')}
               disabled={isSaving || isUploading}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 transition-colors"
+              className="w-full min-[360px]:flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 transition-colors"
             >
               {isSaving ? (
                 <>

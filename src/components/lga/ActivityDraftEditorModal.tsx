@@ -281,6 +281,22 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
     setEditableMeasurements(filtered.map((m) => ({ ...m, disaggregation: m.disaggregation ? { ...m.disaggregation } : undefined })));
   }, [measurements, activity?.id]);
 
+  // Keyboard Escape close handler respecting dirty unsaved confirmation
+  useEffect(() => {
+    if (!isOpen || !activity) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (isDirty && editPermission.canEdit) {
+          setShowDiscardConfirm(true);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, activity, isDirty, editPermission.canEdit, onClose]);
+
   if (!isOpen || !activity) return null;
 
   const canEdit = editPermission.canEdit;
@@ -1156,16 +1172,16 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="draft-editor-modal-title"
     >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[94dvh]">
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2.5 py-0.5 rounded-full">
                 {activity.lgaName} LGA Desk Workspace
               </span>
@@ -1188,7 +1204,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             </div>
             <h2
               id="draft-editor-modal-title"
-              className="text-base sm:text-lg font-black text-white tracking-tight"
+              className="text-base sm:text-lg font-black text-white tracking-tight leading-snug"
             >
               {canEdit
                 ? 'Edit LGA Activity Draft & Verification Evidence'
@@ -1200,7 +1216,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             type="button"
             onClick={handleRequestClose}
             aria-label="Close draft editor"
-            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1208,14 +1224,14 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
         {/* Unsaved Changes Confirmation Banner */}
         {showDiscardConfirm && (
-          <div className="p-4 bg-amber-50 border-b border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+          <div className="p-3.5 sm:p-4 bg-amber-50 border-b border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950 shrink-0">
             <div className="flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
               <span>
                 <strong>Discard unsaved changes?</strong> You have modified fields in this draft that have not yet been saved.
               </span>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowDiscardConfirm(false)}
@@ -1239,7 +1255,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
         )}
 
         {/* Scrollable Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-[#F8F9FA]">
+        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1 bg-[#F8F9FA]">
           {/* Read-Only Explanation Banner when record is not editable */}
           {!canEdit && (
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-3">
@@ -1345,13 +1361,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             <button
               type="button"
               onClick={() => toggleSection('identification')}
-              className="w-full p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between text-left cursor-pointer"
+              className="w-full p-3.5 sm:p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
                   A
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">
                     Activity Identification & Classification
                   </h3>
@@ -1361,14 +1377,14 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 </div>
               </div>
               {openSections.identification ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               )}
             </button>
 
             {openSections.identification && (
-              <div className="p-5 space-y-4 text-xs">
+              <div className="p-3.5 sm:p-5 space-y-4 text-xs">
                 <div>
                   <label
                     htmlFor="draft-title"
@@ -1575,7 +1591,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
                 {/* Geofence Status Indicator */}
                 <div
-                  className={`p-2.5 rounded-xl border text-[11px] flex items-center justify-between ${
+                  className={`p-2.5 rounded-xl border text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                     isGeoValid
                       ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                       : 'bg-red-50 border-red-200 text-red-900'
@@ -1589,7 +1605,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                         : geoValidation.message}
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/80">
+                  <span className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/80 self-start sm:self-auto shrink-0">
                     Recorded Activity Location
                   </span>
                 </div>
@@ -1604,13 +1620,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             <button
               type="button"
               onClick={() => toggleSection('resources')}
-              className="w-full p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between text-left cursor-pointer"
+              className="w-full p-3.5 sm:p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
                   B
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">
                     Implementation, Demographics & Resources
                   </h3>
@@ -1620,15 +1636,15 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 </div>
               </div>
               {openSections.resources ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               )}
             </button>
 
             {openSections.resources && (
-              <div className="p-5 space-y-4 text-xs">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3.5 sm:p-5 space-y-4 text-xs">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label
                       htmlFor="draft-total-beneficiaries"
@@ -1716,7 +1732,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
                 {/* Demographic Balance Validation Banner */}
                 <div
-                  className={`p-3 rounded-xl border text-[11px] flex items-center justify-between ${
+                  className={`p-3 rounded-xl border text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                     isMathBalanced
                       ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                       : 'bg-red-50 border-red-300 text-red-900 font-semibold'
@@ -1880,13 +1896,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             <button
               type="button"
               onClick={() => toggleSection('milestones')}
-              className="w-full p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between text-left cursor-pointer"
+              className="w-full p-3.5 sm:p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
                   C
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">
                     Phased Milestones & Execution Progress ({calculatedOverallProgress}%)
                   </h3>
@@ -1896,14 +1912,14 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 </div>
               </div>
               {openSections.milestones ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               )}
             </button>
 
             {openSections.milestones && (
-              <div className="p-5 space-y-4 text-xs">
+              <div className="p-3.5 sm:p-5 space-y-4 text-xs">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-slate-700">
@@ -1925,10 +1941,10 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   {milestones.map((ms) => (
                     <div
                       key={ms.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
+                      className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-1">
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
                           <span className="w-6 h-6 rounded-full bg-emerald-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                             {ms.phaseNumber}
                           </span>
@@ -1940,11 +1956,11 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                               handleUpdateMilestone(ms.id, { title: e.target.value })
                             }
                             aria-label={`Milestone ${ms.phaseNumber} title`}
-                            className="flex-1 p-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900 disabled:bg-slate-100"
+                            className="flex-1 min-w-0 p-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900 disabled:bg-slate-100"
                           />
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
                               ms.status === 'COMPLETED'
@@ -2068,13 +2084,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             <button
               type="button"
               onClick={() => toggleSection('measurements')}
-              className="w-full p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between text-left cursor-pointer"
+              className="w-full p-3.5 sm:p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
                   D
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">
                     HCD Settings & Indicator Outcomes ({editableMeasurements.length})
                   </h3>
@@ -2084,17 +2100,17 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 </div>
               </div>
               {openSections.measurements ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               )}
             </button>
 
             {openSections.measurements && (
-              <div className="p-5 space-y-4 text-xs">
+              <div className="p-3.5 sm:p-5 space-y-4 text-xs">
                 {measurementStatusMsg && (
                   <div
-                    className={`p-3 rounded-xl border flex items-center justify-between ${
+                    className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
                       measurementStatusMsg.type === 'success'
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                         : 'bg-red-50 border-red-300 text-red-900'
@@ -2104,7 +2120,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                     <button
                       type="button"
                       onClick={() => setMeasurementStatusMsg(null)}
-                      className="text-[11px] font-bold underline ml-2 cursor-pointer"
+                      className="text-[11px] font-bold underline cursor-pointer"
                     >
                       Dismiss
                     </button>
@@ -2128,10 +2144,10 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                       return (
                         <div
                           key={m.id || `${m.indicator_code}-${idx}`}
-                          className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
+                          className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
                               <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-emerald-900 text-white">
                                 {m.indicator_code}
                               </span>
@@ -2495,7 +2511,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-col min-[360px]:flex-row items-stretch min-[360px]:items-center justify-between gap-2.5 sm:gap-3">
                       <input
                         type="text"
                         value={newNotes}
@@ -2507,7 +2523,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                         type="button"
                         disabled={measurementBusyId === 'new'}
                         onClick={handleCreateNewMeasurement}
-                        className="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-50 text-center"
                       >
                         {measurementBusyId === 'new' ? 'Adding...' : 'Add Outcome'}
                       </button>
@@ -2528,13 +2544,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
             <button
               type="button"
               onClick={() => toggleSection('evidence')}
-              className="w-full p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between text-left cursor-pointer"
+              className="w-full p-3.5 sm:p-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2.5 text-left cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-6 h-6 rounded-lg bg-emerald-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
                   E
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900">
                     Photographic Verification Assets & EXIF Geotags
                   </h3>
@@ -2544,18 +2560,18 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 </div>
               </div>
               {openSections.evidence ? (
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
               )}
             </button>
 
             {openSections.evidence && (
-              <div className="p-5 space-y-5 text-xs">
+              <div className="p-3.5 sm:p-5 space-y-5 text-xs">
                 {/* Media Action Feedback Banner */}
                 {mediaFeedback && (
                   <div
-                    className={`p-3.5 rounded-xl border flex items-start justify-between gap-3 ${
+                    className={`p-3.5 rounded-xl border flex flex-wrap items-start justify-between gap-3 ${
                       mediaFeedback.type === 'success'
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                         : mediaFeedback.type === 'warning'
@@ -2563,14 +2579,14 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                         : 'bg-red-50 border-red-300 text-red-950'
                     }`}
                   >
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
                       {mediaFeedback.type === 'success' ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                       ) : (
                         <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
                       )}
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           <strong className="font-bold">
                             {mediaFeedback.type === 'success'
                               ? 'Evidence Asset Updated'
@@ -2751,7 +2767,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                                     : 'bg-slate-50 border-slate-200 text-slate-700'
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center justify-between gap-1.5">
                                   <span className="font-bold flex items-center gap-1">
                                     <LocateFixed className="w-3.5 h-3.5 shrink-0" />
                                     {provenance.badgeLabel}
@@ -2823,7 +2839,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
                           {/* Per-Attachment Replace & Remove Controls */}
                           {canEdit && (
-                            <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                            <div className="px-3.5 sm:px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                               <label
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-700/40 hover:bg-emerald-50 text-emerald-900 font-bold text-xs shadow-2xs transition-colors cursor-pointer ${
                                   isBusy || isDemoMode ? 'opacity-50 pointer-events-none' : ''
@@ -2869,13 +2885,13 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 {/* ATTENDANCE REGISTRY PDF REPLACEMENT                          */}
                 {/* ============================================================ */}
                 <div className="pt-3 border-t border-slate-200">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0 border border-emerald-200">
                           <FileText className="w-5 h-5" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <h4 className="text-xs font-bold text-slate-900">
                               Beneficiary Attendance Registry PDF
@@ -2890,14 +2906,14 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-mono text-slate-800 mt-0.5">
+                          <p className="text-xs font-mono text-slate-800 mt-0.5 break-all">
                             Current File:{' '}
                             <strong>
                               {attendanceSheetFileName || 'No attendance registry PDF uploaded'}
                             </strong>
                           </p>
                           {canonicalAttendanceStoragePath && (
-                            <p className="text-[10px] font-mono text-slate-500">
+                            <p className="text-[10px] font-mono text-slate-500 break-all">
                               Storage Path: {canonicalAttendanceStoragePath}
                             </p>
                           )}
@@ -2983,28 +2999,30 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
         </div>
 
         {/* Footer with Prominent Save Draft Changes Button */}
-        <div className="p-4 sm:px-6 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 sm:px-6 sm:py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="text-[11px] text-slate-600 flex items-center gap-2">
             {isOnline && isSupabaseActive && !isDemoMode ? (
               <span className="inline-flex items-center gap-1.5 text-emerald-800 font-semibold">
-                <Cloud className="w-3.5 h-3.5" />
-                Connected to Supabase — Saves persist directly to cloud database
+                <Cloud className="w-3.5 h-3.5 shrink-0" />
+                <span>Connected to Supabase — Saves persist directly to cloud database</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-amber-800 font-semibold">
-                <WifiOff className="w-3.5 h-3.5" />
-                {isDemoMode
-                  ? 'Demo Mode Active — Storage mutations disabled'
-                  : 'Offline Mode — Changes queue locally until reconnected'}
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {isDemoMode
+                    ? 'Demo Mode Active — Storage mutations disabled'
+                    : 'Offline Mode — Changes queue locally until reconnected'}
+                </span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex flex-col-reverse min-[360px]:flex-row items-stretch sm:items-center sm:justify-end gap-2 sm:gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleRequestClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer text-center"
             >
               {canEdit ? 'Cancel / Close' : 'Close'}
             </button>
@@ -3014,7 +3032,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 type="button"
                 disabled={isSavingDraft}
                 onClick={handleSaveDraftChanges}
-                className="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow-md flex items-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
               >
                 <Save className={`w-4 h-4 ${isSavingDraft ? 'animate-spin' : ''}`} />
                 <span>{isSavingDraft ? 'Saving draft changes...' : 'Save draft changes'}</span>

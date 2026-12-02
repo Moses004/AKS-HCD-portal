@@ -369,7 +369,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-[#E2E8E5] shadow-sm overflow-hidden flex flex-col">
       {/* Map Control Bar — Preserves Exact Required Title, Tag, and Subtitle */}
-      <div className="p-4 sm:p-5 border-b border-[#EAEFED] bg-[#F6F8F7]/80 flex flex-wrap items-center justify-between gap-4">
+      <div className="p-3.5 sm:p-5 border-b border-[#EAEFED] bg-[#F6F8F7]/80 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center bg-white p-1.5 rounded-xl border border-[#D97706]/70 shadow-xs shrink-0">
             <HcdLogo className="w-6 h-6 object-contain" />
@@ -388,12 +388,12 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
         </div>
 
         {/* Dynamic Controls: District Filter, Layer Switcher, Quick LGA Jump, Zoom */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto">
           {/* Senatorial District Segmented Filter */}
           <div
             role="tablist"
             aria-label="Filter map by senatorial district"
-            className="flex items-center gap-0.5 bg-white border border-[#E2E8E5] p-1 rounded-xl text-xs font-medium"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-white border border-[#E2E8E5] p-1 rounded-xl text-xs font-medium w-full sm:w-auto max-w-full"
           >
             {districtOptions.map((opt) => {
               const active = districtFilter === opt.id;
@@ -403,7 +403,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setDistrictFilter(opt.id)}
-                  className={`relative px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                     active ? 'text-white font-semibold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -424,7 +424,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
           <div
             role="tablist"
             aria-label="Switch geospatial choropleth metric"
-            className="flex items-center gap-0.5 bg-white border border-[#E2E8E5] p-1 rounded-xl text-xs"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-white border border-[#E2E8E5] p-1 rounded-xl text-xs w-full sm:w-auto max-w-full"
           >
             {metricOptions.map((opt) => {
               const active = metricView === opt.id;
@@ -434,7 +434,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMetricView(opt.id)}
-                  className={`relative px-2.5 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     active ? 'text-emerald-950 font-bold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -452,13 +452,13 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
           </div>
 
           {/* Quick LGA Search-Jump Select */}
-          <div className="relative">
+          <div className="relative flex-1 sm:flex-initial min-w-[160px]">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               aria-label="Jump to Local Government Area"
               value={selectedLgaId || ''}
               onChange={(e) => onSelectLga(e.target.value || null)}
-              className="text-xs pl-8 pr-7 py-2 rounded-xl border border-[#E2E8E5] bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0F5C3A] cursor-pointer"
+              className="w-full sm:w-auto text-xs pl-8 pr-7 py-2 rounded-xl border border-[#E2E8E5] bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0F5C3A] cursor-pointer"
             >
               <option value="">Jump to LGA…</option>
               {[...ALL_31_LGAS]
@@ -512,7 +512,9 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
         {/* LEFT COLUMN: Interactive 31-LGA Vector Canvas */}
         <div
           ref={mapCanvasRef}
-          className="lg:col-span-7 relative bg-gradient-to-b from-[#F6F8F7]/60 via-white to-emerald-50/30 p-4 sm:p-6 overflow-hidden min-h-[480px] flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-[#EAEFED]"
+          className={`lg:col-span-7 relative bg-gradient-to-b from-[#F6F8F7]/60 via-white to-emerald-50/30 p-3 sm:p-6 min-h-[300px] sm:min-h-[480px] flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-[#EAEFED] ${
+            zoomLevel > 1 ? 'overflow-auto touch-pan-x touch-pan-y' : 'overflow-hidden'
+          }`}
         >
           {/* Cartographic Coordinate Grid with Scroll Parallax */}
           <motion.div
@@ -552,13 +554,13 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
             <Compass className="w-3.5 h-3.5 text-[#0F5C3A] shrink-0" />
             <span className="truncate sm:whitespace-normal">
               {selectedLgaObj
-                ? `Pinned: ${selectedLgaObj.name} LGA — click again to view all 31 councils`
-                : 'Hover any territory to preview · Click to lock Side Inspector'}
+                ? `Pinned: ${selectedLgaObj.name} LGA — tap again to view all 31 councils`
+                : 'Tap or hover any territory to inspect · Open Side Inspector'}
             </span>
           </div>
 
           {/* Atlantic Coastline Marker */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.18em] uppercase font-semibold text-sky-900/60 pointer-events-none whitespace-nowrap">
+          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-full px-3 text-center text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.18em] uppercase font-semibold text-sky-900/60 pointer-events-none">
             Atlantic Ocean · Bight of Bonny Coastal Boundary
           </div>
 
@@ -753,7 +755,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   opacity: { duration: 0.16, ease: KINETIC_EASE },
                   scale: { type: 'spring', stiffness: 420, damping: 28 },
                 }}
-                className="no-print pointer-events-none absolute z-30"
+                className="no-print hidden sm:block pointer-events-none absolute z-30"
               >
                 <div
                   style={{
@@ -897,7 +899,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
         </div>
 
         {/* RIGHT COLUMN: Live Side Inspector & Mini-Charts */}
-        <div className="lg:col-span-5 bg-white p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white p-4 sm:p-6 flex flex-col justify-between">
           <AnimatePresence mode="wait">
             <motion.div
               key={inspectedLga ? inspectedLga.id : 'statewide'}
@@ -905,12 +907,12 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: KINETIC_EASE }}
-              className="space-y-5 flex-1 flex flex-col"
+              className="space-y-4 sm:space-y-5 flex-1 flex flex-col"
             >
               {/* Inspector Header */}
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EAEFED]">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EAEFED]">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className="font-semibold text-[#0F5C3A]">
                       {inspectedLga ? 'Territorial Inspector' : 'Statewide Overview'}
                     </span>
@@ -924,7 +926,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                     </span>
                   </div>
 
-                  <h4 className="font-display text-2xl font-bold text-slate-950 tracking-tight leading-tight">
+                  <h4 className="font-display text-xl sm:text-2xl font-bold text-slate-950 tracking-tight leading-tight break-words">
                     {inspectedLga ? `${inspectedLga.name} LGA` : 'Akwa Ibom State'}
                   </h4>
 
@@ -955,24 +957,24 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
               </div>
 
               {/* 3 Tabular Territory KPIs */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-3">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 block truncate">Beneficiaries</span>
-                  <div className="text-base sm:text-xl font-bold text-[#0F5C3A] font-mono tabular-nums mt-0.5 truncate">
+                  <div className="text-base sm:text-xl font-bold text-[#0F5C3A] font-mono tabular-nums mt-0.5 break-words">
                     {inspectedStats.totalBeneficiaries.toLocaleString()}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 block truncate">Capital</span>
-                  <div className="text-base sm:text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 truncate">
+                  <div className="text-base sm:text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 break-words">
                     ₦{(inspectedStats.totalBudget / 1_000_000).toFixed(1)}M
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 block truncate">Projects</span>
-                  <div className="text-base sm:text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 truncate">
+                  <div className="text-base sm:text-xl font-bold text-slate-900 font-mono tabular-nums mt-0.5 break-words">
                     {inspectedStats.publishedCount}
                   </div>
                 </div>
@@ -1001,7 +1003,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                         <YAxis
                           type="category"
                           dataKey="name"
-                          width={112}
+                          width={94}
                           tick={{ fontSize: 10, fill: '#334155', fontWeight: 500 }}
                           axisLine={false}
                           tickLine={false}

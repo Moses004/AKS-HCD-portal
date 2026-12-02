@@ -293,7 +293,7 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
           transition={{ duration: 0.2, ease: KINETIC_EASE }}
           className={
             variant === 'desktop'
-              ? 'absolute right-0 top-[calc(100%+8px)] w-[370px] sm:w-[420px] rounded-2xl bg-white/98 backdrop-blur-xl border border-[#D97706]/45 shadow-2xl shadow-emerald-950/18 overflow-hidden z-50'
+              ? 'absolute right-0 top-[calc(100%+8px)] w-[min(calc(100vw-2rem),420px)] md:w-[370px] lg:w-[420px] rounded-2xl bg-white/98 backdrop-blur-xl border border-[#D97706]/45 shadow-2xl shadow-emerald-950/18 overflow-hidden z-50'
               : 'mt-2 w-full rounded-xl bg-white border border-[#D97706]/45 shadow-xl shadow-emerald-950/12 overflow-hidden'
           }
         >
@@ -466,7 +466,7 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
             animate={prefersReduced ? { opacity: 1 } : { height: 'auto', opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0, y: -8 }}
             transition={{ duration: 0.24, ease: KINETIC_EASE }}
-            className="md:hidden border-t border-emerald-200/80 bg-[#F6F8F7]/98 px-4 py-3 overflow-hidden"
+            className="md:hidden border-t border-emerald-200/80 bg-[#F6F8F7]/98 px-dashboard-x sm:px-dashboard-x-sm py-3 overflow-hidden"
           >
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[#0F5C3A] absolute left-3 pointer-events-none" />
@@ -480,9 +480,9 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
                   setIsDropdownOpen(true);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Filter LGA projects, communities, or pillars…"
+                placeholder="Search LGAs, projects, pillars…"
                 aria-label="Search verified LGA activities"
-                className="w-full pl-9 pr-16 py-2 text-xs rounded-xl bg-white border border-[#0F5C3A]/30 focus:border-[#0F5C3A] focus:ring-2 focus:ring-[#0F5C3A]/15 focus:outline-none text-slate-900 placeholder:text-slate-400"
+                className="w-full pl-9 pr-14 py-2 text-[13px] sm:text-xs rounded-xl bg-white border border-[#0F5C3A]/30 focus:border-[#0F5C3A] focus:ring-2 focus:ring-[#0F5C3A]/15 focus:outline-none text-slate-900 placeholder:text-slate-400"
               />
               {query && (
                 <button

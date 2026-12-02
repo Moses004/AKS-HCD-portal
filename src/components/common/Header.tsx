@@ -150,16 +150,16 @@ export const Header: React.FC<HeaderProps> = ({
           style={prefersReduced ? undefined : { x: utilitySheenX, willChange: 'transform' }}
           className="no-print pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#D97706]/20 to-transparent skew-x-[-24deg]"
         />
-        <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-1.5 font-medium tracking-wide min-w-0">
+        <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 font-medium tracking-wide min-w-0 flex-1">
               <span className="w-2 h-2 rounded-full bg-[#D97706] inline-block shrink-0" />
-              <span className="font-semibold text-[#F59E0B] whitespace-nowrap">AKWA IBOM STATE GOVERNMENT</span>
+              <span className="font-semibold text-[#F59E0B] truncate">AKWA IBOM STATE GOVERNMENT</span>
               <span className="hidden sm:inline text-emerald-200 truncate">· Department of Human Capital Development (ARISE HCD) Portal</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-emerald-100 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-4 text-emerald-100 shrink-0">
             {/* Offline/Online Status Pill */}
             <div className="flex items-center gap-1.5">
               {isOnline ? (
@@ -187,9 +187,9 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Top Bar */}
-      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-16 flex items-center justify-between gap-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Single text element wordmark with official HCD emblem */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick={() => {
               setCurrentTab('public');
@@ -197,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
-            <div className="flex items-center justify-center p-1 pl-[4px] h-[44px] w-[44.3906px] -ml-[18px] mr-0 mt-0 mb-0 rounded-xl bg-white border border-[#D97706]/60 shadow-xs group-hover:scale-105 transition-transform shrink-0">
+            <div className="flex items-center justify-center p-1 pl-[4px] h-[44px] w-[44.3906px] ml-0 sm:-ml-[18px] mr-0 mt-0 mb-0 rounded-xl bg-white border border-[#D97706]/60 shadow-xs group-hover:scale-105 transition-transform shrink-0">
               <HcdLogo className="h-10 w-auto object-contain" />
             </div>
           </button>
@@ -324,7 +324,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Zone 3: Primary Actions & User State */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Predictive Real-Time LGA Activity Search (Desktop Slide-In on Public Portal) */}
           {isPublicPortalView && onPublicSearchChange && (
             <HeaderPredictiveSearch
@@ -351,10 +351,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Unauthenticated Visitor Actions */}
           {!currentUser.isAuthenticated ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => onNavigate('/sign-up')}
-                className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 <UserPlus className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Request Access</span>
@@ -362,15 +362,15 @@ export const Header: React.FC<HeaderProps> = ({
 
               <button
                 onClick={() => onNavigate('/sign-in')}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
-                <LogIn className="w-3.5 h-3.5 text-[#F59E0B]" />
+                <LogIn className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                 <span>Sign In</span>
               </button>
             </div>
           ) : (
             /* Authenticated User Status & Options */
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {/* LGA Officer Action */}
               {isLgaOfficer && onOpenCreateWizard && (
                 <button
@@ -446,7 +446,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setMobileMenuOpen(false);
               }}
               aria-label="Toggle predictive LGA activity search"
-              className={`md:hidden p-2 rounded-lg transition-colors cursor-pointer ${
+              className={`md:hidden p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer ${
                 mobileSearchOpen || publicSearchQuery.trim()
                   ? 'text-[#0F5C3A] bg-emerald-50 border border-emerald-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -462,7 +462,7 @@ export const Header: React.FC<HeaderProps> = ({
               setMobileMenuOpen(!mobileMenuOpen);
               setMobileSearchOpen(false);
             }}
-            className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
+            className="lg:hidden p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

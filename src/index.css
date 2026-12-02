@@ -33,17 +33,47 @@
   --spacing-card-pad-lg: 2rem;       /* 32px hero/command banner inner padding */
 }
 
+@media (max-width: 639px) {
+  :root {
+    --spacing-dashboard-y: 1.5rem;   /* 24px vertical padding on phones */
+    --spacing-section: 2.25rem;      /* 36px section rhythm on phones */
+    --spacing-subsection: 1.25rem;   /* 20px subsection rhythm on phones */
+    --spacing-card-gap: 0.875rem;    /* 14px card gutter on phones */
+    --spacing-card-pad-sm: 1rem;     /* 16px compact card padding on phones */
+    --spacing-card-pad: 1.125rem;    /* 18px standard card padding on phones */
+    --spacing-card-pad-lg: 1.25rem;  /* 20px banner padding on phones */
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --spacing-dashboard-y: 1.25rem;
+    --spacing-card-pad-sm: 0.875rem;
+    --spacing-card-pad: 1rem;
+    --spacing-card-pad-lg: 1.125rem;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-snap-type: y proximity;
     scroll-padding-top: 4.5rem;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-snap-type: y proximity;
+    }
   }
 
   body {
     font-family: var(--font-sans);
     background-color: #F6F8F7;
     color: #0F172A;
+    overflow-x: clip;
+    min-width: 0;
   }
 
   .font-display {

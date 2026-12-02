@@ -45,6 +45,7 @@ interface DataContextType {
   deleteMeasurement: (id: string) => Promise<{ success: boolean; error?: string }>;
   isOnline: boolean;
   isLoading: boolean;
+  dataSourceMode: 'live' | 'empty' | 'offline_cache' | 'baseline_snapshot';
   dataError: string | null;
   diagnosticNotice: string | null;
   pendingSyncCount: number;
@@ -145,6 +146,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [activities, setActivities] = useState<HCDActivity[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() => loadLocalAuditLogs());
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [dataSourceMode, setDataSourceMode] = useState<'live' | 'empty' | 'offline_cache' | 'baseline_snapshot'>('live');
   const [dataError, setDataError] = useState<string | null>(null);
   const [diagnosticNotice, setDiagnosticNotice] = useState<string | null>(null);
   const [pendingOperations, setPendingOperations] = useState<QueuedOperation[]>([]);
@@ -432,10 +434,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   // Resolve cached activities or fall back to verified 31-LGA baseline dataset when cloud is unreachable
-  const resolveLocalOrBaselineActivities = useCallback(async (): Promise<HCDActivity[]> => {
+  const resolveLocalOrBaselineActivities = useCallback(async (): Promise<{
+    items: HCDActivity[];
+    source: 'offline_cache' | 'baseline_snapshot';
+  }> => {
     const cached = await getCachedActivities(currentUser);
     if (cached && cached.length > 0) {
-      return cached;
+      return { items: cached, source: 'offline_cache' };
     }
     const filteredBaseline = INITIAL_ACTIVITIES.filter((act) => {
       if (!currentUser || currentUser.role === 'public') return act.status === 'PUBLISHED';
@@ -445,7 +450,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return true;
     });
     cacheActivitiesLocally(filteredBaseline, currentUser);
-    return filteredBaseline;
+    return { items: filteredBaseline, source: 'baseline_snapshot' };
   }, [currentUser]);
 
   // Initial load and cloud reconciliation
@@ -469,11 +474,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
           if (result.status === 'SUCCESS') {
             setActivities(result.data);
+            setDataSourceMode('live');
             setLastDatabaseSyncTime(new Date().toISOString());
             cacheActivitiesLocally(result.data, currentUser);
           } else if (result.status === 'EMPTY') {
             // GENUINE EMPTY STATE: database has zero records.
             setActivities([]);
+            setDataSourceMode('empty');
             setLastDatabaseSyncTime(new Date().toISOString());
             cacheActivitiesLocally([], currentUser);
           } else if (result.status === 'SCHEMA_MISMATCH') {
@@ -482,16 +489,23 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 'Database schema or permissions notice: Helper functions require execute grants (see migration 20261008_fix_security_and_grants.sql).'
             );
             const fallback = await resolveLocalOrBaselineActivities();
-            if (isMounted) setActivities(fallback);
+            if (isMounted) {
+              setActivities(fallback.items);
+              setDataSourceMode(fallback.source);
+            }
           } else if (result.status === 'AUTH_REQUIRED') {
             setDataError('Authentication session required to access official government data.');
             const fallback = await resolveLocalOrBaselineActivities();
-            if (isMounted) setActivities(fallback);
+            if (isMounted) {
+              setActivities(fallback.items);
+              setDataSourceMode(fallback.source);
+            }
           } else if (result.status === 'NETWORK_ERROR') {
             // Cloud endpoint unreachable: seamlessly serve cached or verified 31-LGA baseline dataset without error banner
             const fallback = await resolveLocalOrBaselineActivities();
             if (isMounted) {
-              setActivities(fallback);
+              setActivities(fallback.items);
+              setDataSourceMode(fallback.source);
               setIsLoading(false);
             }
             return;
@@ -501,7 +515,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               setDataError(result.error);
             }
             const fallback = await resolveLocalOrBaselineActivities();
-            if (isMounted) setActivities(fallback);
+            if (isMounted) {
+              setActivities(fallback.items);
+              setDataSourceMode(fallback.source);
+            }
           }
 
           // Fetch real audit logs only for authenticated, privileged officers when cloud is reachable
@@ -572,13 +589,17 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setDataError(err.message || 'Error connecting to database');
           }
           const fallback = await resolveLocalOrBaselineActivities();
-          if (isMounted) setActivities(fallback);
+          if (isMounted) {
+            setActivities(fallback.items);
+            setDataSourceMode(fallback.source);
+          }
         }
       } else {
         // Offline mode: load from IndexedDB local cache or verified baseline
         const fallback = await resolveLocalOrBaselineActivities();
         if (isMounted) {
-          setActivities(fallback);
+          setActivities(fallback.items);
+          setDataSourceMode(fallback.source);
         }
         // Offline mode: load cached indicators
         try {
@@ -599,7 +620,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return () => {
       isMounted = false;
     };
-  }, [currentUser, isEffectiveOnline, refreshPendingQueue]);
+  }, [currentUser, isEffectiveOnline, refreshPendingQueue, resolveLocalOrBaselineActivities]);
 
   // Revalidate activities directly from cloud database
   const revalidateActivities = useCallback(async () => {
@@ -609,10 +630,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const result = await supabaseService.fetchActivities(currentUser);
       if (result.status === 'SUCCESS') {
         setActivities(result.data);
+        setDataSourceMode('live');
         setLastDatabaseSyncTime(new Date().toISOString());
         cacheActivitiesLocally(result.data, currentUser);
       } else if (result.status === 'EMPTY') {
         setActivities([]);
+        setDataSourceMode('empty');
         setLastDatabaseSyncTime(new Date().toISOString());
         cacheActivitiesLocally([], currentUser);
       } else if (result.status === 'NETWORK_ERROR') {
@@ -1666,6 +1689,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         deleteMeasurement,
         isOnline: isEffectiveOnline,
         isLoading,
+        dataSourceMode,
         dataError,
         diagnosticNotice,
         pendingSyncCount: pendingOperations.length,

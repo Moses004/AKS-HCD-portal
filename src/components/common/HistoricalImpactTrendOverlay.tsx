@@ -76,7 +76,7 @@ const ExecutiveTrendTooltip: React.FC<CustomTooltipProps> = ({
     metric === 'beneficiaries' ? pt.momBeneficiariesPct : pt.momActivitiesPct;
 
   return (
-    <div className="bg-white/98 backdrop-blur-md border border-[#E2E8E5] rounded-xl shadow-lg shadow-emerald-950/12 p-3.5 min-w-[228px] text-xs">
+    <div className="bg-white/98 backdrop-blur-md border border-[#E2E8E5] rounded-xl shadow-lg shadow-emerald-950/12 p-3 sm:p-3.5 min-w-[180px] sm:min-w-[228px] max-w-[calc(100vw-40px)] text-xs">
       <div className="flex items-center justify-between gap-3 pb-2 mb-2 border-b border-[#EAEFED]">
         <span className="font-display font-bold text-slate-950 text-sm">
           {pt.label}
@@ -374,7 +374,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: 0.2, ease: KINETIC_EASE }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#0A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#0A2E1F]/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
         >
           <motion.div
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
@@ -382,22 +382,22 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.985 }}
             transition={{ duration: 0.24, ease: KINETIC_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl bg-white rounded-2xl border border-[#E2E8E5] shadow-2xl shadow-emerald-950/25 overflow-hidden my-auto max-h-[92vh] flex flex-col"
+            className="w-full max-w-5xl bg-white rounded-2xl border border-[#E2E8E5] shadow-2xl shadow-emerald-950/25 overflow-hidden my-auto max-h-[94dvh] flex flex-col"
           >
             {/* Top Editorial Header */}
-            <div className="px-6 py-5 bg-[#F6F8F7] border-b border-[#E2E8E5] flex items-start justify-between gap-4 shrink-0">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 bg-[#F6F8F7] border-b border-[#E2E8E5] flex items-start justify-between gap-3 sm:gap-4 shrink-0">
               <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0F5C3A]">
-                  <Activity className="w-3.5 h-3.5 text-[#F59E0B]" />
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#0F5C3A]">
+                  <Activity className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                   <span>Historical Impact Trend</span>
-                  <span aria-hidden="true" className="text-slate-300">
+                  <span aria-hidden="true" className="hidden sm:inline text-slate-300">
                     ·
                   </span>
                   <span className="text-slate-600">{scopeTitle}</span>
                 </div>
                 <h2
                   id="historical-impact-trend-title"
-                  className="font-display text-xl sm:text-2xl font-bold text-slate-950 tracking-tight"
+                  className="font-display text-lg sm:text-2xl font-bold text-slate-950 tracking-tight break-words"
                 >
                   Month-over-Month Capacity Building Growth
                 </h2>
@@ -417,14 +417,14 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-6 space-y-6 overflow-y-auto">
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto">
               {/* Interactive Filter & Metric Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* Metric Segmented Control */}
                 <div
                   role="group"
                   aria-label="Select trend metric"
-                  className="inline-flex items-center p-1 bg-[#EFF4F1] rounded-xl border border-[#E2E8E5]"
+                  className="flex flex-wrap sm:inline-flex items-center p-1 bg-[#EFF4F1] rounded-xl border border-[#E2E8E5] w-full sm:w-auto max-w-full"
                 >
                   {(
                     [
@@ -439,7 +439,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                         key={tab.id}
                         type="button"
                         onClick={() => setMetric(tab.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           active
                             ? 'bg-[#0F5C3A] text-white shadow-xs'
                             : 'text-slate-600 hover:text-slate-950'
@@ -452,16 +452,16 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                 </div>
 
                 {/* Right Controls: Trajectory Mode, Pillar Filter, Status Scope */}
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
                   <div
                     role="group"
                     aria-label="Trajectory mode"
-                    className="inline-flex items-center p-1 bg-[#EFF4F1] rounded-xl border border-[#E2E8E5]"
+                    className="flex flex-wrap sm:inline-flex items-center p-1 bg-[#EFF4F1] rounded-xl border border-[#E2E8E5] w-full sm:w-auto max-w-full"
                   >
                     <button
                       type="button"
                       onClick={() => setTrajectoryMode('mom')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         trajectoryMode === 'mom'
                           ? 'bg-white text-[#0F5C3A] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -472,7 +472,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                     <button
                       type="button"
                       onClick={() => setTrajectoryMode('cumulative')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         trajectoryMode === 'cumulative'
                           ? 'bg-white text-[#0F5C3A] shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -482,13 +482,13 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                     </button>
                   </div>
 
-                  <div className="relative flex items-center">
+                  <div className="relative flex items-center w-full sm:w-auto">
                     <Layers className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
                     <select
                       aria-label="Filter by HCD pillar"
                       value={selectedPillar}
                       onChange={(e) => setSelectedPillar(e.target.value)}
-                      className="pl-8 pr-7 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-[#E2E8E5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F5C3A]/30 cursor-pointer"
+                      className="w-full sm:w-auto max-w-full pl-8 pr-7 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-[#E2E8E5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F5C3A]/30 cursor-pointer"
                     >
                       <option value="all">All HCD Pillars</option>
                       {pillars.map((p) => (
@@ -506,7 +506,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                       onChange={(e) =>
                         setStatusScope(e.target.value as 'published' | 'all')
                       }
-                      className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-[#E2E8E5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F5C3A]/30 cursor-pointer"
+                      className="w-full sm:w-auto max-w-full px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-[#E2E8E5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F5C3A]/30 cursor-pointer"
                     >
                       <option value="published">Verified Published Only</option>
                       <option value="all">All Recorded Pipeline</option>
@@ -516,7 +516,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
               </div>
 
               {/* 4-Column Executive Summary Strip (Single Elevation, Hairline Dividers) */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-4 px-5 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] lg:divide-x lg:divide-[#E2E8E5]">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:py-4 sm:px-5 rounded-xl bg-[#F6F8F7] border border-[#EAEFED] lg:divide-x lg:divide-[#E2E8E5]">
                 <div className="space-y-0.5">
                   <span className="text-[11px] font-semibold text-slate-500 block">
                     Latest Period ({stats.latestLabel})
@@ -590,13 +590,13 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
               </div>
 
               {/* Recharts Month-over-Month Growth Line Chart */}
-              <div className="rounded-xl border border-[#E2E8E5] bg-white p-4 sm:p-5 space-y-3">
+              <div className="rounded-xl border border-[#E2E8E5] bg-white p-3.5 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-slate-800">
                     <Calendar className="w-3.5 h-3.5 text-[#0F5C3A]" />
                     <span>{primaryName}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-3 h-0.5 bg-[#0F5C3A] rounded-full" />
                       <span>{primaryName}</span>
@@ -617,7 +617,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                 </div>
 
                 {trendData.length === 0 ? (
-                  <div className="h-[290px] flex flex-col items-center justify-center text-center text-slate-500 space-y-2">
+                  <div className="h-[240px] sm:h-[290px] flex flex-col items-center justify-center text-center text-slate-500 space-y-2">
                     <Calendar className="w-8 h-8 text-slate-300" />
                     <p className="text-sm font-semibold text-slate-700">
                       No historical records match the active filter
@@ -627,11 +627,11 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                     </p>
                   </div>
                 ) : (
-                  <div className="h-[300px] sm:h-[330px] w-full">
+                  <div className="h-[240px] sm:h-[330px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <ComposedChart
                         data={trendData}
-                        margin={{ top: 12, right: secondaryKey ? 16 : 12, left: 0, bottom: 4 }}
+                        margin={{ top: 10, right: secondaryKey ? 6 : 8, left: -12, bottom: 4 }}
                       >
                         <defs>
                           <linearGradient id="histImpactAreaFill" x1="0" y1="0" x2="0" y2="1">
@@ -648,7 +648,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
 
                         <XAxis
                           dataKey="label"
-                          tick={{ fill: '#475569', fontSize: 11 }}
+                          tick={{ fill: '#475569', fontSize: 10 }}
                           axisLine={{ stroke: '#E2E8E5' }}
                           tickLine={false}
                           dy={6}
@@ -656,10 +656,10 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
 
                         <YAxis
                           yAxisId="left"
-                          tick={{ fill: '#475569', fontSize: 11 }}
+                          tick={{ fill: '#475569', fontSize: 10 }}
                           axisLine={false}
                           tickLine={false}
-                          width={metric === 'beneficiaries' ? 56 : 40}
+                          width={metric === 'beneficiaries' ? 46 : 34}
                           allowDecimals={false}
                           tickFormatter={(val: number) =>
                             val >= 1000 ? `${(val / 1000).toFixed(1)}k` : String(val)
@@ -670,10 +670,10 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                           <YAxis
                             yAxisId="right"
                             orientation="right"
-                            tick={{ fill: '#B45309', fontSize: 11 }}
+                            tick={{ fill: '#B45309', fontSize: 10 }}
                             axisLine={false}
                             tickLine={false}
-                            width={metric === 'beneficiaries' ? 56 : 40}
+                            width={metric === 'beneficiaries' ? 46 : 34}
                             allowDecimals={false}
                             tickFormatter={(val: number) =>
                               val >= 1000 ? `${(val / 1000).toFixed(1)}k` : String(val)

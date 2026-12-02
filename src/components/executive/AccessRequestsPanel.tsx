@@ -249,10 +249,10 @@ export const AccessRequestsPanel: React.FC = () => {
     <div className="space-y-subsection">
       {/* Executive Header Banner */}
       <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white rounded-2xl p-card-pad sm:p-card-pad-lg shadow-md border border-[#D97706]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3" />
+              <ShieldCheck className="w-3 h-3 shrink-0" />
               Executive Authorization Registry
             </span>
             <span className="text-xs text-emerald-200">
@@ -298,13 +298,13 @@ export const AccessRequestsPanel: React.FC = () => {
       )}
 
       {/* Analytical Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
         <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-slate-200 shadow-xs">
           <span className="text-[10px] uppercase font-bold text-slate-500 block">
             Pending Clearances
           </span>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-black text-amber-700 font-mono">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-1">
+            <span className="text-xl sm:text-2xl font-black text-amber-700 font-mono">
               {pendingCount}
             </span>
             <span className="text-[10px] text-amber-800 font-semibold bg-amber-50 px-1.5 py-0.5 rounded">
@@ -419,7 +419,7 @@ export const AccessRequestsPanel: React.FC = () => {
         </div>
 
         {/* Search Input */}
-        <div className="relative min-w-[260px]">
+        <div className="relative w-full md:w-auto md:min-w-[260px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -603,33 +603,33 @@ export const AccessRequestsPanel: React.FC = () => {
 
       {/* Review Modal Dialog */}
       {reviewingProfile && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[94dvh] flex flex-col border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
             {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#F59E0B]">
+            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-4 sm:p-5 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#F59E0B] shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-white truncate">
                     Executive Review Decision
                   </h3>
-                  <p className="text-xs text-emerald-200 font-mono">
+                  <p className="text-xs text-emerald-200 font-mono truncate">
                     Applicant ID: {reviewingProfile.user_id.slice(0, 8)}...
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setReviewingProfile(null)}
-                className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10"
+                className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <form onSubmit={handleExecuteReview} className="p-6 space-y-4">
+            <form onSubmit={handleExecuteReview} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {reviewError && (
                 <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -665,7 +665,7 @@ export const AccessRequestsPanel: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-800 mb-1.5">
                   Action Decision <span className="text-rose-600">*</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2 text-xs font-bold">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 text-xs font-bold">
                   <button
                     type="button"
                     onClick={() => setDecision('approve')}
@@ -772,11 +772,11 @@ export const AccessRequestsPanel: React.FC = () => {
               </div>
 
               {/* Actions */}
-              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-200">
+              <div className="pt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setReviewingProfile(null)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-800 text-xs font-semibold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl text-slate-600 hover:text-slate-800 border border-slate-200 sm:border-transparent text-xs font-semibold cursor-pointer text-center"
                 >
                   Cancel
                 </button>
@@ -784,7 +784,7 @@ export const AccessRequestsPanel: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingReview}
-                  className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                  className={`w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                     decision === 'approve'
                       ? 'bg-emerald-800 hover:bg-emerald-900'
                       : decision === 'reject'

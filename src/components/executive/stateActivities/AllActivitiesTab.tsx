@@ -115,14 +115,14 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <select
               value={selectedCategory}
               onChange={(e) => {
                 setSelectedCategory(e.target.value as any);
                 setCurrentPage(1);
               }}
-              className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full sm:w-auto text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             >
               <option value="all">All Categories</option>
               <option value="monitoring_evaluation">Monitoring & Evaluation</option>
@@ -139,7 +139,7 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
                 setSelectedStatus(e.target.value as any);
                 setCurrentPage(1);
               }}
-              className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
+              className="w-full sm:w-auto text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
             >
               <option value="all">All Statuses</option>
               <option value="draft">Draft</option>
@@ -153,7 +153,7 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
         <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
           <button
             onClick={onCreateNew}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-800 text-white font-bold text-xs hover:bg-emerald-900 transition-colors shadow-xs cursor-pointer"
+            className="w-full md:w-auto justify-center inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-800 text-white font-bold text-xs hover:bg-emerald-900 transition-colors shadow-xs cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Record New Activity</span>
@@ -374,12 +374,12 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
 
         {/* Pagination controls */}
         {activities.length > pageSize && (
-          <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+          <div className="p-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
             <div>
               Showing {startIndex + 1} to {Math.min(startIndex + pageSize, activities.length)} of{' '}
               {activities.length} records
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
@@ -406,13 +406,13 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
 
       {/* Return/Reject Draft Modal */}
       {rejectingActivity && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[94dvh] overflow-y-auto">
             <div className="flex items-center gap-3 text-rose-700 border-b border-slate-100 pb-3">
               <AlertCircle className="w-6 h-6 shrink-0" />
-              <div>
+              <div className="min-w-0">
                 <h4 className="font-black text-slate-900 text-sm">Return Draft for Revision</h4>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 break-words">
                   Activity: {rejectingActivity.activity_code} — {rejectingActivity.title}
                 </p>
               </div>
@@ -437,20 +437,20 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 onClick={() => {
                   setRejectingActivity(null);
                   setRejectionReason('');
                   setRejectionError(null);
                 }}
-                className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmReject}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 cursor-pointer"
               >
                 Confirm & Return Draft
               </button>

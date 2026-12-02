@@ -203,7 +203,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
               Ready for immediate logo-embedded PDF download or printing
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
             <button
               onClick={handleExportBriefingPdf}
               className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition-colors cursor-pointer"
@@ -223,12 +223,12 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
       </div>
 
       {/* Consolidated Reporting Overview View (Cross-level LGA + State) */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200 mb-1">
-              <Layers className="w-3 h-3 text-emerald-700" />
-              Database View: public.hcd_activity_reporting_overview
+          <div className="min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200 mb-1 max-w-full break-all">
+              <Layers className="w-3 h-3 text-emerald-700 shrink-0" />
+              <span>Database View: public.hcd_activity_reporting_overview</span>
             </div>
             <h3 className="text-sm font-bold text-slate-900">
               Consolidated Cross-Level Reporting Overview (LGA vs State)
@@ -260,7 +260,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
 
         {/* Level Filters & Search */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setOverviewLevel('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${

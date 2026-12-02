@@ -501,7 +501,7 @@ export const KineticSectionHeader: React.FC<KineticSectionHeaderProps> = ({
                 willChange: 'transform, opacity',
               }
         }
-        className={`font-display text-2xl sm:text-3xl font-bold tracking-tight text-balance ${titleColor}`}
+        className={`font-display text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-balance break-words ${titleColor}`}
       >
         {title}
       </HeadingTag>
@@ -534,7 +534,7 @@ export const KineticSectionHeader: React.FC<KineticSectionHeaderProps> = ({
                   willChange: 'transform, opacity',
                 }
           }
-          className={`text-xs sm:text-sm leading-relaxed ${descColor}`}
+          className={`text-xs sm:text-sm leading-relaxed break-words ${descColor}`}
         >
           {description}
         </motion.p>

@@ -6,11 +6,15 @@ import { SupabaseModal } from './SupabaseModal';
 
 export const OfflineSyncBanner: React.FC = () => {
   const { isOnline, pendingSyncCount, syncOfflineQueue, isSyncing: globalSyncing, isSupabaseActive } = useData();
-  const { isSimulatedOffline, toggleOfflineSimulation } = useAuth();
+  const { currentUser, isSimulatedOffline, toggleOfflineSimulation } = useAuth();
   const [isSyncingLocal, setIsSyncingLocal] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
 
+  const isStateAdmin =
+    currentUser.isAuthenticated &&
+    currentUser.isPrivileged &&
+    currentUser.role === 'state_admin';
   const isSyncing = globalSyncing || isSyncingLocal;
 
   const handleSync = async () => {
@@ -86,15 +90,17 @@ export const OfflineSyncBanner: React.FC = () => {
             </span>
           )}
 
-          <button
-            onClick={() => setIsSupabaseModalOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-300 rounded font-semibold text-slate-700 text-xs transition-colors shadow-2xs"
-            title="Supabase Cloud Database Settings & Sync"
-          >
-            <Database className="w-3 h-3 text-emerald-700" />
-            <span className="hidden sm:inline">Supabase DB</span>
-            <span className={`w-1.5 h-1.5 rounded-full ${isSupabaseActive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-          </button>
+          {isStateAdmin && (
+            <button
+              onClick={() => setIsSupabaseModalOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-300 rounded font-semibold text-slate-700 text-xs transition-colors shadow-2xs"
+              title="Supabase Cloud Database Settings & Sync"
+            >
+              <Database className="w-3 h-3 text-emerald-700" />
+              <span className="hidden sm:inline">Supabase DB</span>
+              <span className={`w-1.5 h-1.5 rounded-full ${isSupabaseActive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+            </button>
+          )}
 
           {isSimulatedOffline && (
             <button
@@ -118,10 +124,12 @@ export const OfflineSyncBanner: React.FC = () => {
         </div>
       </div>
 
-      <SupabaseModal
-        isOpen={isSupabaseModalOpen}
-        onClose={() => setIsSupabaseModalOpen(false)}
-      />
+      {isStateAdmin && (
+        <SupabaseModal
+          isOpen={isSupabaseModalOpen}
+          onClose={() => setIsSupabaseModalOpen(false)}
+        />
+      )}
     </aside>
   );
 };

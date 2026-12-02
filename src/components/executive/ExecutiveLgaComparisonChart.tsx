@@ -195,12 +195,12 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-card-pad sm:p-card-pad-lg space-y-subsection">
       {/* Header with Title and Executive Context */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
               <BarChart3 className="w-5 h-5" />
             </span>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">
               31-LGA Capacity Building Participants Comparison
             </h3>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
@@ -213,12 +213,12 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         </div>
 
         {/* Global Controls & Layout Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Layout Orientation */}
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
+          <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-0.5 rounded-lg text-xs w-full sm:w-auto max-w-full">
             <button
               onClick={() => setDisplayLayout('horizontal')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+              className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
                 displayLayout === 'horizontal'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -229,7 +229,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setDisplayLayout('vertical')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+              className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
                 displayLayout === 'vertical'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -241,10 +241,10 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
           </div>
 
           {/* Sort Order Selector */}
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
+          <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-0.5 rounded-lg text-xs w-full sm:w-auto max-w-full">
             <button
               onClick={() => setSortOrder('desc')}
-              className={`px-2 py-1 rounded-md font-medium transition-all ${
+              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
                 sortOrder === 'desc'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -255,7 +255,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setSortOrder('asc')}
-              className={`px-2 py-1 rounded-md font-medium transition-all ${
+              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
                 sortOrder === 'asc'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -266,7 +266,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setSortOrder('alphabetical')}
-              className={`px-2 py-1 rounded-md font-medium transition-all ${
+              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
                 sortOrder === 'alphabetical'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -280,7 +280,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
       </div>
 
       {/* KPI Performance Highlight Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
         {/* Top Performing Region */}
         <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/60 border border-emerald-200">
           <div className="flex items-center justify-between">
@@ -399,16 +399,18 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
       </div>
 
       {/* Interactive Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
           {/* Senatorial District Filter */}
-          <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-slate-500" />
-            <span className="font-semibold text-slate-700">Senatorial District:</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+            <div className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="font-semibold text-slate-700">Senatorial District:</span>
+            </div>
             <select
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
-              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
+              className="w-full sm:w-auto max-w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
             >
               <option value="all">All 3 Senatorial Districts (31 LGAs)</option>
               <option value="Uyo (Akwa Ibom North-East)">Uyo Senatorial District (9 LGAs)</option>
@@ -418,13 +420,15 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
           </div>
 
           {/* Strategic Pillar Filter */}
-          <div className="flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-slate-500" />
-            <span className="font-semibold text-slate-700">HCD Pillar:</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+            <div className="flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="font-semibold text-slate-700">HCD Pillar:</span>
+            </div>
             <select
               value={pillarFilter}
               onChange={(e) => setPillarFilter(e.target.value)}
-              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
+              className="w-full sm:w-auto max-w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
             >
               <option value="all">All Strategic Pillars</option>
               {pillars.map((pillar) => (
@@ -436,13 +440,15 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
           </div>
 
           {/* Participant Scope */}
-          <div className="flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-slate-500" />
-            <span className="font-semibold text-slate-700">Metric Breakdown:</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+            <div className="flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="font-semibold text-slate-700">Metric Breakdown:</span>
+            </div>
             <select
               value={metricType}
               onChange={(e) => setMetricType(e.target.value as any)}
-              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
+              className="w-full sm:w-auto max-w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-emerald-600 outline-none"
             >
               <option value="all">Total Participants (All Demographics)</option>
               <option value="youth">Youth Capacity Participants</option>
@@ -453,7 +459,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         </div>
 
         {/* View Slice (All 31 vs Top 10 vs Top 5) */}
-        <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
+        <div className="flex flex-wrap items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 sm:p-0.5 self-start lg:self-auto">
           <span className="text-[11px] font-semibold text-slate-500 px-2">Show:</span>
           <button
             onClick={() => setHighlightTopCount(31)}
@@ -484,7 +490,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
 
       {/* Visual Color Legend for Senatorial Districts */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span className="font-semibold text-slate-700 text-[11px]">Regional Legend:</span>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-[#0F5C3A] shadow-xs inline-block" />
@@ -535,20 +541,20 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
               <BarChart
                 data={lgaComparisonData}
                 layout="vertical"
-                margin={{ top: 10, right: 35, left: 0, bottom: 20 }}
+                margin={{ top: 10, right: 18, left: -4, bottom: 20 }}
               >
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  tick={{ fontSize: 10, fill: '#64748B' }}
                   tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`)}
                   domain={[0, 'dataMax + 1000']}
                 />
                 <YAxis
                   type="category"
                   dataKey="name"
-                  tick={{ fontSize: 11, fill: '#1E293B', fontWeight: 600 }}
-                  width={110}
+                  tick={{ fontSize: 10, fill: '#1E293B', fontWeight: 600 }}
+                  width={88}
                   interval={0}
                 />
                 <Tooltip
@@ -559,7 +565,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                         DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0F5C3A';
 
                       return (
-                        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3.5 shadow-2xl text-xs space-y-2 min-w-[240px]">
+                        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3 sm:p-3.5 shadow-2xl text-xs space-y-2 w-[min(calc(100vw-40px),260px)]">
                           <div className="flex items-center justify-between border-b border-slate-700 pb-2">
                             <div>
                               <span className="font-bold text-sm text-white flex items-center gap-1.5">
@@ -666,7 +672,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={lgaComparisonData}
-                margin={{ top: 20, right: 25, left: 10, bottom: 75 }}
+                margin={{ top: 18, right: 12, left: -8, bottom: 75 }}
               >
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis
@@ -674,11 +680,12 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                   angle={-55}
                   textAnchor="end"
                   interval={0}
-                  tick={{ fontSize: 10, fill: '#1E293B', fontWeight: 600 }}
+                  tick={{ fontSize: 9.5, fill: '#1E293B', fontWeight: 600 }}
                   height={75}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  width={42}
+                  tick={{ fontSize: 10, fill: '#64748B' }}
                   tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`)}
                 />
                 <Tooltip
@@ -689,7 +696,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                         DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0F5C3A';
 
                       return (
-                        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3.5 shadow-2xl text-xs space-y-2 min-w-[240px]">
+                        <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3 sm:p-3.5 shadow-2xl text-xs space-y-2 w-[min(calc(100vw-40px),260px)]">
                           <div className="flex items-center justify-between border-b border-slate-700 pb-2">
                             <div>
                               <span className="font-bold text-sm text-white flex items-center gap-1.5">

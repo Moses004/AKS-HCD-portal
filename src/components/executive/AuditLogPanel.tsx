@@ -662,21 +662,21 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
       {/* Top Executive Accountability Header */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-card-pad sm:p-card-pad-lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
+          <div className="flex flex-col sm:flex-row items-start gap-3.5 min-w-0">
             <div className="p-1.5 rounded-xl border border-[#D97706] bg-white shadow-2xs shrink-0 mt-0.5">
-              <HcdLogo className="w-11 h-11" />
+              <HcdLogo className="w-10 h-10 sm:w-11 sm:h-11" />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   Immutable Accountability & Governance Ledger
                 </span>
                 <span className="text-xs text-slate-500 font-medium">
                   Akwa Ibom State Administration · Department of Human Capital Development
                 </span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight break-words">
                 Sensitive Data Change & Executive Audit Trail
               </h3>
               <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
@@ -685,13 +685,13 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
             {currentUser.role === 'state_admin' && (
               <button
                 onClick={() => setIsNoteModalOpen(true)}
-                className="px-3.5 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
-                <PlusCircle className="w-4 h-4 text-[#F59E0B]" />
+                <PlusCircle className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <span>Log Compliance Attestation</span>
               </button>
             )}
@@ -699,26 +699,26 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
             <button
               onClick={handleRefreshLedger}
               disabled={isRefreshing || !isOnline}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-emerald-700' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isRefreshing ? 'animate-spin text-emerald-700' : ''}`} />
               <span>{isRefreshing ? 'Syncing Ledger...' : 'Sync Cloud Ledger'}</span>
             </button>
 
             <button
               onClick={handleExportAuditPdf}
-              className="px-3.5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               title="Download Official Logo-Embedded PDF Audit Ledger"
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-3.5 h-3.5 shrink-0" />
               <span>Export Audit PDF ({filteredLogs.length})</span>
             </button>
 
             <button
               onClick={handleExportAuditCsv}
-              className="px-3.5 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Export Audit CSV ({filteredLogs.length})</span>
             </button>
           </div>
@@ -1184,7 +1184,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-slate-600 font-medium font-mono tabular-nums">
               Page {safePage} of {totalPages} · Showing{' '}
@@ -1233,34 +1233,34 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
       {/* Modal 1: Audit Event Inspection Dossier */}
       {selectedLog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={() => setSelectedLog(null)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden"
+            className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden max-h-[94dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="audit-dossier-title"
           >
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-6 py-4 text-white flex items-center justify-between">
-              <div>
+            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   Official State Audit Dossier
                 </span>
-                <h3 id="audit-dossier-title" className="text-base font-bold text-white mt-0.5">
+                <h3 id="audit-dossier-title" className="text-sm sm:text-base font-bold text-white mt-0.5 break-words">
                   {getActionMeta(selectedLog.action).label}
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedLog(null)}
-                className="w-8 h-8 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 flex items-center justify-center"
+                className="w-8 h-8 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-5 text-xs max-h-[80vh] overflow-y-auto">
+            <div className="p-4 sm:p-6 space-y-5 text-xs overflow-y-auto flex-1">
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
@@ -1324,7 +1324,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
               {/* Linked Activity Live Snapshot if available */}
               {linkedActivityForModal && (
                 <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
                       Current Live Record Snapshot ({linkedActivityForModal.lgaName} LGA)
                     </span>
@@ -1332,7 +1332,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                       Status: {linkedActivityForModal.status}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-xs">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5 text-xs">
                     <div>
                       <span className="text-[10px] text-slate-500 block">Total Beneficiaries</span>
                       <strong className="font-mono text-slate-900 tabular-nums">
@@ -1371,7 +1371,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
               <div className="flex items-center justify-end pt-2 border-t border-slate-200">
                 <button
                   onClick={() => setSelectedLog(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer"
                 >
                   Close Dossier
                 </button>
@@ -1384,34 +1384,34 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
       {/* Modal 2: Log Manual Executive Compliance Attestation */}
       {isNoteModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={() => setIsNoteModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden"
+            className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden max-h-[94dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="compliance-note-title"
           >
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-6 py-4 text-white flex items-center justify-between">
-              <div>
+            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   State Administration Accountability
                 </span>
-                <h3 id="compliance-note-title" className="text-base font-bold text-white mt-0.5">
+                <h3 id="compliance-note-title" className="text-sm sm:text-base font-bold text-white mt-0.5 break-words">
                   Record Executive Compliance Attestation
                 </h3>
               </div>
               <button
                 onClick={() => setIsNoteModalOpen(false)}
-                className="w-8 h-8 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 flex items-center justify-center"
+                className="w-8 h-8 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleRecordComplianceNote} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleRecordComplianceNote} className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
               <div>
                 <label className="font-bold text-slate-700 block mb-1">
                   Attestation / Audit Subject Title <span className="text-rose-500">*</span>
@@ -1475,18 +1475,18 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setIsNoteModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingNote}
-                  className="px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmittingNote ? 'Recording...' : 'Commit to Audit Ledger'}
                 </button>

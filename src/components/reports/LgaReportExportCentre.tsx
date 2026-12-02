@@ -694,21 +694,21 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
   const containerContent = (
     <div className={`bg-white ${isPageMode ? 'rounded-2xl border border-slate-200 shadow-sm' : 'rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col'} w-full animate-in fade-in duration-200`}>
       {/* Top Official Banner with Embedded Site Logos */}
-      <div className="print-letterhead bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white p-4 sm:p-5 flex items-center justify-between border-b border-[#D97706]/40 shadow-sm shrink-0">
-        <div className="flex items-center gap-3.5">
+      <div className="print-letterhead bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D97706]/40 shadow-sm shrink-0">
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
           <div className="p-1 bg-white rounded-xl border-2 border-[#D97706] shadow-sm shrink-0">
-            <HcdLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+            <HcdLogo className="w-9 h-9 sm:w-11 sm:h-11" />
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-[#F59E0B]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-[#F59E0B]">
                 Akwa Ibom State Government • ARISE Agenda
               </span>
               <span className="bg-emerald-800 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-semibold">
                 Live Indicator Catalogue Integration
               </span>
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-white">
+            <h2 className="text-sm sm:text-lg font-bold text-white leading-snug break-words mt-0.5">
               Local Government Area Report & Strategic Indicator Dossier
             </h2>
           </div>
@@ -765,50 +765,52 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className={`${isPageMode ? 'p-6 space-y-6' : 'flex-1 overflow-y-auto p-4 sm:p-6 space-y-6'}`}>
+      <div className={`${isPageMode ? 'p-4 sm:p-6 space-y-5 sm:space-y-6' : 'flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5 sm:space-y-6'}`}>
         {/* Report Sub-System Mode Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg text-xs font-semibold">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 p-1 bg-slate-100 rounded-lg text-xs font-semibold w-full lg:w-auto">
             <button
               onClick={() => setActiveReportTab('catalogue')}
-              className={`px-3.5 py-2 rounded-md transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-2 rounded-md transition-all flex items-center justify-center sm:justify-start gap-2 cursor-pointer ${
                 activeReportTab === 'catalogue'
                   ? 'bg-white text-emerald-950 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <BarChart3 className="w-4 h-4 text-emerald-700" />
+              <BarChart3 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Indicator Catalogue Report ({scopedIndicators.length})</span>
             </button>
 
             <button
               onClick={() => setActiveReportTab('performance')}
-              className={`px-3.5 py-2 rounded-md transition-all flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-2 rounded-md transition-all flex items-center justify-center sm:justify-start gap-2 cursor-pointer ${
                 activeReportTab === 'performance'
                   ? 'bg-white text-emerald-950 shadow-xs font-bold ring-1 ring-emerald-300'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Target className="w-4 h-4 text-emerald-700" />
+              <Target className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>Target vs. Actual Performance Report</span>
               {filteredTargetPerformance.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold font-mono">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold font-mono shrink-0">
                   {filteredTargetPerformance.length}
                 </span>
               )}
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-600">
+          <div className="flex items-center gap-2 text-xs text-slate-600 min-w-0">
             {activeReportTab === 'performance' ? (
-              <span className="flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-900 rounded-md border border-emerald-200 text-[11px] font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                Security-Invoker View: <code className="font-mono text-emerald-950">public.hcd_lga_target_performance</code>
+              <span className="flex flex-wrap items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-900 rounded-md border border-emerald-200 text-[11px] font-semibold max-w-full">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>Security-Invoker View:</span>
+                <code className="font-mono text-emerald-950 break-all">public.hcd_lga_target_performance</code>
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-md text-[11px]">
-                <Database className="w-3.5 h-3.5 text-slate-500" />
-                Live Catalogue: <code className="font-mono text-slate-900">public.hcd_reporting_indicators</code>
+              <span className="flex flex-wrap items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-md text-[11px] max-w-full">
+                <Database className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>Live Catalogue:</span>
+                <code className="font-mono text-slate-900 break-all">public.hcd_reporting_indicators</code>
               </span>
             )}
           </div>
@@ -998,7 +1000,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
             </div>
 
             {/* 7. Date Range: Start & End */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
               <div>
                 <label className="font-semibold text-slate-700 mb-1 text-[11px] flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-slate-500" />
@@ -1051,7 +1053,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
         )}
 
         {/* Section B: Indicator KPI Summaries & Category Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {/* Card 1: Total Indicators in Scope */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -1219,15 +1221,15 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
           {categorySummaries.map((catSum) => (
             <div key={catSum.categoryName} className="border-b border-slate-200 last:border-b-0">
               {/* Category Header Bar */}
-              <div className="bg-slate-100/80 px-4 py-2.5 flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-200">
-                <div className="flex items-center gap-2">
+              <div className="bg-slate-100/80 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold text-slate-800 border-b border-slate-200">
+                <div className="flex flex-wrap items-center gap-2">
                   {getCategoryIcon(catSum.categoryName)}
                   <span>{catSum.categoryName}</span>
                   <span className="text-[10px] font-normal text-slate-500">
                     ({catSum.canonicalPillar})
                   </span>
                 </div>
-                <div className="flex items-center gap-3 text-[11px]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px]">
                   <span className="text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded font-mono">
                     {catSum.reportedIndicators} Reported
                   </span>
@@ -1604,21 +1606,21 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
       </div>
 
       {/* Footer Bar */}
-      <div className="bg-slate-100 border-t border-slate-200 p-4 px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 shrink-0">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-700" />
+      <div className="bg-slate-100 border-t border-slate-200 p-3.5 sm:p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 shrink-0">
+        <div className="flex items-center gap-2 text-center sm:text-left">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
           <span>
             Role-Based Access Guard Active: Scoped to {currentUser.role} permissions.
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-end">
           <span className="hidden sm:inline">
             Generated: {generationTimestamp.split('T')[0]}
           </span>
           {!isPageMode && onClose && (
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-bold transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-bold transition-colors cursor-pointer"
             >
               Close
             </button>

@@ -43,9 +43,17 @@ import {
 } from '../src/lib/offlineQueue';
 import { UserSession, HCDActivity, VerificationMedia } from '../src/types';
 
-const SUPABASE_URL = 'https://refjawgovrmsyigtcfdl.supabase.co';
-const ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlZmphd2dvdnJtc3lpZ3RjZmRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzODk4ODMsImV4cCI6MjEwNjk2NTg4M30.NJvqlQZVvfn8xfW_FimNWoKy-51Weu-35YqwB6EVBNs';
+const SUPABASE_URL = process.env.TEST_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+const ANON_KEY = process.env.TEST_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+
+if (!SUPABASE_URL || !ANON_KEY) {
+  throw new Error(
+    'Missing TEST_SUPABASE_URL or TEST_SUPABASE_ANON_KEY environment variables. Configure dedicated staging secrets before running image reliability tests.'
+  );
+}
+if (/refjawgovrmsyigtcfdl\.supabase\.co/i.test(SUPABASE_URL)) {
+  throw new Error('Refusing to run image reliability suite against production Supabase instance.');
+}
 
 const client = createClient(SUPABASE_URL, ANON_KEY);
 
@@ -88,7 +96,7 @@ async function runImageReliabilityTestSuite() {
 
   // TEST 2: Extraction of storagePath from legacy signed URLs
   const legacySignedUrl =
-    'https://refjawgovrmsyigtcfdl.supabase.co/storage/v1/object/sign/hcd-evidence-vault/uyo/activity-1792331679742/1792331679743_proof.jpg?token=eyJhbGciOi...';
+    'https://staging-fixture.supabase.co/storage/v1/object/sign/hcd-evidence-vault/uyo/activity-1792331679742/1792331679743_proof.jpg?token=eyJhbGciOi...';
   const extractedPath = extractStoragePathFromSignedUrl(legacySignedUrl);
   recordTest(
     'IR-02',
@@ -100,7 +108,7 @@ async function runImageReliabilityTestSuite() {
   // TEST 3: Detection of invalid legacy local development paths
   const isDevPathDetected =
     isLegacyLocalAssetPath('/src/assets/images/akwa_ibom_youth_skills_1791394264141.jpg') &&
-    !isLegacyLocalAssetPath('https://refjawgovrmsyigtcfdl.supabase.co/storage/v1/object/sign/...');
+    !isLegacyLocalAssetPath('https://staging-fixture.supabase.co/storage/v1/object/sign/...');
   recordTest(
     'IR-03',
     'Legacy Local Asset Path Detection (/src/assets/...)',
@@ -180,7 +188,7 @@ async function runImageReliabilityTestSuite() {
   );
   // Expired JWT token with exp: 1600000000
   const expiredTokenUrl =
-    'https://refjawgovrmsyigtcfdl.supabase.co/storage/v1/object/sign/other-bucket/doc.jpg?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2MDAwMDAwMDB9.sig';
+    'https://staging-fixture.supabase.co/storage/v1/object/sign/other-bucket/doc.jpg?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2MDAwMDAwMDB9.sig';
   const expiredCheck = isSignedUrlTokenExpired(expiredTokenUrl);
   const expiredUrlResult = await resolveActivityMedia(expiredTokenUrl);
 

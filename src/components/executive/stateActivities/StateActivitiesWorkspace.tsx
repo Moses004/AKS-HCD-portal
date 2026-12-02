@@ -222,7 +222,7 @@ export const StateActivitiesWorkspace: React.FC<StateActivitiesWorkspaceProps> =
               State Executive Governance · Dedicated Reporting Module
             </span>
           </div>
-          <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight break-words">
             State-Level Activities & Follow-Up Action Points
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -231,7 +231,7 @@ export const StateActivitiesWorkspace: React.FC<StateActivitiesWorkspaceProps> =
         </div>
 
         {/* Navigation Tabs (The 5 Required Sections) */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold overflow-x-auto w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold w-full md:w-auto">
           {/* 1. Overview */}
           <button
             onClick={() => setActiveSubTab('overview')}

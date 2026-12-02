@@ -12,7 +12,15 @@ export default defineConfig(() => {
       VitePWA({
         injectRegister: null,
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'pwa-192x192.svg', 'pwa-512x512.svg'],
+        includeAssets: [
+          'favicon.ico',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'pwa-192x192.svg',
+          'pwa-512x512.svg',
+        ],
         manifest: {
           id: '/',
           name: 'Akwa Ibom State HCD Portal',
@@ -25,22 +33,28 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+            {
               src: '/pwa-192x192.svg',
               sizes: '192x192',
               type: 'image/svg+xml',
               purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'any',
-            },
-            {
-              src: '/pwa-512x512.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'maskable',
             },
           ],
         },
@@ -79,7 +93,8 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: false,
+          enabled: true,
+          type: 'module',
         },
       }),
     ],
@@ -96,25 +111,31 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
     build: {
-      chunkSizeWarningLimit: 900,
+      chunkSizeWarningLimit: 700,
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
+              if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('scheduler')) {
+                return 'react-vendor';
+              }
               if (id.includes('jspdf') || id.includes('html2canvas')) {
                 return 'pdf-vendor';
               }
               if (id.includes('xlsx')) {
                 return 'excel-vendor';
               }
-              if (id.includes('recharts') || id.includes('d3-')) {
+              if (id.includes('recharts') || id.includes('/d3') || id.includes('d3-') || id.includes('victory-vendor')) {
                 return 'charts-vendor';
               }
               if (id.includes('@supabase')) {
                 return 'supabase-vendor';
               }
-              if (id.includes('lucide-react') || id.includes('motion')) {
-                return 'ui-vendor';
+              if (id.includes('motion') || id.includes('framer-motion')) {
+                return 'motion-vendor';
+              }
+              if (id.includes('lucide-react')) {
+                return 'icons-vendor';
               }
             }
             return undefined;

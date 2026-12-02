@@ -124,7 +124,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
     <div className="min-h-[calc(100vh-8rem)] py-dashboard-y px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col justify-center items-center bg-[#F6F8F7]">
       <div className="w-full max-w-xl">
         {/* Navigation Breadcrumb / Return */}
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <button
             onClick={() => onNavigate('/')}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 hover:text-emerald-700 transition-colors cursor-pointer"
@@ -141,17 +141,17 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
         {/* Card Container */}
         <div className="bg-white rounded-2xl shadow-xl border border-[#E2E8E5] overflow-hidden">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-6 sm:p-7 relative overflow-hidden">
+          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-4 sm:p-7 relative overflow-hidden">
             <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-emerald-500/10 pointer-events-none" />
-            <div className="flex items-center gap-3.5 mb-2">
+            <div className="flex items-center gap-3 sm:gap-3.5 mb-2">
               <div className="p-1.5 rounded-xl bg-white border border-[#D97706]/50 shadow-xs shrink-0">
                 <HcdLogo className="w-8 h-8 object-contain" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   Official Personnel Enrollment
                 </span>
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-tight">
                   Request Official Workspace Access
                 </h1>
               </div>
@@ -162,7 +162,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Form Content / Success Screen */}
-          <div className="p-6 sm:p-8">
+          <div className="p-4 sm:p-8">
             {isSuccess ? (
               /* Post-Registration Explanation Screen */
               <div className="space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
@@ -201,9 +201,9 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                   {requiresEmailConfirmation && (
                     <div className="flex items-start gap-2.5 border-t border-slate-200/80 pt-2.5">
                       <Mail className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
-                      <div className="text-slate-700">
+                      <div className="text-slate-700 min-w-0">
                         <strong>Email Verification:</strong> A confirmation dispatch was transmitted to{' '}
-                        <span className="font-mono text-slate-900 font-semibold">{submittedEmail}</span>. Please click the link enclosed in the email to verify account ownership.
+                        <span className="font-mono text-slate-900 font-semibold break-all">{submittedEmail}</span>. Please click the link enclosed in the email to verify account ownership.
                       </div>
                     </div>
                   )}
@@ -352,7 +352,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                   {/* Required LGA Dropdown when LGA Desk Worker is selected */}
                   {requestedRole === 'lga_admin' && (
                     <div className="animate-in fade-in duration-150 pt-2 border-t border-slate-200">
-                      <label htmlFor="reg-lga" className="text-xs font-bold text-slate-800 mb-1 flex items-center justify-between">
+                      <label htmlFor="reg-lga" className="text-xs font-bold text-slate-800 mb-1 flex flex-wrap items-center justify-between gap-1.5">
                         <span>Assigned Local Government Area <span className="text-rose-600">*</span></span>
                         <span className="text-[10px] text-emerald-800 font-semibold">31 LGAs Canonical</span>
                       </label>

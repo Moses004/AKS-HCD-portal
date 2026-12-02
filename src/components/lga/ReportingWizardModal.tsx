@@ -138,15 +138,15 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
   const [latitude, setLatitude] = useState<number>(lgaObj.centerCoordinates.lat);
   const [longitude, setLongitude] = useState<number>(lgaObj.centerCoordinates.lng);
 
-  const [totalBeneficiaries, setTotalBeneficiaries] = useState<number>(200);
-  const [maleBeneficiaries, setMaleBeneficiaries] = useState<number>(100);
-  const [femaleBeneficiaries, setFemaleBeneficiaries] = useState<number>(100);
-  const [youthBeneficiaries, setYouthBeneficiaries] = useState<number>(180);
-  const [budgetNgn, setBudgetNgn] = useState<number>(12000000);
+  const [totalBeneficiaries, setTotalBeneficiaries] = useState<number>(0);
+  const [maleBeneficiaries, setMaleBeneficiaries] = useState<number>(0);
+  const [femaleBeneficiaries, setFemaleBeneficiaries] = useState<number>(0);
+  const [youthBeneficiaries, setYouthBeneficiaries] = useState<number>(0);
+  const [budgetNgn, setBudgetNgn] = useState<number>(0);
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [completionDate, setCompletionDate] = useState(new Date().toISOString().split('T')[0]);
   const [leadOfficer, setLeadOfficer] = useState(currentUser.name || 'Desk Officer');
-  const [officerContact, setOfficerContact] = useState('+234 803 000 1234');
+  const [officerContact, setOfficerContact] = useState('');
 
   // Milestone Tracking State
   const [milestones, setMilestones] = useState<ProjectMilestone[]>([
@@ -251,6 +251,17 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
 
   if (!isOpen) return null;
 
@@ -367,6 +378,12 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
     }
     if (totalBeneficiaries <= 0) {
       setErrorMsg('Total Beneficiaries must be greater than zero.');
+      return;
+    }
+    if (Number(youthBeneficiaries) > Number(totalBeneficiaries)) {
+      setErrorMsg(
+        `Youth Beneficiaries (${youthBeneficiaries}) cannot exceed Total Beneficiaries (${totalBeneficiaries}).`
+      );
       return;
     }
     setErrorMsg(null);
@@ -545,12 +562,17 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reporting-wizard-title"
+    >
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95dvh] animate-in fade-in zoom-in-95">
         {/* Modal Header */}
-        <div className="p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2 py-0.5 rounded">
                 Reporting Wizard · 4 Steps
               </span>
@@ -558,20 +580,25 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 LGA: {lgaObj.name} Council
               </span>
             </div>
-            <h3 className="text-base font-bold text-white mt-1">
+            <h3
+              id="reporting-wizard-title"
+              className="text-sm sm:text-base font-bold text-white mt-1 leading-snug"
+            >
               Create New Human Capital Activity Entry
             </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close reporting wizard"
+            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Step Indicator Progress Bar */}
-        <div className="bg-slate-50 border-b border-slate-200 px-6 py-3">
+        <div className="bg-slate-50 border-b border-slate-200 px-3.5 sm:px-6 py-2.5 sm:py-3 shrink-0">
           <div className="grid grid-cols-4 gap-2 text-xs">
             <button
               onClick={() => setStep(1)}
@@ -652,7 +679,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
         </div>
 
         {/* Modal Body / Steps */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
           {errorMsg && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
@@ -699,7 +726,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-800 mb-1 flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800 mb-1 flex flex-wrap items-center justify-between gap-1">
                     <span>3. Reporting Category</span>
                     <span className="text-[10px] text-slate-400 font-normal">Optional</span>
                   </label>
@@ -718,10 +745,10 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               {/* Conditional Pillar Segment selector for CROSS CUTTING ENABLERS */}
               {pillar === 'cross_cutting_enablers' && (
                 <div className="p-3.5 bg-cyan-50/80 border border-cyan-200 rounded-xl space-y-2 animate-in fade-in">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <label className="text-xs font-bold text-cyan-950 flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-cyan-700" />
-                      Cross-Cutting Segment <span className="text-red-600">* Required</span>
+                      <Layers className="w-4 h-4 text-cyan-700 shrink-0" />
+                      <span>Cross-Cutting Segment <span className="text-red-600">* Required</span></span>
                     </label>
                     <span className="text-[10px] bg-cyan-200 text-cyan-900 font-bold px-2 py-0.5 rounded-full">
                       Mandatory for Cross-Cutting
@@ -745,10 +772,10 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
               {/* Conditional Frontline Setting Experience for HCD SETTINGS (agriculture) */}
               {pillar === 'agriculture' && (
-                <div className="p-4 bg-emerald-50/70 border border-emerald-300 rounded-2xl space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
+                <div className="p-3.5 sm:p-4 bg-emerald-50/70 border border-emerald-300 rounded-2xl space-y-4 animate-in fade-in">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-[#B45309]" />
+                      <Sparkles className="w-4 h-4 text-[#B45309] shrink-0" />
                       <span className="text-xs font-black uppercase tracking-wider text-emerald-950">
                         Frontline Setting Selection (Active Indicators)
                       </span>
@@ -763,7 +790,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                   </p>
 
                   {/* 4 Setting Options Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {(
                       [
                         { key: 'Home', code: 'HCDS-01', icon: <Home className="w-4 h-4" /> },
@@ -813,9 +840,9 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
                   {/* Setting Indicator Confirmation & Metadata Box */}
                   <div className="bg-white p-3 rounded-xl border border-emerald-200 text-xs space-y-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         Mapped Indicator: {HCD_SETTINGS_MAP[selectedSetting]?.code}
                       </span>
                       <span className="text-[10px] text-slate-500 font-mono">
@@ -981,7 +1008,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               )}
 
               <div>
-                <label className="text-xs font-bold text-slate-800 mb-1 flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-800 mb-1 flex flex-wrap items-center justify-between gap-1">
                   <span>{pillar === 'cross_cutting_enablers' ? '4' : '4'}. Project Description <span className="text-red-500">*</span></span>
                   <span className="text-[10px] text-slate-400 font-normal">Preset or custom initiative title</span>
                 </label>
@@ -1025,7 +1052,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div>
                   <label className="text-[11px] font-semibold text-slate-600 block mb-1">
                     Latitude (°N)
@@ -1050,7 +1077,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     className="w-full text-xs p-2 rounded border border-slate-300 bg-white font-mono"
                   />
                 </div>
-                <div className="col-span-2 text-[10px] flex items-center justify-between text-slate-500 pt-1 border-t border-slate-200">
+                <div className="col-span-full text-[10px] flex flex-wrap items-center justify-between gap-2 text-slate-500 pt-1.5 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => {
@@ -1100,7 +1127,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
                     Desk Officer Name
@@ -1117,9 +1144,10 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     Officer Contact Number
                   </label>
                   <input
-                    type="text"
+                    type="tel"
                     value={officerContact}
                     onChange={(e) => setOfficerContact(e.target.value)}
+                    placeholder="e.g. +234 803 123 4567"
                     className="w-full text-xs p-2.5 rounded-lg border border-slate-300"
                   />
                 </div>
@@ -1140,7 +1168,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               </div>
 
               {/* Demographic Inputs Grid */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-3">
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
                   <label className="text-xs font-bold text-slate-800 block mb-1">
                     Total Beneficiaries <span className="text-red-500">*</span>
@@ -1186,17 +1214,19 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
               {/* Dynamic Math Status Box */}
               <div
-                className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
-                  isMathBalanced
+                className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+                  totalBeneficiaries <= 0
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : isMathBalanced
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                     : 'bg-red-50 border-red-300 text-red-900'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  {isMathBalanced ? (
+                  {totalBeneficiaries > 0 && isMathBalanced ? (
                     <Check className="w-4 h-4 text-emerald-700" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-red-600" />
+                    <AlertTriangle className="w-4 h-4 text-amber-600" />
                   )}
                   <span>
                     Equation Check: Male ({maleBeneficiaries}) + Female ({femaleBeneficiaries}) ={' '}
@@ -1204,16 +1234,16 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                   </span>
                 </div>
                 <span className="font-bold">
-                  {isMathBalanced ? (
-                    '✓ Balanced (100%)'
-                  ) : (
-                    `Mismatch: Delta ${mathDelta > 0 ? `+${mathDelta}` : mathDelta}`
-                  )}
+                  {totalBeneficiaries <= 0
+                    ? 'Enter headcounts (> 0 total)'
+                    : isMathBalanced
+                    ? '✓ Balanced (100%)'
+                    : `Mismatch: Delta ${mathDelta > 0 ? `+${mathDelta}` : mathDelta}`}
                 </span>
               </div>
 
               {/* Youth Beneficiaries & Budget */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
                     Youth Demographics (Ages 18-35)
@@ -1246,7 +1276,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               </div>
 
               {/* Dates */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-800 block mb-1">
                     Initiation / Start Date
@@ -1544,9 +1574,9 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
                           {item.type === 'document' || isDocumentMedia(item) ? (
                             <div className="w-10 h-10 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-200">
                               <FileText className="w-5 h-5" />
@@ -1558,14 +1588,14 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                               onError={(e) => {
                                 (e.target as HTMLElement).style.display = 'none';
                               }}
-                              className="w-10 h-10 object-cover rounded-md border border-slate-200"
+                              className="w-10 h-10 object-cover rounded-md border border-slate-200 shrink-0"
                             />
                           )}
-                          <div>
-                            <div className="font-semibold text-slate-900 truncate max-w-[220px]" title={item.fileName}>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-semibold text-slate-900 break-all line-clamp-1" title={item.fileName}>
                               {item.fileName}
                             </div>
-                            <div className="text-[10px] text-slate-500 flex items-center gap-2">
+                            <div className="text-[10px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                               <span>{item.fileSize}</span>
                               <span>·</span>
                               <span
@@ -1602,11 +1632,11 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
               {/* Attendance Registry PDF requirement */}
               <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-bold text-slate-800 block">
                     Beneficiary Attendance Registry / Biometric Roll (.pdf) <span className="text-red-500">*</span>
                   </label>
-                  <label className="cursor-pointer px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5">
+                  <label className="cursor-pointer px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0">
                     <Upload className={`w-3.5 h-3.5 ${isUploadingAttendance ? 'animate-bounce' : ''}`} />
                     <span>{isUploadingAttendance ? 'Uploading PDF...' : 'Upload Registry PDF'}</span>
                     <input
@@ -1647,18 +1677,18 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     />
                   </label>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <FileText className="w-5 h-5 text-emerald-800 shrink-0" />
                   <input
                     type="text"
                     value={attendanceFileName}
                     onChange={(e) => setAttendanceFileName(e.target.value)}
                     placeholder="Upload a .pdf file above or enter registry reference..."
-                    className="flex-1 text-xs p-2 rounded border border-slate-300 bg-white font-mono"
+                    className="flex-1 min-w-0 text-xs p-2 rounded border border-slate-300 bg-white font-mono"
                   />
                 </div>
                 {attendanceStoragePath && (
-                  <p className="text-[10px] font-mono text-emerald-800">
+                  <p className="text-[10px] font-mono text-emerald-800 break-all">
                     ✓ Stored in private vault: {attendanceStoragePath}
                   </p>
                 )}
@@ -1672,20 +1702,20 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
           {/* STEP 4: FINAL REVIEW & SUBMISSION */}
           {step === 4 && (
             <div className="space-y-4">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+              <div className="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-3 text-xs">
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Autonomous Council:</span>
                   <strong className="text-slate-900">{lgaObj.name} LGA</strong>
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500">Project Title:</span>
-                  <strong className="text-slate-900 max-w-xs text-right truncate">{title}</strong>
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 shrink-0">Project Title:</span>
+                  <strong className="text-slate-900 min-[420px]:max-w-xs min-[420px]:text-right break-words">{title}</strong>
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                  <span className="text-slate-500">Pillar & Project Description:</span>
-                  <div className="text-right max-w-xs">
-                    <strong className="text-emerald-900 block truncate">{getPillarDisplayName(pillar)}</strong>
-                    <span className="text-[11px] text-slate-600 block truncate">{projectDescription}</span>
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-start justify-between gap-1 border-b border-slate-200 pb-2">
+                  <span className="text-slate-500 shrink-0">Pillar & Project Description:</span>
+                  <div className="min-[420px]:text-right min-[420px]:max-w-xs min-w-0">
+                    <strong className="text-emerald-900 block break-words">{getPillarDisplayName(pillar)}</strong>
+                    <span className="text-[11px] text-slate-600 block break-words">{projectDescription}</span>
                     {pillar === 'cross_cutting_enablers' && pillarSegment && (
                       <span className="text-[10px] font-bold text-cyan-800 bg-cyan-100 px-1.5 py-0.5 rounded inline-block mt-0.5">
                         Segment: {pillarSegment.replace('_', ' ')}
@@ -1694,7 +1724,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                   </div>
                 </div>
                 {category && (
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 border-b border-slate-200 pb-2">
                     <span className="text-slate-500">Reporting Category:</span>
                     <strong className="text-slate-800">
                       {category === 'values_ethics_social_behaviour'
@@ -1703,15 +1733,15 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     </strong>
                   </div>
                 )}
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Beneficiaries Balance:</span>
                   <strong className="text-slate-900 font-mono">
                     Total: {totalBeneficiaries} (♂ {maleBeneficiaries} | ♀ {femaleBeneficiaries})
                   </strong>
                 </div>
-                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Phased Execution Progress:</span>
-                  <div className="text-right">
+                  <div className="min-[420px]:text-right">
                     <strong className="text-emerald-900 font-mono">
                       {calculatedOverallProgress}% Completed
                     </strong>
@@ -1720,7 +1750,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1">
                   <span className="text-slate-500">Budget:</span>
                   <strong className="text-slate-900 font-mono">
                     ₦ {budgetNgn.toLocaleString()} NGN
@@ -1730,9 +1760,9 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
 
               {/* Attach Indicator Measurements (From Supabase Catalogue) */}
               <div className="bg-emerald-950/5 border border-emerald-900/20 rounded-xl p-3.5 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <BarChart2 className="w-4 h-4 text-emerald-800" />
+                    <BarChart2 className="w-4 h-4 text-emerald-800 shrink-0" />
                     <span className="text-xs font-bold text-slate-900">
                       HCD Reporting Indicator Outcomes ({attachedMeasurements.length})
                     </span>
@@ -1816,7 +1846,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                       />
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col min-[360px]:flex-row items-stretch min-[360px]:items-center gap-2">
                     <input
                       type="text"
                       value={attachedIndicatorNotes}
@@ -1828,7 +1858,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                       type="button"
                       disabled={!attachedIndicatorCode}
                       onClick={handleAddMeasurement}
-                      className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 text-white rounded text-xs font-bold inline-flex items-center gap-1 shrink-0"
+                      className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 text-white rounded text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Attach
@@ -1863,31 +1893,31 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div className="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
           {step > 1 ? (
             <button
               onClick={() => {
                 setErrorMsg(null);
                 setStep((s) => (s - 1) as 1 | 2 | 3 | 4);
               }}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors"
+              className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors text-center"
             >
               Back
             </button>
           ) : (
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors"
+              className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors text-center"
             >
               Cancel
             </button>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 w-full sm:w-auto">
             {step === 1 && (
               <button
                 onClick={handleStep1Next}
-                className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors"
+                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Continue to Metrics →
               </button>
@@ -1897,7 +1927,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               <button
                 onClick={handleStep2Next}
                 disabled={!isMathBalanced}
-                className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors"
+                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Continue to Proofs →
               </button>
@@ -1906,7 +1936,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
             {step === 3 && (
               <button
                 onClick={handleStep3Next}
-                className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors"
+                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Review & Confirm →
               </button>
@@ -1917,14 +1947,14 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 <button
                   onClick={() => handleFinalSubmit(false)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-700 transition-colors"
+                  className="px-4 py-2 border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-700 transition-colors text-center"
                 >
                   Save as Internal Draft
                 </button>
                 <button
                   onClick={() => handleFinalSubmit(true)}
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95"
+                  className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 text-center"
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit to State Queue'}
                 </button>
