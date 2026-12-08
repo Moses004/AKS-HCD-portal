@@ -8,7 +8,6 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
-import { useData } from '../../context/DataContext';
 import { HcdLogo } from './Logos';
 import { KINETIC_EASE } from './MotionPrimitives';
 import { HeaderPredictiveSearch } from './HeaderPredictiveSearch';
@@ -18,8 +17,6 @@ import {
   ShieldCheck,
   Building2,
   Users,
-  WifiOff,
-  Wifi,
   ChevronDown,
   Menu,
   X,
@@ -65,7 +62,6 @@ export const Header: React.FC<HeaderProps> = ({
   onJumpToPublicRegistry,
 }) => {
   const { currentUser, signOut } = useAuth();
-  const { isOnline, pendingSyncCount } = useData();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -142,48 +138,14 @@ export const Header: React.FC<HeaderProps> = ({
         className="no-print pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#D97706]/80 to-transparent"
       />
 
-      {/* Official State Government Top Utility Bar */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white text-[11px] py-1.5 border-b border-[#D97706]/30 z-10">
-        {/* Scroll-Linked Parallax Gold Light Sweep across Utility Bar */}
+      {/* Official State Government Top Accent Bar */}
+      <div className="relative overflow-hidden h-7 bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] border-b border-[#D97706]/30 z-10">
+        {/* Scroll-Linked Parallax Gold Light Sweep across Top Bar */}
         <motion.span
           aria-hidden="true"
           style={prefersReduced ? undefined : { x: utilitySheenX, willChange: 'transform' }}
           className="no-print pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#D97706]/20 to-transparent skew-x-[-24deg]"
         />
-        <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 font-medium tracking-wide min-w-0 flex-1">
-              <span className="w-2 h-2 rounded-full bg-[#D97706] inline-block shrink-0" />
-              <span className="font-semibold text-[#F59E0B] truncate">AKWA IBOM STATE GOVERNMENT</span>
-              <span className="hidden sm:inline text-emerald-200 truncate">· Department of Human Capital Development (ARISE HCD) Portal</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-4 text-emerald-100 shrink-0">
-            {/* Offline/Online Status Pill */}
-            <div className="flex items-center gap-1.5">
-              {isOnline ? (
-                <span className="flex items-center gap-1 text-emerald-300 whitespace-nowrap">
-                  <Wifi className="w-3 h-3 text-emerald-400 shrink-0" />
-                  <span className="hidden md:inline text-[10px]">Cloud Repository Online</span>
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-amber-300 font-semibold animate-pulse whitespace-nowrap">
-                  <WifiOff className="w-3 h-3 shrink-0" />
-                  <span className="text-[10px]">
-                    Field Offline Mode {pendingSyncCount > 0 ? `(${pendingSyncCount} queued)` : ''}
-                  </span>
-                </span>
-              )}
-            </div>
-
-            <div className="hidden sm:flex items-center gap-2 text-emerald-200 whitespace-nowrap">
-              <span>31 Local Governments</span>
-              <span>·</span>
-              <span>Uyo · Ikot Ekpene · Eket</span>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Main Top Bar */}
