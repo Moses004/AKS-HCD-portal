@@ -626,7 +626,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
               </h1>
 
               <p className="text-xs sm:text-[15px] text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)]">
-                Track Cabinet-verified grassroots investments in Education, Healthcare, Technical Skills, Agriculture, Cross-Cutting Enablers, and Civic Values—complete with geospatial coordinates, photographic proof, and biometric beneficiary rolls.
+                Track verified grassroots investments in Education, Healthcare, Skills &amp; labour, Cross-Cutting Enablers, HCD settings, and Civic Values—complete with geospatial coordinates, photographic proof, and biometric beneficiary rolls.
               </p>
 
               {/* Single Dominant Primary CTA + Crisp Secondary Action */}
@@ -675,7 +675,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                       Live Verified Spotlight
                     </h2>
                     <p className="text-xs text-emerald-200/85 mt-0.5 leading-snug">
-                      Real-time Cabinet-audited community interventions across Akwa Ibom State.
+                      Real-time community interventions across Akwa Ibom State.
                     </p>
                   </div>
                 </div>
