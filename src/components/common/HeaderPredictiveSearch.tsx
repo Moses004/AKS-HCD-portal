@@ -521,11 +521,11 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
         {isExpanded ? (
           <motion.div
             key="desktop-search-expanded"
-            initial={prefersReduced ? { opacity: 0 } : { width: 132, opacity: 0, x: 14 }}
-            animate={prefersReduced ? { opacity: 1 } : { width: 280, opacity: 1, x: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { width: 132, opacity: 0, x: 14 }}
-            transition={{ duration: 0.26, ease: KINETIC_EASE }}
-            className="relative flex items-center"
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 10 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 10 }}
+            transition={{ duration: 0.22, ease: KINETIC_EASE }}
+            className="relative flex items-center w-[180px] lg:w-[220px] xl:w-[260px]"
           >
             <Search className="w-3.5 h-3.5 text-[#0F5C3A] absolute left-3 pointer-events-none z-10" />
             <input
@@ -540,7 +540,7 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
               onKeyDown={handleKeyDown}
               placeholder="Search LGA activities…"
               aria-label="Predictive real-time search for LGA activities"
-              className="w-full pl-8.5 pr-14 py-1.5 text-xs rounded-xl bg-white border border-[#0F5C3A]/35 focus:border-[#0F5C3A] focus:ring-2 focus:ring-[#D97706]/30 focus:outline-none text-slate-900 placeholder:text-slate-400 shadow-xs transition-shadow"
+              className="w-full h-9 pl-8 pr-14 text-xs rounded-lg bg-white border border-[#0F5C3A]/35 focus:border-[#0F5C3A] focus:ring-2 focus:ring-[#D97706]/30 focus:outline-none text-slate-900 placeholder:text-slate-400 shadow-xs transition-shadow"
             />
 
             {trimmedQuery && (
@@ -578,12 +578,12 @@ export const HeaderPredictiveSearch: React.FC<HeaderPredictiveSearchProps> = ({
               setIsExpanded(true);
               setIsDropdownOpen(true);
             }}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-950 bg-white/85 hover:bg-white border border-[#E2E8E5] hover:border-[#0F5C3A]/40 rounded-xl shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 h-9 px-3 text-xs font-semibold text-slate-600 hover:text-emerald-950 bg-white/85 hover:bg-white border border-[#E2E8E5] hover:border-[#0F5C3A]/40 rounded-lg shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
             title="Search verified LGA activities (Press / or ⌘K)"
           >
-            <Search className="w-3.5 h-3.5 text-[#0F5C3A]" />
+            <Search className="w-3.5 h-3.5 text-[#0F5C3A] shrink-0" />
             <span>Search LGAs…</span>
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.2 rounded bg-[#F6F8F7] border border-[#E2E8E5] font-mono text-[10px] font-semibold text-slate-400">
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[#F6F8F7] border border-[#E2E8E5] font-mono text-[10px] font-semibold text-slate-400 leading-none">
               /
             </kbd>
           </motion.button>

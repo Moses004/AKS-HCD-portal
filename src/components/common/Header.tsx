@@ -149,34 +149,36 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Top Bar */}
-      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-16 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Zone 1: Single text element wordmark with official HCD emblem */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-16 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+        {/* Zone 1: Official HCD emblem flush with container left margin */}
+        <div className="flex items-center shrink-0">
           <button
+            type="button"
             onClick={() => {
               setCurrentTab('public');
               onNavigate('/');
             }}
-            className="flex items-center gap-2.5 text-left group cursor-pointer"
+            className="inline-flex items-center text-left group cursor-pointer"
           >
-            <div className="flex items-center justify-center p-1 pl-[4px] h-[44px] w-[44.3906px] ml-0 sm:-ml-[18px] mr-0 mt-0 mb-0 rounded-xl bg-white border border-[#D97706]/60 shadow-xs group-hover:scale-105 transition-transform shrink-0">
-              <HcdLogo className="h-10 w-auto object-contain" />
+            <div className="flex items-center justify-center p-1 pl-[4px] h-[44px] w-[44.3906px] ml-0 mr-0 mt-0 mb-0 rounded-xl bg-white border border-[#D97706]/60 shadow-xs group-hover:scale-105 transition-transform shrink-0">
+              <HcdLogo className="h-full w-full object-contain" />
             </div>
           </button>
         </div>
 
         {/* Zone 2: Navigation Links (Private workspaces strictly hidden from logged-out and pending users) */}
-        <nav className="hidden lg:flex items-center gap-1 font-medium text-xs">
+        <nav className="hidden lg:flex flex-1 min-w-0 items-center justify-start gap-1 font-medium text-xs overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* Public Transparency Portal is ALWAYS accessible */}
           <button
+            type="button"
             onClick={() => {
               setCurrentTab('public');
               onNavigate('/');
             }}
-            className={`relative px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative h-9 inline-flex items-center px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentRoute === '/' && currentTab === 'public'
-                ? 'text-emerald-950 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80'
+                ? 'border-transparent text-emerald-950 font-bold'
+                : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50/80'
             }`}
           >
             <span>Public Transparency</span>
@@ -184,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
               <motion.span
                 layoutId="headerActiveNavIndicator"
                 transition={{ duration: 0.24, ease: KINETIC_EASE }}
-                className="absolute left-2.5 right-2.5 -bottom-[1px] h-[2.5px] rounded-full bg-[#0F5C3A]"
+                className="absolute left-2.5 right-2.5 bottom-0 h-[2.5px] rounded-full bg-[#0F5C3A]"
               />
             )}
           </button>
@@ -192,20 +194,21 @@ export const Header: React.FC<HeaderProps> = ({
           {/* LGA Desk Workspace: Only visible to approved, active LGA Desk Workers */}
           {isLgaOfficer && (
             <button
+              type="button"
               onClick={() => {
                 setCurrentTab('lga');
                 onNavigate('/lga');
               }}
-              className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'lga'
-                  ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200/80 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <Building2 className="w-3.5 h-3.5 text-emerald-700" />
+              <Building2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>LGA Desk Workspace</span>
               {currentUser.assignedLgaName && (
-                <span className="bg-emerald-200/80 text-emerald-950 text-[10px] px-1.5 py-0.2 rounded font-bold">
+                <span className="bg-emerald-200/80 text-emerald-950 text-[10px] px-1.5 py-0.5 rounded font-bold leading-none">
                   {currentUser.assignedLgaName}
                 </span>
               )}
@@ -215,17 +218,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* State Executive Panel: Only visible to approved, active State Executives */}
           {isStateExecutive && (
             <button
+              type="button"
               onClick={() => {
                 setCurrentTab('executive');
                 onNavigate('/executive');
               }}
-              className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'executive' || currentTab === 'ptr'
-                  ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200/80 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>State Executive Panel</span>
             </button>
           )}
@@ -233,17 +237,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Access Requests Review Tab: Only visible to approved State Executives */}
           {isStateExecutive && (
             <button
+              type="button"
               onClick={() => {
                 setCurrentTab('requests');
                 onNavigate('/executive/requests');
               }}
-              className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'requests'
-                  ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200/80 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>Access Requests</span>
             </button>
           )}
@@ -251,17 +256,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Target Management: Visible to approved State Executives */}
           {isStateExecutive && (
             <button
+              type="button"
               onClick={() => {
                 setCurrentTab('targets');
                 onNavigate('/executive/targets');
               }}
-              className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'targets'
-                  ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200/80 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <Target className="w-3.5 h-3.5 text-emerald-700" />
+              <Target className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>Targets & Approvals</span>
             </button>
           )}
@@ -269,24 +275,25 @@ export const Header: React.FC<HeaderProps> = ({
           {/* State-Level Activities: Visible to approved State Executives */}
           {isStateExecutive && (
             <button
+              type="button"
               onClick={() => {
                 setCurrentTab('state-activities');
                 onNavigate('/executive/state-activities');
               }}
-              className={`px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              className={`h-9 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentTab === 'state-activities'
-                  ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-emerald-50 text-emerald-900 font-bold border-emerald-200/80 shadow-xs'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-emerald-700" />
+              <Layers className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>State-Level Activities</span>
             </button>
           )}
         </nav>
 
         {/* Zone 3: Primary Actions & User State */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
           {/* Predictive Real-Time LGA Activity Search (Desktop Slide-In on Public Portal) */}
           {isPublicPortalView && onPublicSearchChange && (
             <HeaderPredictiveSearch
@@ -302,11 +309,12 @@ export const Header: React.FC<HeaderProps> = ({
           {/* LGA Reports & Export Centre */}
           {onOpenReportExport && (
             <button
+              type="button"
               onClick={onOpenReportExport}
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-emerald-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-slate-700 hover:text-emerald-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               title="Download Comprehensive LGA Reports (Excel, PDF, CSV)"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
               <span>LGA Reports</span>
             </button>
           )}
@@ -315,16 +323,18 @@ export const Header: React.FC<HeaderProps> = ({
           {!currentUser.isAuthenticated ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
+                type="button"
                 onClick={() => onNavigate('/sign-up')}
-                className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                <UserPlus className="w-3.5 h-3.5 text-emerald-700" />
+                <UserPlus className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                 <span>Request Access</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => onNavigate('/sign-in')}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] border border-transparent rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                 <span>Sign In</span>
@@ -336,10 +346,11 @@ export const Header: React.FC<HeaderProps> = ({
               {/* LGA Officer Action */}
               {isLgaOfficer && onOpenCreateWizard && (
                 <button
+                  type="button"
                   onClick={onOpenCreateWizard}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] rounded-lg shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] border border-transparent rounded-lg shadow-xs transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                   <span>New LGA Activity</span>
                 </button>
               )}
@@ -347,36 +358,38 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Pending / Suspended Status Badge Button */}
               {isPendingUser && (
                 <button
+                  type="button"
                   onClick={() => onNavigate('/access-pending')}
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-colors cursor-pointer whitespace-nowrap"
                   title="View your official clearance status"
                 >
-                  <Clock className="w-3.5 h-3.5 text-amber-700" />
+                  <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                   <span>Access Pending</span>
                 </button>
               )}
 
               {/* Profile Card Button */}
               <button
+                type="button"
                 onClick={onOpenRoleSwitcher}
-                className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 px-1.5 sm:px-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors text-left cursor-pointer"
                 title="Account Details"
               >
-                <div className="w-7 h-7 rounded-lg bg-emerald-900 text-[#F59E0B] flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-6 h-6 rounded-lg bg-emerald-900 text-[#F59E0B] flex items-center justify-center font-bold text-xs shrink-0">
                   {currentUser.role === 'state_admin' && currentUser.isPrivileged ? (
-                    <ShieldCheck className="w-4 h-4" />
+                    <ShieldCheck className="w-3.5 h-3.5" />
                   ) : currentUser.role === 'lga_admin' && currentUser.isPrivileged ? (
-                    <Building2 className="w-4 h-4" />
+                    <Building2 className="w-3.5 h-3.5" />
                   ) : (
-                    <Users className="w-4 h-4" />
+                    <Users className="w-3.5 h-3.5" />
                   )}
                 </div>
 
                 <div className="hidden sm:block leading-tight">
-                  <div className="text-xs font-bold text-slate-900 truncate max-w-[120px]">
+                  <div className="text-[11px] font-bold text-slate-900 truncate max-w-[112px]">
                     {currentUser.name}
                   </div>
-                  <div className="text-[10px] text-slate-500 font-medium truncate max-w-[120px]">
+                  <div className="text-[10px] text-slate-500 font-medium truncate max-w-[112px]">
                     {currentUser.role === 'state_admin' && currentUser.isPrivileged
                       ? 'State Executive'
                       : currentUser.role === 'lga_admin' && currentUser.isPrivileged
@@ -385,14 +398,15 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 </div>
 
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </button>
 
               {/* Sign Out Shortcut */}
               <button
+                type="button"
                 onClick={handleSignOut}
                 title="Sign out of government session"
-                className="p-1.5 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -408,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setMobileMenuOpen(false);
               }}
               aria-label="Toggle predictive LGA activity search"
-              className={`md:hidden p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer ${
+              className={`md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg transition-colors cursor-pointer shrink-0 ${
                 mobileSearchOpen || publicSearchQuery.trim()
                   ? 'text-[#0F5C3A] bg-emerald-50 border border-emerald-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -420,11 +434,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Mobile hamburger menu button */}
           <button
+            type="button"
             onClick={() => {
               setMobileMenuOpen(!mobileMenuOpen);
               setMobileSearchOpen(false);
             }}
-            className="lg:hidden p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
+            aria-label="Toggle navigation menu"
+            className="lg:hidden inline-flex items-center justify-center h-9 w-9 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
