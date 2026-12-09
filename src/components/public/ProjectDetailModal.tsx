@@ -246,7 +246,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
     >
       <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[94dvh] animate-in fade-in zoom-in-95">
         {/* Header */}
-        <div className="print-letterhead p-3.5 sm:p-5 bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+        <div className="print-letterhead p-3.5 sm:p-5 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="p-1 bg-white rounded-xl border border-[#D97706] shadow-xs shrink-0">
               <HcdLogo className="w-9 h-9 sm:w-10 sm:h-10" />
@@ -491,7 +491,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                         <button
                           onClick={handleSaveMilestones}
                           disabled={isSaving}
-                          className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+                          className="px-3 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                         >
                           <Save className="w-3.5 h-3.5" />
                           {isSaving ? 'Saving...' : 'Save Updates'}
@@ -748,7 +748,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditDraft(activity, 'evidence')}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3 h-3" />
                     Replace / Manage Evidence
@@ -859,7 +859,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onEditDraft(activity, 'evidence')}
-                  className="px-2.5 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg font-bold text-[11px] transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg font-bold text-[11px] transition-colors cursor-pointer"
                 >
                   Replace PDF
                 </button>

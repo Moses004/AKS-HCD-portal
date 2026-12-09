@@ -689,7 +689,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
             {currentUser.role === 'state_admin' && (
               <button
                 onClick={() => setIsNoteModalOpen(true)}
-                className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#093326] hover:bg-[#09523A] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-xs cursor-pointer"
               >
                 <PlusCircle className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <span>Log Compliance Attestation</span>
@@ -707,7 +707,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
 
             <button
               onClick={handleExportAuditPdf}
-              className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
               title="Download Official Logo-Embedded PDF Audit Ledger"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -1243,7 +1243,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
             aria-modal="true"
             aria-labelledby="audit-dossier-title"
           >
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
+            <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   Official State Audit Dossier
@@ -1359,7 +1359,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                         setSelectedLog(null);
                         onViewActivity(target);
                       }}
-                      className="w-full py-2 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-2 rounded-lg bg-[#093326] hover:bg-[#0E6B4D] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Inspect Full Project Dossier</span>
@@ -1394,7 +1394,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
             aria-modal="true"
             aria-labelledby="compliance-note-title"
           >
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
+            <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
                   State Administration Accountability
@@ -1486,7 +1486,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                 <button
                   type="submit"
                   disabled={isSubmittingNote}
-                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#093326] hover:bg-[#0E6B4D] text-white font-bold shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmittingNote ? 'Recording...' : 'Commit to Audit Ledger'}
                 </button>

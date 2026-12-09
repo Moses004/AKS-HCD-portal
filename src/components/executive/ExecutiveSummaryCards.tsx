@@ -226,7 +226,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
         <button
           type="button"
           onClick={() => openTrendOverlay('activities')}
-          className="no-print w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F5C3A] hover:bg-emerald-900 text-white text-xs font-bold shadow-xs border border-[#D97706]/40 transition-all active:scale-[0.98] cursor-pointer whitespace-normal sm:whitespace-nowrap shrink-0 text-center"
+          className="no-print w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold shadow-xs border border-[#E59A1A]/40 transition-all active:scale-[0.98] cursor-pointer whitespace-normal sm:whitespace-nowrap shrink-0 text-center"
           title="Open month-over-month Recharts growth overlay for capacity building activities"
         >
           <TrendingUp className="w-4 h-4 text-[#F59E0B] shrink-0" />
@@ -238,22 +238,22 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
       {/* Executive KPI Summary Cards Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-card-gap lg:gap-card-gap-lg">
         {/* CARD 1: YEAR-TO-DATE TOTAL PARTICIPANTS */}
-        <div className="bg-white rounded-2xl border border-[#E2E8E5] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#EFF4F1] rounded-bl-full pointer-events-none transition-transform group-hover:scale-110" />
+        <div className="bg-white rounded-2xl border border-[#E3E6DF] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-[#F2F6F3] rounded-bl-full pointer-events-none transition-transform group-hover:scale-110" />
 
           <div className="space-y-3 relative z-10">
             {/* Top Header & Icon */}
             <div className="flex flex-wrap items-start justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-[#0F5C3A] shadow-xs shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-[#0E6B4D] shadow-xs shrink-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">
                     Verified Total Beneficiaries
                   </span>
-                  <span className="text-[10px] text-[#0F5C3A] font-semibold flex items-center gap-1 mt-0.5">
-                    <Database className="w-3 h-3 text-[#0F5C3A] shrink-0" />
+                  <span className="text-[10px] text-[#0E6B4D] font-semibold flex items-center gap-1 mt-0.5">
+                    <Database className="w-3 h-3 text-[#0E6B4D] shrink-0" />
                     <span className="truncate">Live Cloud Records</span>
                   </span>
                 </div>
@@ -269,14 +269,14 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
                 >
                   <Sparkline
                     data={participantsSparkline}
-                    color="#0F5C3A"
+                    color="#0E6B4D"
                     gradientId="sparkline-participants"
                     width={84}
                     height={30}
                   />
                 </button>
-                <span className="text-[10px] font-bold text-[#0F5C3A] bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full flex items-center gap-0.5 mt-1 shadow-2xs whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C3A] animate-pulse" />
+                <span className="text-[10px] font-bold text-[#0E6B4D] bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full flex items-center gap-0.5 mt-1 shadow-2xs whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0E6B4D] animate-pulse" />
                   Live Sync
                 </span>
               </div>
@@ -292,9 +292,9 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
           </div>
 
           {/* Bottom Context Breakdown */}
-          <div className="pt-3 mt-3 border-t border-[#EAEFED] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
+          <div className="pt-3 mt-3 border-t border-[#ECEEE8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#0F5C3A]" />
+              <span className="w-2 h-2 rounded-full bg-[#0E6B4D]" />
               Published: <strong className="font-mono text-slate-800">{publishedActivities.length} projects</strong>
             </span>
             <span className="text-slate-500 font-medium font-mono">
@@ -306,7 +306,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
         </div>
 
         {/* CARD 2: ACTIVE PROJECTS */}
-        <div className="bg-white rounded-2xl border border-[#E2E8E5] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl border border-[#E3E6DF] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-teal-50/90 rounded-bl-full pointer-events-none transition-transform group-hover:scale-110" />
 
           <div className="space-y-3 relative z-10">
@@ -359,7 +359,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
           </div>
 
           {/* Bottom Context Breakdown */}
-          <div className="pt-3 mt-3 border-t border-[#EAEFED] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
+          <div className="pt-3 mt-3 border-t border-[#ECEEE8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
             <span className="flex items-center gap-1.5 font-medium">
               <span className="w-2 h-2 rounded-full bg-[#0E7490]" />
               Published: <strong className="font-mono text-slate-800">{publishedActivities.length}</strong>
@@ -372,7 +372,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
         </div>
 
         {/* CARD 3: PERCENTAGE OF LGA REPORTING COMPLIANCE */}
-        <div className="bg-white rounded-2xl border border-[#E2E8E5] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl border border-[#E3E6DF] p-card-pad shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-24 h-24 bg-amber-50/90 rounded-bl-full pointer-events-none transition-transform group-hover:scale-110" />
 
           <div className="space-y-3 relative z-10">
@@ -421,7 +421,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
                 <span>{compliancePercentage}%</span>
                 <span className={`text-xs font-bold px-2 py-0.5 rounded-full font-sans ${
                   Number(compliancePercentage) >= 70
-                    ? 'text-[#0F5C3A] bg-emerald-50'
+                    ? 'text-[#0E6B4D] bg-emerald-50'
                     : Number(compliancePercentage) >= 30
                     ? 'text-[#B45309] bg-amber-50'
                     : 'text-slate-600 bg-slate-100'
@@ -439,7 +439,7 @@ export const ExecutiveSummaryCards: React.FC<ExecutiveSummaryCardsProps> = ({ ac
           </div>
 
           {/* Bottom Context Breakdown */}
-          <div className="pt-3 mt-3 border-t border-[#EAEFED] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
+          <div className="pt-3 mt-3 border-t border-[#ECEEE8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 relative z-10">
             <span className="flex items-center gap-1.5 font-medium">
               <span className="w-2 h-2 rounded-full bg-[#D97706]" />
               Reporting LGAs: <strong className="font-mono text-slate-800">{reportingLgaCount} / 31</strong>

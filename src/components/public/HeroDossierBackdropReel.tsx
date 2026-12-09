@@ -667,7 +667,7 @@ export const HeroDossierBackdropCanvas: React.FC<HeroDossierBackdropCanvasProps>
 
   if (!activeSlide) {
     return (
-      <div className="w-full h-full bg-gradient-to-br from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F]" />
+      <div className="w-full h-full bg-gradient-to-br from-[#093326] via-[#0E6B4D] to-[#093326]" />
     );
   }
 
@@ -678,7 +678,7 @@ export const HeroDossierBackdropCanvas: React.FC<HeroDossierBackdropCanvasProps>
   const exitX = direction === 1 ? '-1.8%' : '1.8%';
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0A2E1F]">
+    <div className="relative w-full h-full overflow-hidden bg-[#093326]">
       <AnimatePresence mode="sync" initial={false} custom={direction}>
         <motion.div
           key={`${activeSlide.id}-${activeIndex}`}
@@ -896,7 +896,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
 
   return (
     <div className="no-print mt-6 sm:mt-10">
-      <div className="relative overflow-hidden rounded-xl bg-[#0A2E1F]/68 backdrop-blur-md border border-white/18 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-xl">
+      <div className="relative overflow-hidden rounded-xl bg-[#093326]/72 backdrop-blur-md border border-white/18 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-3.5">
           {/* Staggered Active Dossier Metadata */}
           <AnimatePresence mode="wait">
@@ -1002,7 +1002,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                       }`}
                     >
                       {thumb.mediaType === 'video' ? (
-                        <div className="w-full h-full bg-[#093218] flex items-center justify-center text-[#F59E0B]">
+                        <div className="w-full h-full bg-[#093326] flex items-center justify-center text-[#F59E0B]">
                           <Video className="w-3.5 h-3.5" />
                         </div>
                       ) : (
@@ -1032,7 +1032,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                 <button
                   type="button"
                   onClick={handleInspect}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#D97706]/18 hover:bg-[#D97706]/30 border border-[#D97706]/40 text-[#F4D97A] hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#E59A1A]/18 hover:bg-[#E59A1A]/30 border border-[#E59A1A]/40 text-[#FDE68A] hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   Open Dossier
                   <ArrowUpRight className="w-3.5 h-3.5" />

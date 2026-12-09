@@ -509,7 +509,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   resetForm();
                   setIsCreateModalOpen(true);
                 }}
-                className="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-4 py-2.5 rounded-xl bg-[#093326] hover:bg-[#0E6B4D] text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
               >
                 <Plus className="w-4 h-4 text-[#F59E0B]" />
                 <span>Define Annual Target</span>
@@ -900,7 +900,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-4 sm:p-6 flex items-center justify-between gap-2 shrink-0">
+            <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white p-4 sm:p-6 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-[#F59E0B] shrink-0">
                   <Target className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -1206,7 +1206,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#093326] hover:bg-[#0E6B4D] text-white text-xs font-bold flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

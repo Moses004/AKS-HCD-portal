@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "test:unit": "tsx scripts/test_unit.ts",
     "test": "tsx scripts/test_suite.ts && tsx scripts/test_state_activities.ts && tsx scripts/test_image_reliability.ts"
   },
   "engines": {

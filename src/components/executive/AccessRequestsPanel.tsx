@@ -248,7 +248,7 @@ export const AccessRequestsPanel: React.FC = () => {
   return (
     <div className="space-y-subsection">
       {/* Executive Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white rounded-2xl p-card-pad sm:p-card-pad-lg shadow-md border border-[#D97706]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white rounded-2xl p-card-pad sm:p-card-pad-lg shadow-md border border-[#E59A1A]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -558,7 +558,7 @@ export const AccessRequestsPanel: React.FC = () => {
                             <>
                               <button
                                 onClick={() => handleOpenReview(p, 'approve')}
-                                className="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                 <UserCheck className="w-3.5 h-3.5" />
                                 <span>Approve</span>
@@ -606,7 +606,7 @@ export const AccessRequestsPanel: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[94dvh] flex flex-col border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
             {/* Header */}
-            <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white p-4 sm:p-5 flex items-center justify-between gap-2 shrink-0">
+            <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white p-4 sm:p-5 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#F59E0B] shrink-0">
                   <ShieldCheck className="w-5 h-5" />
@@ -786,7 +786,7 @@ export const AccessRequestsPanel: React.FC = () => {
                   disabled={isSubmittingReview}
                   className={`w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                     decision === 'approve'
-                      ? 'bg-emerald-800 hover:bg-emerald-900'
+                      ? 'bg-[#0E6B4D] hover:bg-[#09523A]'
                       : decision === 'reject'
                       ? 'bg-rose-800 hover:bg-rose-900'
                       : 'bg-slate-800 hover:bg-slate-900'

@@ -24,7 +24,7 @@ let cachedAriseLogoDataUrl: string | null = null;
 /**
  * Generates a high-contrast fallback seal on a canvas if image network loading is unavailable.
  */
-function createFallbackLogoDataUrl(label: string, primaryHex = '#0F5C3A', accentHex = '#D97706'): string {
+function createFallbackLogoDataUrl(label: string, primaryHex = '#0E6B4D', accentHex = '#D97706'): string {
   if (typeof document === 'undefined') return '';
   try {
     const canvas = document.createElement('canvas');
@@ -140,12 +140,12 @@ export async function drawPdfOfficialHeader(doc: jsPDF, options: PdfHeaderOption
   const [hcdLogo, ariseLogo] = await Promise.all([getSiteLogoDataUrl(), getAriseLogoDataUrl()]);
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  // Primary Emerald Banner (#0F5C3A)
-  doc.setFillColor(11, 70, 25);
+  // Primary Emerald Banner (#0E6B4D)
+  doc.setFillColor(14, 107, 77);
   doc.rect(0, 0, pageWidth, 34, 'F');
 
   // Gold Accent Bar (#D97706)
-  doc.setFillColor(212, 175, 55);
+  doc.setFillColor(229, 154, 26);
   doc.rect(0, 34, pageWidth, 2.2, 'F');
 
   // Left: Official AKS-HCD Site Logo inside white badge frame
@@ -157,7 +157,7 @@ export async function drawPdfOfficialHeader(doc: jsPDF, options: PdfHeaderOption
     } catch {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(7);
-      doc.setTextColor(11, 70, 25);
+      doc.setTextColor(14, 107, 77);
       doc.text('AKS-HCD', 15, 18);
     }
   }
@@ -165,7 +165,7 @@ export async function drawPdfOfficialHeader(doc: jsPDF, options: PdfHeaderOption
   const textStartX = 40;
 
   // Header Text Hierarchy
-  doc.setTextColor(212, 175, 55);
+  doc.setTextColor(229, 154, 26);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.text(
@@ -252,7 +252,7 @@ export async function stampPdfOfficialFooters(
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(6.8);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('AKS-HCD PORTAL', 22, pageHeight - 7.5);
 
     doc.setFont('helvetica', 'normal');
@@ -316,7 +316,7 @@ export async function exportSingleActivityPdfDossier(
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('1. Intervention Narrative & Location Specification', 14, yPos);
   yPos += 3.5;
 
@@ -363,7 +363,7 @@ export async function exportSingleActivityPdfDossier(
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('2. Implementation Milestones & Deliverables', 14, yPos);
     yPos += 3;
 
@@ -379,7 +379,7 @@ export async function exportSingleActivityPdfDossier(
         m.status,
       ]),
       theme: 'striped',
-      headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+      headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
       bodyStyles: { fontSize: 7.5 },
       margin: { left: 14, right: 14 },
     });
@@ -400,7 +400,7 @@ export async function exportSingleActivityPdfDossier(
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('3. HCD Indicator Measurements & Empirical Outcomes', 14, yPos);
     yPos += 3;
 
@@ -437,7 +437,7 @@ export async function exportSingleActivityPdfDossier(
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('4. Photographic & Documentary Verification Assets', 14, yPos);
     yPos += 3;
 
@@ -459,7 +459,7 @@ export async function exportSingleActivityPdfDossier(
           : '—',
       ]),
       theme: 'grid',
-      headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+      headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
       bodyStyles: { fontSize: 7.5 },
       margin: { left: 14, right: 14 },
     });
@@ -528,7 +528,7 @@ export async function exportStateActivitySinglePdfDossier(
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('Participating Stakeholders & Partner Institutions', 14, yPos);
     yPos += 3;
 
@@ -542,7 +542,7 @@ export async function exportStateActivitySinglePdfDossier(
         sh.notes || '—',
       ]),
       theme: 'striped',
-      headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+      headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
       bodyStyles: { fontSize: 7.5 },
       margin: { left: 14, right: 14 },
     });
@@ -557,7 +557,7 @@ export async function exportStateActivitySinglePdfDossier(
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('Tracked Follow-Up Action Commitments', 14, yPos);
     yPos += 3;
 
@@ -606,7 +606,7 @@ export async function exportStateActivitiesExecutiveBriefingPdf(
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('1. State-Level HCD Activities Register', 14, yPos);
   yPos += 3.5;
 
@@ -638,7 +638,7 @@ export async function exportStateActivitiesExecutiveBriefingPdf(
           ])
         : [['—', 'No state-level activities recorded', '', '', '', '', '', '']],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
     bodyStyles: { fontSize: 7 },
     margin: { left: 14, right: 14 },
   });
@@ -652,7 +652,7 @@ export async function exportStateActivitiesExecutiveBriefingPdf(
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setTextColor(11, 70, 25);
+    doc.setTextColor(14, 107, 77);
     doc.text('2. State Action Points & Executive Commitments', 14, yPos);
     yPos += 3.5;
 
@@ -741,7 +741,7 @@ export async function exportAuditTrailPdfReport(
       ];
     }),
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
     bodyStyles: { fontSize: 6.8, cellPadding: 2 },
     margin: { left: 14, right: 14 },
   });
@@ -800,7 +800,7 @@ export async function exportExecutiveMatrixPdfReport(
       a.leadOfficer || '—',
     ]),
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
     bodyStyles: { fontSize: 7, cellPadding: 2 },
     margin: { left: 14, right: 14 },
   });
@@ -869,7 +869,7 @@ export async function exportTargetPerformancePdfReport(
           ])
         : [['—', 'No target performance records match current filters', '', '', '', '', '', '', '', '']],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 7.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },
     bodyStyles: { fontSize: 7, cellPadding: 2 },
     margin: { left: 14, right: 14 },
   });
@@ -918,7 +918,7 @@ export async function exportBatchActivitiesDossierPdf(
       ],
     ],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 8.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 8.5 },
     bodyStyles: { fontSize: 8, cellPadding: 2.5 },
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 65 } },
     margin: { left: 14, right: 14 },
@@ -995,7 +995,7 @@ export async function exportQuarterlyAriseCouncilBriefPdf(
   // Section 1: Executive Statewide KPIs
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('1. STATEWIDE EXECUTIVE SCORECARD (VERIFIED & PUBLISHED)', 14, yPos);
   yPos += 3;
 
@@ -1014,7 +1014,7 @@ export async function exportQuarterlyAriseCouncilBriefPdf(
       ['Total Verified Capital Deployed', `NGN ${totalBudget.toLocaleString()}`],
     ],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 8.5 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 8.5 },
     bodyStyles: { fontSize: 8, cellPadding: 2.2 },
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 72 } },
     margin: { left: 14, right: 14 },
@@ -1025,7 +1025,7 @@ export async function exportQuarterlyAriseCouncilBriefPdf(
   // Section 2: Strategic Pillar Performance Breakdown
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('2. PERFORMANCE BY STRATEGIC HCD PILLAR', 14, yPos);
   yPos += 3;
 
@@ -1069,7 +1069,7 @@ export async function exportQuarterlyAriseCouncilBriefPdf(
   // Section 3: Top Performing LGAs by Verified Beneficiaries
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('3. TOP PERFORMING LOCAL GOVERNMENT COUNCILS', 14, yPos);
   yPos += 3;
 
@@ -1108,7 +1108,7 @@ export async function exportQuarterlyAriseCouncilBriefPdf(
           ])
         : [['—', 'No published LGA data available', '0', '0', '0']],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: 255, fontSize: 8 },
+    headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 8 },
     bodyStyles: { fontSize: 7.5, cellPadding: 2 },
     margin: { left: 14, right: 14 },
   });

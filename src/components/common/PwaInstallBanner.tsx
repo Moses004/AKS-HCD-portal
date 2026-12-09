@@ -48,6 +48,17 @@ export const PwaInstallBanner: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showIosGuide) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowIosGuide(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showIosGuide]);
+
   const handleInstallClick = async () => {
     if (isIos) {
       setShowIosGuide(true);
@@ -130,13 +141,23 @@ export const PwaInstallBanner: React.FC = () => {
       {/* iOS Safari Installation Guide Modal */}
       {showIosGuide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-slate-800 shadow-2xl border border-slate-200 space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ios-install-guide-title"
+            className="bg-white rounded-2xl p-6 max-w-sm w-full text-slate-800 shadow-2xl border border-slate-200 space-y-4"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+              <h3 id="ios-install-guide-title" className="font-bold text-base text-slate-900 flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-emerald-700" />
                 Install on iOS / Safari
               </h3>
-              <button onClick={() => setShowIosGuide(false)} className="text-slate-400 hover:text-slate-600">
+              <button
+                type="button"
+                onClick={() => setShowIosGuide(false)}
+                aria-label="Close installation guide"
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>

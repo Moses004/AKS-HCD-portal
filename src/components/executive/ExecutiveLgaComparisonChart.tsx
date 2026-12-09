@@ -36,9 +36,9 @@ interface ExecutiveLgaComparisonChartProps {
 // Senatorial District Accent Colors & Config
 const DISTRICT_COLORS: Record<string, { primary: string; hover: string; light: string; badge: string }> = {
   'Uyo (Akwa Ibom North-East)': {
-    primary: '#0F5C3A', // Sovereign Akwa Ibom Emerald
-    hover: '#0B472D',
-    light: '#EFF4F1',
+    primary: '#0E6B4D', // Sovereign Akwa Ibom Emerald
+    hover: '#09523A',
+    light: '#F2F6F3',
     badge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
   },
   'Ikot Ekpene (Akwa Ibom North-West)': {
@@ -493,7 +493,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span className="font-semibold text-slate-700 text-[11px]">Regional Legend:</span>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#0F5C3A] shadow-xs inline-block" />
+            <span className="w-3 h-3 rounded bg-[#0E6B4D] shadow-xs inline-block" />
             <span className="text-slate-700 font-medium">Uyo District</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -562,7 +562,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       const districtColor =
-                        DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0F5C3A';
+                        DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0E6B4D';
 
                       return (
                         <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3 sm:p-3.5 shadow-2xl text-xs space-y-2 w-[min(calc(100vw-40px),260px)]">
@@ -647,7 +647,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                 >
                   {lgaComparisonData.map((entry, index) => {
                     const color =
-                      DISTRICT_COLORS[entry.senatorialDistrict]?.primary || '#0F5C3A';
+                      DISTRICT_COLORS[entry.senatorialDistrict]?.primary || '#0E6B4D';
                     const isHovered = hoveredLga === entry.id;
                     return (
                       <Cell
@@ -693,7 +693,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       const districtColor =
-                        DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0F5C3A';
+                        DISTRICT_COLORS[data.senatorialDistrict]?.primary || '#0E6B4D';
 
                       return (
                         <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white rounded-xl p-3 sm:p-3.5 shadow-2xl text-xs space-y-2 w-[min(calc(100vw-40px),260px)]">
@@ -770,7 +770,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
                 >
                   {lgaComparisonData.map((entry) => {
                     const color =
-                      DISTRICT_COLORS[entry.senatorialDistrict]?.primary || '#0F5C3A';
+                      DISTRICT_COLORS[entry.senatorialDistrict]?.primary || '#0E6B4D';
                     const isHovered = hoveredLga === entry.id;
                     return (
                       <Cell
@@ -827,7 +827,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
           </div>
 
           {/* Insight 2: Senatorial District Equity */}
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-[#E2E8E5] text-xs">
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-[#E3E6DF] text-xs">
             <div className="flex items-center gap-1.5 font-bold text-slate-800 mb-1">
               <Compass className="w-3.5 h-3.5 text-[#0E7490]" />
               <span>Senatorial District Reach</span>

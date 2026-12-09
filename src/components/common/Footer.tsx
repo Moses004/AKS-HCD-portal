@@ -14,15 +14,15 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
   const { pillars } = useData();
 
   return (
-    <footer className="snap-end relative overflow-hidden bg-gradient-to-br from-[#0A2E1F] via-[#0D3B27] to-[#0A2E1F] text-slate-300 pt-12 pb-8 border-t-4 border-[#D97706]">
-      {/* Subtle White & Sovereign Emerald Government Identity Gradient Sheen */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.05] via-transparent to-[#0A2E1F]/60" />
+    <footer className="snap-end relative overflow-hidden bg-gradient-to-br from-[#093326] via-[#0B402F] to-[#093326] text-slate-300 pt-12 pb-8 border-t-4 border-[#E59A1A]">
+      {/* Subtle White & Rainforest Emerald Government Identity Gradient Sheen */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.05] via-transparent to-[#093326]/60" />
       <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-emerald-800/60">
           {/* Col 1: Government Identity */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center p-1 rounded-xl bg-white border border-[#D97706] shadow-sm shrink-0">
+              <div className="flex items-center justify-center p-1 rounded-xl bg-white border border-[#E59A1A] shadow-sm shrink-0">
                 <HcdLogo className="h-9 w-auto object-contain" />
               </div>
               <div>
@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
             <ul className="space-y-2 text-xs text-emerald-200/70">
               {pillars.map((p, idx) => (
                 <li key={p.pillar_code} className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E59A1A] shrink-0" />
                   <span className="truncate" title={p.display_name}>
                     {idx + 1}. {p.display_name}
                   </span>

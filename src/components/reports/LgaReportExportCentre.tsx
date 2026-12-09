@@ -694,7 +694,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
   const containerContent = (
     <div className={`bg-white ${isPageMode ? 'rounded-2xl border border-slate-200 shadow-sm' : 'rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col'} w-full animate-in fade-in duration-200`}>
       {/* Top Official Banner with Embedded Site Logos */}
-      <div className="print-letterhead bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D97706]/40 shadow-sm shrink-0">
+      <div className="print-letterhead bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E59A1A]/40 shadow-sm shrink-0">
         <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
           <div className="p-1 bg-white rounded-xl border-2 border-[#D97706] shadow-sm shrink-0">
             <HcdLogo className="w-9 h-9 sm:w-11 sm:h-11" />
@@ -838,7 +838,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               <button
                 onClick={fetchReportData}
                 disabled={isLoading || isExporting}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                 <span>{isLoading ? 'Querying...' : 'Apply & Refresh'}</span>
@@ -1578,7 +1578,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                   <button
                     onClick={handleExportTargetPerformancePdf}
                     disabled={isLoading || isExporting}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Target Performance PDF</span>

@@ -274,7 +274,7 @@ export const ActivityMediaImage: React.FC<ActivityMediaImageProps> = ({
   // Uses authentic Akwa Ibom State green/gold styling with subtle pillar emblem
   return (
     <div
-      className={`relative ${aspectRatioClass} bg-gradient-to-br from-slate-900 via-[#0F5C3A] to-emerald-950 text-white overflow-hidden flex flex-col justify-between p-4 select-none ${className}`}
+      className={`relative ${aspectRatioClass} bg-gradient-to-br from-[#093326] via-[#0E6B4D] to-[#09523A] text-white overflow-hidden flex flex-col justify-between p-4 select-none ${className}`}
     >
       {/* Background seal pattern */}
       <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-white/5 pointer-events-none blur-xs" />

@@ -597,7 +597,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 onClick={() => setMonthlyTrajectory('velocity')}
                 className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyTrajectory === 'velocity'
-                    ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
+                    ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
                 }`}
               >
@@ -607,7 +607,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 onClick={() => setMonthlyTrajectory('cumulative')}
                 className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                   monthlyTrajectory === 'cumulative'
-                    ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
+                    ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
                 }`}
               >
@@ -660,7 +660,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 bg-slate-50/70 p-3 rounded-xl border border-slate-100">
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-[#0F5C3A]" />
+              <span className="w-3 h-3 rounded-full bg-[#0E6B4D]" />
               <span className="font-bold text-slate-900">State Total (Verified)</span>
             </div>
             {forecastAnalysis && showForecast && (
@@ -927,10 +927,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   <Line
                     type="monotone"
                     dataKey="State Total (All 31 LGAs)"
-                    stroke="#0F5C3A"
+                    stroke="#0E6B4D"
                     strokeWidth={3.5}
-                    dot={{ r: 4, fill: '#0F5C3A', stroke: '#D97706', strokeWidth: 1.5 }}
-                    activeDot={{ r: 7, fill: '#0F5C3A', stroke: '#fff', strokeWidth: 2 }}
+                    dot={{ r: 4, fill: '#0E6B4D', stroke: '#D97706', strokeWidth: 1.5 }}
+                    activeDot={{ r: 7, fill: '#0E6B4D', stroke: '#fff', strokeWidth: 2 }}
                   />
 
                   {/* Linear Regression Forecast Line */}
@@ -1047,7 +1047,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   onClick={() => setYoyMetric('beneficiaries')}
                   className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                     yoyMetric === 'beneficiaries'
-                      ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
+                      ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
                   }`}
                 >
@@ -1057,7 +1057,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   onClick={() => setYoyMetric('projects')}
                   className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
                     yoyMetric === 'projects'
-                      ? 'bg-[#0F5C3A] text-white shadow-xs font-bold'
+                      ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
                   }`}
                 >
@@ -1200,10 +1200,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   <Line
                     type="monotone"
                     dataKey="Total State Wide"
-                    stroke="#0F5C3A"
+                    stroke="#0E6B4D"
                     strokeWidth={3.5}
                     strokeDasharray="4 2"
-                    dot={{ r: 5, fill: '#0F5C3A', stroke: '#D97706', strokeWidth: 2 }}
+                    dot={{ r: 5, fill: '#0E6B4D', stroke: '#D97706', strokeWidth: 2 }}
                     activeDot={{ r: 7 }}
                   />
                 </LineChart>
@@ -1293,10 +1293,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   <Line
                     type="monotone"
                     dataKey="All 31 LGAs Combined"
-                    stroke="#0F5C3A"
+                    stroke="#0E6B4D"
                     strokeWidth={3.5}
                     strokeDasharray="4 2"
-                    dot={{ r: 5, fill: '#0F5C3A', stroke: '#D97706', strokeWidth: 2 }}
+                    dot={{ r: 5, fill: '#0E6B4D', stroke: '#D97706', strokeWidth: 2 }}
                   />
                 </LineChart>
               ) : (
@@ -1356,9 +1356,9 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   <Line
                     type="monotone"
                     dataKey="Active LGA Councils"
-                    stroke="#0F5C3A"
+                    stroke="#0E6B4D"
                     strokeWidth={3}
-                    dot={{ r: 5, fill: '#0F5C3A' }}
+                    dot={{ r: 5, fill: '#0E6B4D' }}
                   />
                   <Line
                     type="monotone"

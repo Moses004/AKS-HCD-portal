@@ -546,7 +546,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
           particleCount: 80,
           spread: 60,
           origin: { y: 0.6 },
-          colors: ['#0F5C3A', '#D97706', '#10b981'],
+          colors: ['#0E6B4D', '#D97706', '#10b981'],
         });
       } catch {
         // ignore
@@ -570,7 +570,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
     >
       <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95dvh] animate-in fade-in zoom-in-95">
         {/* Modal Header */}
-        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
+        <div className="p-3.5 sm:p-5 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2 py-0.5 rounded">
@@ -1472,7 +1472,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                   </p>
                   
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    <label className="cursor-pointer px-3.5 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-2xs">
+                    <label className="cursor-pointer px-3.5 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-2xs">
                       <Upload className={`w-3.5 h-3.5 ${isUploadingMedia ? 'animate-bounce' : ''}`} />
                       <span>{isUploadingMedia ? 'Uploading to Supabase...' : 'Upload Real Evidence File'}</span>
                       <input
@@ -1636,7 +1636,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                   <label className="text-xs font-bold text-slate-800 block">
                     Beneficiary Attendance Registry / Biometric Roll (.pdf) <span className="text-red-500">*</span>
                   </label>
-                  <label className="cursor-pointer px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0">
+                  <label className="cursor-pointer px-3 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0">
                     <Upload className={`w-3.5 h-3.5 ${isUploadingAttendance ? 'animate-bounce' : ''}`} />
                     <span>{isUploadingAttendance ? 'Uploading PDF...' : 'Upload Registry PDF'}</span>
                     <input
@@ -1858,7 +1858,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                       type="button"
                       disabled={!attachedIndicatorCode}
                       onClick={handleAddMeasurement}
-                      className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-40 text-white rounded text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0"
+                      className="px-3 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] disabled:opacity-40 text-white rounded text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Attach
@@ -1917,7 +1917,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
             {step === 1 && (
               <button
                 onClick={handleStep1Next}
-                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors text-center"
+                className="w-full sm:w-auto px-5 py-2 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Continue to Metrics →
               </button>
@@ -1927,7 +1927,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               <button
                 onClick={handleStep2Next}
                 disabled={!isMathBalanced}
-                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors text-center"
+                className="w-full sm:w-auto px-5 py-2 bg-[#0E6B4D] hover:bg-[#09523A] disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Continue to Proofs →
               </button>
@@ -1936,7 +1936,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
             {step === 3 && (
               <button
                 onClick={handleStep3Next}
-                className="w-full sm:w-auto px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold transition-colors text-center"
+                className="w-full sm:w-auto px-5 py-2 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Review & Confirm →
               </button>
@@ -1954,7 +1954,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 <button
                   onClick={() => handleFinalSubmit(true)}
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 text-center"
+                  className="px-5 py-2 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 text-center"
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit to State Queue'}
                 </button>

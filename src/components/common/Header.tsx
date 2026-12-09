@@ -106,8 +106,8 @@ export const Header: React.FC<HeaderProps> = ({
     <header
       className={`sticky top-0 z-40 overflow-x-clip backdrop-blur-md border-b transition-[background-color,box-shadow,border-color] duration-300 ${
         isScrolled
-          ? 'bg-white/92 border-[#D97706]/45 shadow-lg shadow-emerald-950/10'
-          : 'bg-gradient-to-r from-[#F6F8F7]/95 via-white/95 to-emerald-50/85 border-emerald-200/80 shadow-xs'
+          ? 'bg-white/94 border-[#E59A1A]/50 shadow-lg shadow-[#093326]/10'
+          : 'bg-gradient-to-r from-[#FAF9F5]/95 via-white/95 to-[#F2F6F3]/90 border-[#E3E6DF] shadow-xs'
       }`}
     >
       {/* Parallax Abstract Geometric Sheen Layer inside Header (uses <span> to preserve div:nth-of-type selectors) */}
@@ -120,11 +120,11 @@ export const Header: React.FC<HeaderProps> = ({
         }
         className="no-print pointer-events-none absolute inset-y-0 -inset-x-12 z-0 overflow-hidden opacity-60"
       >
-        <svg className="w-full h-full text-[#0F5C3A]/[0.055]" xmlns="http://www.w3.org/2000/svg">
+        <svg className="w-full h-full text-[#0E6B4D]/[0.055]" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="header-kinetic-geo" width="64" height="64" patternUnits="userSpaceOnUse">
               <path d="M 32 0 L 64 32 L 32 64 L 0 32 Z" fill="none" stroke="currentColor" strokeWidth="0.7" />
-              <circle cx="32" cy="32" r="1.1" fill="#D97706" opacity="0.55" />
+              <circle cx="32" cy="32" r="1.1" fill="#E59A1A" opacity="0.55" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#header-kinetic-geo)" />
@@ -135,16 +135,16 @@ export const Header: React.FC<HeaderProps> = ({
       <motion.span
         aria-hidden="true"
         style={prefersReduced ? undefined : { opacity: goldBorderOpacity }}
-        className="no-print pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#D97706]/80 to-transparent"
+        className="no-print pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#E59A1A]/85 to-transparent"
       />
 
       {/* Official State Government Top Accent Bar */}
-      <div className="relative overflow-hidden h-7 bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] border-b border-[#D97706]/30 z-10">
+      <div className="relative overflow-hidden h-7 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] border-b border-[#E59A1A]/35 z-10">
         {/* Scroll-Linked Parallax Gold Light Sweep across Top Bar */}
         <motion.span
           aria-hidden="true"
           style={prefersReduced ? undefined : { x: utilitySheenX, willChange: 'transform' }}
-          className="no-print pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#D97706]/20 to-transparent skew-x-[-24deg]"
+          className="no-print pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#E59A1A]/20 to-transparent skew-x-[-24deg]"
         />
       </div>
 
@@ -186,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
               <motion.span
                 layoutId="headerActiveNavIndicator"
                 transition={{ duration: 0.24, ease: KINETIC_EASE }}
-                className="absolute left-2.5 right-2.5 bottom-0 h-[2.5px] rounded-full bg-[#0F5C3A]"
+                className="absolute left-2.5 right-2.5 bottom-0 h-[2.5px] rounded-full bg-[#0E6B4D]"
               />
             )}
           </button>
@@ -334,7 +334,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/sign-in')}
-                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] border border-transparent rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold text-white bg-[#0E6B4D] hover:bg-[#09523A] border border-transparent rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                 <span>Sign In</span>
@@ -348,7 +348,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCreateWizard}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] border border-transparent rounded-lg shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-white bg-[#0E6B4D] hover:bg-[#09523A] border border-transparent rounded-lg shadow-xs transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                   <span>New LGA Activity</span>
@@ -424,7 +424,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Toggle predictive LGA activity search"
               className={`md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg transition-colors cursor-pointer shrink-0 ${
                 mobileSearchOpen || publicSearchQuery.trim()
-                  ? 'text-[#0F5C3A] bg-emerald-50 border border-emerald-200'
+                  ? 'text-[#0E6B4D] bg-emerald-50 border border-emerald-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
@@ -604,7 +604,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onNavigate('/sign-in');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full py-2.5 text-center text-xs font-bold text-white bg-[#0F5C3A] hover:bg-[#0B472D] rounded-lg cursor-pointer"
+                className="w-full py-2.5 text-center text-xs font-bold text-white bg-[#0E6B4D] hover:bg-[#09523A] rounded-lg cursor-pointer"
               >
                 Official Sign In
               </button>

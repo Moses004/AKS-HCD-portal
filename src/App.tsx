@@ -6,6 +6,7 @@ import { Footer } from './components/common/Footer';
 import { OfficialPrintLetterhead } from './components/common/Logos';
 import { OfflineSyncBanner } from './components/common/OfflineSyncBanner';
 import { PwaInstallBanner } from './components/common/PwaInstallBanner';
+import { PwaUpdateBanner } from './components/common/PwaUpdateBanner';
 import { RoleSwitcher } from './components/common/RoleSwitcher';
 import { ScrollProgressBar, KineticGlowCursor } from './components/common/MotionPrimitives';
 import { PublicPortal } from './components/public/PublicPortal';
@@ -265,8 +266,8 @@ function AppContent() {
     if (authLoading && (PROTECTED_ROUTES.has(currentRoute) || currentTab !== 'public')) {
       return (
         <div className="max-w-3xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-16">
-          <div className="bg-white rounded-2xl border border-[#E2E8E5] p-10 text-center space-y-3 shadow-xs">
-            <div className="w-8 h-8 border-2 border-[#0F5C3A] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="bg-white rounded-2xl border border-[#E3E6DF] p-10 text-center space-y-3 shadow-xs">
+            <div className="w-8 h-8 border-2 border-[#0E6B4D] border-t-transparent rounded-full animate-spin mx-auto" />
             <h2 className="text-sm font-bold text-slate-900">Verifying Administrative Session</h2>
             <p className="text-xs text-slate-500">
               Checking Akwa Ibom State HCD workspace credentials and permissions…
@@ -383,7 +384,7 @@ function AppContent() {
     if (!KNOWN_ROUTES.has(currentRoute)) {
       return (
         <div className="max-w-2xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-16">
-          <div className="bg-white rounded-2xl border border-[#E2E8E5] p-8 sm:p-10 text-center space-y-4 shadow-sm">
+          <div className="bg-white rounded-2xl border border-[#E3E6DF] p-8 sm:p-10 text-center space-y-4 shadow-sm">
             <span className="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#B45309] bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
               Page Not Found · 404
             </span>
@@ -397,7 +398,7 @@ function AppContent() {
               <button
                 type="button"
                 onClick={() => handleNavigate('/')}
-                className="px-5 py-2.5 rounded-xl bg-[#0F5C3A] hover:bg-emerald-900 text-white text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 Return to Public Portal
               </button>
@@ -441,11 +442,11 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F8F7] flex flex-col font-sans text-slate-800">
+    <div className="min-h-screen bg-[#FAF9F5] flex flex-col font-sans text-slate-800">
       {/* WCAG Skip Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0F5C3A] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#0E6B4D] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
       >
         Skip to main content
       </a>
@@ -453,7 +454,8 @@ function AppContent() {
       {/* Kinetic viewport scroll-progress hairline */}
       <ScrollProgressBar />
 
-      {/* PWA Home screen installation prompt */}
+      {/* PWA Update & Home screen installation prompts */}
+      <PwaUpdateBanner />
       <PwaInstallBanner />
 
       {/* Offline sync detection bar */}

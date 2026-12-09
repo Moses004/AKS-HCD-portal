@@ -44,7 +44,7 @@ export const sanitizeCsvCell = (val: unknown): string => {
   if (str.length === 0) return '';
   // Check if string begins with dangerous spreadsheet formula triggers
   const firstChar = str.charAt(0);
-  if (firstChar === '=' || firstChar === '+' || firstChar === '@') {
+  if (firstChar === '=' || firstChar === '+' || firstChar === '@' || firstChar === '\t' || firstChar === '\r') {
     return `'${str}`;
   }
   // For negative numbers, if it's purely a valid negative number, keep it; if it looks like a formula e.g. -SUM(A1), escape it

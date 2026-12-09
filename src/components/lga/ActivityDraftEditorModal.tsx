@@ -1179,7 +1179,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
     >
       <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[94dvh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#F59E0B] bg-white/10 px-2.5 py-0.5 rounded-full">
@@ -2167,7 +2167,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                                   type="button"
                                   disabled={measurementBusyId === m.id}
                                   onClick={() => handleSaveExistingMeasurement(m)}
-                                  className="px-3 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                  className="px-3 py-1 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer disabled:opacity-50"
                                 >
                                   <Save className="w-3 h-3" />
                                   {measurementBusyId === m.id ? 'Saving...' : 'Save Measurement'}
@@ -2523,7 +2523,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                         type="button"
                         disabled={measurementBusyId === 'new'}
                         onClick={handleCreateNewMeasurement}
-                        className="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-50 text-center"
+                        className="px-4 py-2 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold text-xs shrink-0 cursor-pointer disabled:opacity-50 text-center"
                       >
                         {measurementBusyId === 'new' ? 'Adding...' : 'Add Outcome'}
                       </button>
@@ -2630,7 +2630,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
 
                   {canEdit && (
                     <label
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0 ${
+                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0 ${
                         isAddingNewAsset || isDemoMode ? 'opacity-60 pointer-events-none' : ''
                       }`}
                     >
@@ -3032,7 +3032,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 type="button"
                 disabled={isSavingDraft}
                 onClick={handleSaveDraftChanges}
-                className="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
               >
                 <Save className={`w-4 h-4 ${isSavingDraft ? 'animate-spin' : ''}`} />
                 <span>{isSavingDraft ? 'Saving draft changes...' : 'Save draft changes'}</span>

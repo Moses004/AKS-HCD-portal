@@ -68,7 +68,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] py-dashboard-y px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col justify-center items-center bg-[#F6F8F7]">
+    <div className="min-h-[calc(100vh-8rem)] py-dashboard-y px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col justify-center items-center bg-[#FAF9F5]">
       <div className="w-full max-w-md">
         {/* Navigation Breadcrumb / Return to Portal */}
         <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
@@ -86,9 +86,9 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Card Container */}
-        <div className="bg-white rounded-2xl shadow-xl border border-[#E2E8E5] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-xl border border-[#E3E6DF] overflow-hidden">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white p-4 sm:p-7 relative overflow-hidden">
+          <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white p-4 sm:p-7 relative overflow-hidden">
             <div className="flex items-center gap-3 sm:gap-3.5 mb-2">
               <div className="p-1.5 rounded-xl bg-white border border-[#D97706]/50 shadow-xs shrink-0">
                 <HcdLogo className="w-8 h-8 object-contain" />
@@ -186,7 +186,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 px-4 bg-emerald-800 hover:bg-emerald-900 disabled:bg-emerald-700/60 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full py-3 px-4 bg-[#0E6B4D] hover:bg-[#09523A] disabled:bg-emerald-700/60 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>

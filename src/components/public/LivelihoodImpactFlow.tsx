@@ -74,27 +74,27 @@ const OUTCOME_NODES: Record<
     label: 'Digital & Skilled Employment',
     shortLabel: 'Skilled Employment',
     color: '#D97706',
-    accentColor: '#F4D97A',
+    accentColor: '#FDE68A',
     subtitle: 'Tech, engineering & artisanal labour placement',
   },
   outcome_agro: {
     label: 'Agro-Enterprise & Value Chains',
     shortLabel: 'Agro-Enterprise',
-    color: '#B45309',
-    accentColor: '#FBBF24',
+    color: '#D95D39',
+    accentColor: '#FDBA74',
     subtitle: 'Cooperative smallholder yields & agro-commerce',
   },
   outcome_micro: {
     label: 'Women & Community Enterprises',
     shortLabel: 'Micro-Enterprises',
-    color: '#0D9488',
-    accentColor: '#5EEAD4',
+    color: '#0E7490',
+    accentColor: '#67E8F9',
     subtitle: 'Household micro-businesses & local trade',
   },
   outcome_readiness: {
     label: 'Productive Workforce Readiness',
     shortLabel: 'Workforce Readiness',
-    color: '#0F5C3A',
+    color: '#0E6B4D',
     accentColor: '#34D399',
     subtitle: 'Healthy, educated & resilient human capital',
   },
@@ -148,7 +148,7 @@ const DISTRICT_META: Record<
   uyo: {
     label: 'Uyo Senatorial District',
     shortLabel: 'Uyo (NE · 9 LGAs)',
-    color: '#0F5C3A',
+    color: '#0E6B4D',
     accentColor: '#34D399',
     councils: 9,
   },
@@ -325,7 +325,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
         .forEach(([id]) => topLgaIdsInDistrict.add(id));
     }
 
-    const emeraldScale = d3.interpolateRgb('#064E3B', '#10B981');
+    const emeraldScale = d3.interpolateRgb('#093326', '#0E6B4D');
     const activeLgaSet = new Set<string>();
     let totalFlow = 0;
     let totalBudget = 0;
@@ -570,9 +570,9 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
     basis === 'youth' ? 'youth' : basis === 'female' ? 'women' : 'beneficiaries';
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8E5] shadow-sm overflow-hidden flex flex-col">
+    <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-sm overflow-hidden flex flex-col">
       {/* Top Emerald-Gold Header & Filter Controls */}
-      <div className="p-4 sm:p-6 border-b border-[#EAEFED] bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#072E14] text-white relative overflow-hidden">
+      <div className="p-4 sm:p-6 border-b border-[#ECEEE8] bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white relative overflow-hidden">
         <div
           aria-hidden="true"
           className="no-print pointer-events-none absolute -right-20 -top-24 w-72 h-72 rounded-full bg-radial from-[#D97706]/20 via-emerald-400/10 to-transparent blur-2xl"
@@ -676,7 +676,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
 
           <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
             <span className="text-[10.5px] text-emerald-200/80 block">Active Territories</span>
-            <strong className="text-lg sm:text-xl font-bold text-[#F4D97A] font-mono tabular-nums">
+            <strong className="text-lg sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums">
               {activeCouncilsCount}
               <span className="text-xs font-normal text-emerald-200/80">
                 {' '}/ {scope === 'all' ? 31 : DISTRICT_META[scope].councils} LGAs
@@ -687,7 +687,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
 
           <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
             <span className="text-[10.5px] text-emerald-200/80 block">Direct Economic Share</span>
-            <strong className="text-lg sm:text-xl font-bold text-[#F4D97A] font-mono tabular-nums">
+            <strong className="text-lg sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums">
               {empowermentConversionPct}%
             </strong>
             <span className="text-[10px] text-emerald-200/75 block">jobs, agro &amp; micro-enterprises</span>
@@ -704,10 +704,10 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
       </div>
 
       {/* 3-Stage Column Progression Headers (Desktop/Tablet) */}
-      <div className="hidden sm:grid grid-cols-3 bg-[#F6F8F7] border-b border-[#EAEFED] px-5 sm:px-7 py-2.5 text-[11px] font-bold uppercase tracking-wider">
+      <div className="hidden sm:grid grid-cols-3 bg-[#FAF9F5] border-b border-[#ECEEE8] px-5 sm:px-7 py-2.5 text-[11px] font-bold uppercase tracking-wider">
         <div className="flex items-center gap-1.5 text-emerald-950">
-          <span className="font-mono text-[#0F5C3A]">01</span>
-          <Building2 className="w-3.5 h-3.5 text-[#0F5C3A] hidden sm:inline" />
+          <span className="font-mono text-[#0E6B4D]">01</span>
+          <Building2 className="w-3.5 h-3.5 text-[#0E6B4D] hidden sm:inline" />
           <span className="truncate">
             {scope === 'all' ? '31 LGAs (3 Districts)' : `${DISTRICT_META[scope].shortLabel.split(' ')[0]} Councils`}
           </span>
@@ -728,7 +728,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
 
       {/* Mobile-First Summary Stage Cards (shown on small screens for instant legibility) */}
       {nodes.length > 0 && (
-        <div className="sm:hidden p-4 bg-[#F6F8F7] border-b border-[#EAEFED] space-y-3">
+        <div className="sm:hidden p-4 bg-[#FAF9F5] border-b border-[#ECEEE8] space-y-3">
           {([0, 1, 2] as const).map((stageIdx) => {
             const stageNodes = nodes
               .filter((n) => n.stage === stageIdx)
@@ -741,8 +741,8 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                 ? '02 · Capacity Building Pillars'
                 : '03 · Economic Empowerment';
             return (
-              <div key={stageIdx} className="bg-white rounded-xl border border-[#E2E8E5] p-3 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F5C3A]">
+              <div key={stageIdx} className="bg-white rounded-xl border border-[#E3E6DF] p-3 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#0E6B4D]">
                   {heading}
                 </div>
                 <div className="space-y-1.5">
@@ -784,7 +784,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
       <div
         ref={containerRef}
         onMouseLeave={clearHover}
-        className="relative bg-gradient-to-b from-white via-[#F6F8F7]/55 to-emerald-50/25 px-3 sm:px-5 py-5 overflow-x-auto touch-pan-x"
+        className="relative bg-gradient-to-b from-white via-[#FAF9F5]/55 to-[#F2F6F3]/40 px-3 sm:px-5 py-5 overflow-x-auto touch-pan-x"
       >
         {nodes.length === 0 ? (
           <div className="py-16 text-center space-y-2">
@@ -801,7 +801,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                 setScope('all');
                 setBasis('all');
               }}
-              className="mt-2 px-4 py-2 rounded-xl bg-[#0F5C3A] text-white text-xs font-bold cursor-pointer"
+              className="mt-2 px-4 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold cursor-pointer"
             >
               Reset Flow Filters
             </button>
@@ -821,8 +821,8 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                   const tgt = lk.target as ComputedNode;
                   const startColor =
                     lk.stageTransition === 'origin_to_capacity'
-                      ? src.color || '#0F5C3A'
-                      : '#0F766E';
+                      ? src.color || '#0E6B4D'
+                      : '#0E7490';
                   const endColor =
                     lk.stageTransition === 'origin_to_capacity'
                       ? '#10B981'
@@ -865,7 +865,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                     x2={cx}
                     y1={8}
                     y2={svgHeight - 8}
-                    stroke="#E2E8E5"
+                    stroke="#E3E6DF"
                     strokeWidth="1"
                     strokeDasharray="4 6"
                   />
@@ -937,7 +937,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                           fill="none"
                           stroke={
                             lk.stageTransition === 'capacity_to_empowerment'
-                              ? '#F4D97A'
+                              ? '#FDE68A'
                               : '#6EE7B7'
                           }
                           strokeWidth={Math.max(1.5, Math.min(3, strokeW * 0.16))}
@@ -1145,9 +1145,9 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                   })`,
                   transition: 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
-                className="w-[268px] rounded-xl bg-[#052110]/95 backdrop-blur-md border border-[#D97706]/45 text-white shadow-2xl shadow-emerald-950/35 overflow-hidden"
+                className="w-[268px] rounded-xl bg-[#093326]/95 backdrop-blur-md border border-[#E59A1A]/45 text-white shadow-2xl shadow-[#093326]/35 overflow-hidden"
               >
-                <div className="h-[2.5px] w-full bg-gradient-to-r from-[#D97706] via-amber-300 to-emerald-400" />
+                <div className="h-[2.5px] w-full bg-gradient-to-r from-[#E59A1A] via-amber-300 to-emerald-400" />
                 <div className="p-3.5 space-y-2">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#FBBF24]">
                     {tooltip.kicker}
@@ -1164,7 +1164,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                       </span>
                       <span className="text-[11px]">{basisUnitLabel}</span>
                     </div>
-                    <span className="font-mono tabular-nums text-[11px] font-bold text-[#F4D97A] bg-[#D97706]/15 border border-[#D97706]/35 px-1.5 py-0.5 rounded">
+                    <span className="font-mono tabular-nums text-[11px] font-bold text-[#FDE68A] bg-[#D97706]/15 border border-[#E59A1A]/35 px-1.5 py-0.5 rounded">
                       {tooltip.sharePct}%
                     </span>
                   </div>
@@ -1180,7 +1180,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                   )}
 
                   {tooltip.actionHint && (
-                    <div className="flex items-center justify-between text-[10px] text-[#F4D97A] pt-1 border-t border-white/10 font-semibold">
+                    <div className="flex items-center justify-between text-[10px] text-[#FDE68A] pt-1 border-t border-white/10 font-semibold">
                       <span>{tooltip.actionHint}</span>
                       <ArrowUpRight className="w-3 h-3 shrink-0" />
                     </div>
@@ -1193,14 +1193,14 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
       </div>
 
       {/* Footer Guidance & Interaction Legend */}
-      <div className="px-4 sm:px-6 py-3 bg-[#F6F8F7] border-t border-[#EAEFED] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-[11px] text-slate-600">
+      <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-t border-[#ECEEE8] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-[11px] text-slate-600">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
             <Sparkles className="w-3.5 h-3.5 text-[#B45309]" />
             <span>Interactive Flow Pathways:</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded-xs bg-[#0F5C3A]" />
+            <span className="w-3 h-2 rounded-xs bg-[#0E6B4D]" />
             <span>31-LGA Origin</span>
           </span>
           <ArrowRight className="w-3 h-3 text-slate-400" />
@@ -1210,7 +1210,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
           </span>
           <ArrowRight className="w-3 h-3 text-slate-400" />
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded-xs bg-[#D97706]" />
+            <span className="w-3 h-2 rounded-xs bg-[#D95D39]" />
             <span>Economic Empowerment</span>
           </span>
         </div>

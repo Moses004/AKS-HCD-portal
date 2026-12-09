@@ -31,7 +31,7 @@ export const ScrollProgressBar: React.FC = () => {
   return (
     <motion.div
       aria-hidden="true"
-      className="no-print fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#0F5C3A] via-[#D97706] to-emerald-500 origin-left z-50 pointer-events-none"
+      className="no-print fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#0E6B4D] via-[#E59A1A] to-[#D95D39] origin-left z-50 pointer-events-none"
       style={{ scaleX }}
     />
   );
@@ -243,7 +243,7 @@ export const ParallaxDecorativeField: React.FC<ParallaxDecorativeFieldProps> = (
           {/* Mid Plane: Floating Isometric Civic Diamond */}
           <motion.svg
             style={prefersReduced ? undefined : { y: yMid, rotate: rotateCcw, willChange: 'transform' }}
-            className="absolute left-6 top-20 w-44 h-44 text-[#0F5C3A]/[0.09]"
+            className="absolute left-6 top-20 w-44 h-44 text-[#0E6B4D]/[0.09]"
             viewBox="0 0 180 180"
             fill="none"
           >
@@ -269,7 +269,7 @@ export const ParallaxDecorativeField: React.FC<ParallaxDecorativeFieldProps> = (
           {/* Far Plane: Compass & Architectural Vector Arcs */}
           <motion.svg
             style={prefersReduced ? undefined : { y: yMid, rotate: rotateCw, willChange: 'transform' }}
-            className="absolute -left-20 top-8 w-[440px] h-[440px] text-[#0F5C3A]/[0.09]"
+            className="absolute -left-20 top-8 w-[440px] h-[440px] text-[#0E6B4D]/[0.09]"
             viewBox="0 0 400 400"
             fill="none"
           >
@@ -304,7 +304,7 @@ export const ParallaxDecorativeField: React.FC<ParallaxDecorativeFieldProps> = (
           {/* Far Plane: Asymmetric Faceted Prism Wireframe */}
           <motion.svg
             style={prefersReduced ? undefined : { y: yFar, rotate: rotateCcw, willChange: 'transform' }}
-            className="absolute -right-16 top-16 w-[440px] h-[440px] text-[#0F5C3A]/[0.08]"
+            className="absolute -right-16 top-16 w-[440px] h-[440px] text-[#0E6B4D]/[0.08]"
             viewBox="0 0 400 400"
             fill="none"
           >
@@ -328,7 +328,7 @@ export const ParallaxDecorativeField: React.FC<ParallaxDecorativeFieldProps> = (
           {/* Near Plane: Crisp Geometric Floating Accents */}
           <motion.div
             style={prefersReduced ? undefined : { y: yNear, rotate: rotateCw, willChange: 'transform' }}
-            className="absolute left-[12%] top-28 w-10 h-10 border border-[#0F5C3A]/20 rounded-md rotate-12 bg-emerald-900/[0.03]"
+            className="absolute left-[12%] top-28 w-10 h-10 border border-[#0E6B4D]/20 rounded-md rotate-12 bg-emerald-900/[0.03]"
           />
           <motion.div
             style={prefersReduced ? undefined : { y: yMid, willChange: 'transform' }}
@@ -367,7 +367,7 @@ export const AmbientParallaxGeometry: React.FC = () => {
       {/* Distant Architectural Diagonal Mesh */}
       <motion.svg
         style={prefersReduced ? undefined : { y: yLayerA, willChange: 'transform' }}
-        className="absolute -top-24 left-0 w-full h-[130vh] text-[#0F5C3A]/[0.035]"
+        className="absolute -top-24 left-0 w-full h-[130vh] text-[#0E6B4D]/[0.035]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
@@ -392,7 +392,7 @@ export const AmbientParallaxGeometry: React.FC = () => {
       {/* Counter-Drifting Emerald Abstract Prism (Lower-Left Ambient) */}
       <motion.svg
         style={prefersReduced ? undefined : { y: yLayerA, rotate: rotB, willChange: 'transform' }}
-        className="absolute bottom-[-8vh] -left-28 w-[380px] h-[380px] text-[#0F5C3A]/[0.06]"
+        className="absolute bottom-[-8vh] -left-28 w-[380px] h-[380px] text-[#0E6B4D]/[0.06]"
         viewBox="0 0 360 360"
         fill="none"
       >
@@ -459,13 +459,13 @@ export const KineticSectionHeader: React.FC<KineticSectionHeaderProps> = ({
   const descOpacity = useTransform(smooth, [0.28, 0.96], [0.1, 1]);
   const descY = useTransform(smooth, [0.28, 0.96], [34, 0]);
 
-  const kickerColor = theme === 'dark' ? 'text-[#F59E0B]' : 'text-[#0F5C3A]';
+  const kickerColor = theme === 'dark' ? 'text-[#F59E0B]' : 'text-[#0E6B4D]';
   const titleColor = theme === 'dark' ? 'text-white' : 'text-slate-950';
   const descColor = theme === 'dark' ? 'text-emerald-100/85' : 'text-slate-600';
   const ruleGradient =
     theme === 'dark'
-      ? 'from-[#D97706] via-[#D97706]/50 to-transparent'
-      : 'from-[#0F5C3A] via-[#D97706] to-transparent';
+      ? 'from-[#E59A1A] via-[#E59A1A]/50 to-transparent'
+      : 'from-[#0E6B4D] via-[#E59A1A] to-transparent';
 
   const HeadingTag = headingAs === 'h3' ? motion.h3 : motion.h2;
 
@@ -572,20 +572,20 @@ export const KineticActivityCard: React.FC<KineticActivityCardProps> = ({
   const hoverEffect = prefersReduced
     ? {
         boxShadow:
-          'inset 0 1px 0 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(217, 119, 6, 0.24), 0 12px 24px -8px rgba(6, 78, 59, 0.18), 0 0 0 1px rgba(15, 92, 58, 0.24)',
+          'inset 0 1px 0 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(229, 154, 26, 0.24), 0 12px 24px -8px rgba(9, 51, 38, 0.18), 0 0 0 1px rgba(14, 107, 77, 0.24)',
       }
     : variant === 'compact'
     ? {
         scale: 1.008,
         y: -2,
         boxShadow:
-          'inset 0 1px 0 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(217, 119, 6, 0.26), 0 18px 34px -12px rgba(6, 78, 59, 0.22), 0 6px 14px -6px rgba(217, 119, 6, 0.18), 0 0 0 1px rgba(15, 92, 58, 0.22)',
+          'inset 0 1px 0 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(229, 154, 26, 0.26), 0 18px 34px -12px rgba(9, 51, 38, 0.22), 0 6px 14px -6px rgba(229, 154, 26, 0.18), 0 0 0 1px rgba(14, 107, 77, 0.22)',
       }
     : {
         scale: 1.016,
         y: -4,
         boxShadow:
-          'inset 0 1px 0 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(217, 119, 6, 0.30), 0 26px 46px -14px rgba(6, 78, 59, 0.26), 0 10px 24px -8px rgba(217, 119, 6, 0.20), 0 0 0 1px rgba(15, 92, 58, 0.26)',
+          'inset 0 1px 0 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(229, 154, 26, 0.30), 0 26px 46px -14px rgba(9, 51, 38, 0.26), 0 10px 24px -8px rgba(229, 154, 26, 0.20), 0 0 0 1px rgba(14, 107, 77, 0.26)',
       };
 
   const tapEffect =
@@ -660,7 +660,7 @@ export const ShowcaseImage: React.FC<ShowcaseImageProps> = ({
   if (failed || !src) {
     return (
       <div
-        className={`relative overflow-hidden bg-gradient-to-br from-[#072E14] via-[#0F5C3A] to-emerald-900 flex flex-col items-center justify-center p-6 text-center ${className}`}
+        className={`relative overflow-hidden bg-gradient-to-br from-[#093326] via-[#0E6B4D] to-[#09523A] flex flex-col items-center justify-center p-6 text-center ${className}`}
       >
         <div className="w-12 h-12 rounded-2xl bg-white/10 border border-[#D97706]/40 flex items-center justify-center mb-3">
           <Compass className="w-6 h-6 text-[#F59E0B]" />
@@ -843,24 +843,24 @@ export const KineticGlowCursor: React.FC = () => {
 
   const auraBackground =
     mode === 'button'
-      ? 'radial-gradient(circle, rgba(217, 119, 6, 0.24) 0%, rgba(16, 185, 129, 0.11) 42%, rgba(15, 92, 58, 0) 72%)'
+      ? 'radial-gradient(circle, rgba(229, 154, 26, 0.24) 0%, rgba(16, 185, 129, 0.11) 42%, rgba(14, 107, 77, 0) 72%)'
       : mode === 'card'
-      ? 'radial-gradient(circle, rgba(217, 119, 6, 0.20) 0%, rgba(15, 92, 58, 0.12) 45%, rgba(15, 92, 58, 0) 74%)'
-      : 'radial-gradient(circle, rgba(217, 119, 6, 0.14) 0%, rgba(16, 185, 129, 0.08) 44%, rgba(15, 92, 58, 0) 72%)';
+      ? 'radial-gradient(circle, rgba(229, 154, 26, 0.20) 0%, rgba(14, 107, 77, 0.12) 45%, rgba(14, 107, 77, 0) 74%)'
+      : 'radial-gradient(circle, rgba(229, 154, 26, 0.14) 0%, rgba(16, 185, 129, 0.08) 44%, rgba(14, 107, 77, 0) 72%)';
 
   const ringBorderColor =
     mode === 'button'
-      ? 'rgba(217, 119, 6, 0.72)'
+      ? 'rgba(229, 154, 26, 0.72)'
       : mode === 'card'
-      ? 'rgba(15, 92, 58, 0.34)'
-      : 'rgba(217, 119, 6, 0.38)';
+      ? 'rgba(14, 107, 77, 0.34)'
+      : 'rgba(229, 154, 26, 0.38)';
 
   const ringFill =
     mode === 'button'
-      ? 'rgba(217, 119, 6, 0.12)'
+      ? 'rgba(229, 154, 26, 0.12)'
       : mode === 'card'
-      ? 'rgba(217, 119, 6, 0.06)'
-      : 'rgba(15, 92, 58, 0.02)';
+      ? 'rgba(229, 154, 26, 0.06)'
+      : 'rgba(14, 107, 77, 0.02)';
 
   return (
     <div
@@ -904,10 +904,10 @@ export const KineticGlowCursor: React.FC = () => {
           backgroundColor: ringFill,
           boxShadow:
             mode === 'button'
-              ? '0 0 18px 2px rgba(217, 119, 6, 0.26), inset 0 0 8px rgba(217, 119, 6, 0.16)'
+              ? '0 0 18px 2px rgba(229, 154, 26, 0.26), inset 0 0 8px rgba(229, 154, 26, 0.16)'
               : mode === 'card'
-              ? '0 0 22px 2px rgba(15, 92, 58, 0.14), inset 0 0 10px rgba(217, 119, 6, 0.12)'
-              : '0 0 10px 0px rgba(217, 119, 6, 0.14)',
+              ? '0 0 22px 2px rgba(14, 107, 77, 0.14), inset 0 0 10px rgba(229, 154, 26, 0.12)'
+              : '0 0 10px 0px rgba(229, 154, 26, 0.14)',
         }}
         transition={{
           scale: { type: 'spring', stiffness: 360, damping: 26 },
@@ -984,7 +984,7 @@ export const SectionSnapRail: React.FC<SectionSnapRailProps> = ({ sections }) =>
       aria-label="Section quick navigation"
       className="no-print hidden xl:flex fixed right-3.5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2"
     >
-      <div className="bg-white/80 backdrop-blur-md border border-[#E2E8E5] rounded-xl py-2.5 px-2 shadow-sm flex flex-col items-center gap-2">
+      <div className="bg-white/85 backdrop-blur-md border border-[#E3E6DF] rounded-xl py-2.5 px-2 shadow-sm flex flex-col items-center gap-2">
         {sections.map((section, idx) => {
           const isActive = activeId === section.id;
           return (
@@ -997,7 +997,7 @@ export const SectionSnapRail: React.FC<SectionSnapRailProps> = ({ sections }) =>
               className="group relative flex items-center justify-center w-5 h-5 cursor-pointer"
             >
               {/* Hover Editorial Label */}
-              <span className="pointer-events-none absolute right-7 px-2.5 py-1 rounded-md bg-[#0A2E1F] text-white text-[11px] font-semibold tracking-wide whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 shadow-md border border-[#D97706]/35">
+              <span className="pointer-events-none absolute right-7 px-2.5 py-1 rounded-md bg-[#093326] text-white text-[11px] font-semibold tracking-wide whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 shadow-md border border-[#E59A1A]/40">
                 <span className="font-mono text-[#F59E0B] mr-1.5">0{idx + 1}</span>
                 {section.label}
               </span>
@@ -1006,8 +1006,8 @@ export const SectionSnapRail: React.FC<SectionSnapRailProps> = ({ sections }) =>
               <span
                 className={`relative block rounded-full transition-all duration-200 ${
                   isActive
-                    ? 'w-1.5 h-4 bg-[#0F5C3A]'
-                    : 'w-1.5 h-1.5 bg-slate-300 group-hover:bg-[#D97706] group-hover:scale-125'
+                    ? 'w-1.5 h-4 bg-[#0E6B4D]'
+                    : 'w-1.5 h-1.5 bg-slate-300 group-hover:bg-[#E59A1A] group-hover:scale-125'
                 }`}
               >
                 {isActive && (

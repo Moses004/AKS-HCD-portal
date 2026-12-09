@@ -254,7 +254,7 @@ export const KineticMilestoneMarquee: React.FC<KineticMilestoneMarqueeProps> = (
   return (
     <div
       aria-label="Verified Project Milestones and State-Wide HCD Achievements Marquee"
-      className="relative rounded-2xl border border-emerald-900/15 bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] shadow-md shadow-emerald-950/10 overflow-hidden"
+      className="relative rounded-2xl border border-emerald-900/15 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] shadow-md shadow-[#093326]/12 overflow-hidden"
     >
       {/* Top Crest Gold Hairline Accent */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#D97706]/80 to-transparent" />
@@ -352,11 +352,11 @@ export const KineticMilestoneMarquee: React.FC<KineticMilestoneMarqueeProps> = (
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 z-10 bg-gradient-to-r from-[#0A2E1F] via-[#0A2E1F]/80 to-transparent"
+              className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 z-10 bg-gradient-to-r from-[#093326] via-[#093326]/80 to-transparent"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 z-10 bg-gradient-to-l from-[#0A2E1F] via-[#0A2E1F]/80 to-transparent"
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 z-10 bg-gradient-to-l from-[#093326] via-[#093326]/80 to-transparent"
             />
           </>
         )}
@@ -385,7 +385,7 @@ export const KineticMilestoneMarquee: React.FC<KineticMilestoneMarqueeProps> = (
                 <div className="flex items-center justify-between gap-2 text-[10.5px]">
                   <span
                     className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-wider truncate ${
-                      isAchievement ? 'text-[#F4D97A]' : 'text-emerald-300'
+                      isAchievement ? 'text-[#FDE68A]' : 'text-emerald-300'
                     }`}
                   >
                     {isAchievement ? (
@@ -403,7 +403,7 @@ export const KineticMilestoneMarquee: React.FC<KineticMilestoneMarqueeProps> = (
                   <span
                     className={`font-mono tabular-nums font-bold px-2 py-0.5 rounded-md text-[10px] shrink-0 ${
                       isAchievement
-                        ? 'bg-[#D97706]/20 text-[#F4D97A] border border-[#D97706]/35'
+                        ? 'bg-[#D97706]/20 text-[#FDE68A] border border-[#E59A1A]/35'
                         : 'bg-emerald-400/15 text-emerald-200 border border-emerald-300/25'
                     }`}
                   >
@@ -412,7 +412,7 @@ export const KineticMilestoneMarquee: React.FC<KineticMilestoneMarqueeProps> = (
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-xs sm:text-[13px] font-bold text-white leading-snug line-clamp-1 group-hover:text-[#F4D97A] transition-colors">
+                  <div className="text-xs sm:text-[13px] font-bold text-white leading-snug line-clamp-1 group-hover:text-[#FDE68A] transition-colors">
                     {item.title}
                   </div>
                   <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-100/80">

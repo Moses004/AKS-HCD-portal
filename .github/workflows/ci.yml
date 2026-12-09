@@ -43,6 +43,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: TypeScript check
         run: npm run lint
+      - name: Offline unit tests
+        run: npm run test:unit
       - name: Production build
         run: npm run build
 

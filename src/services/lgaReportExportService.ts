@@ -755,7 +755,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
   // Section 1: Executive KPI Summary Cards
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('1. EXECUTIVE KEY PERFORMANCE INDICATORS', 14, currentY);
   currentY += 4;
 
@@ -773,7 +773,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
     head: [kpis.map((k) => k.label)],
     body: [kpis.map((k) => k.value)],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' },
+    headStyles: { fillColor: [14, 107, 77], textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' },
     styles: { fontSize: 8, halign: 'center' },
     margin: { left: 14, right: 14 },
   });
@@ -783,7 +783,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
   // Section 2: Breakdown by Strategic Pillar
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('2. STRATEGIC PILLAR PERFORMANCE DISTRIBUTION', 14, currentY);
   currentY += 4;
 
@@ -809,7 +809,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
   // Section 3: Activity Register Table (First 15 or full if fitting)
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('3. COMPREHENSIVE ACTIVITY REGISTER', 14, currentY);
   currentY += 4;
 
@@ -829,7 +829,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
     head: [['Title', 'LGA', 'Pillar', 'Community', 'Beneficiaries', 'Budget', 'Progress', 'Status']],
     body: activityTableData.length > 0 ? activityTableData : [['No activities matching current criteria', '', '', '', '', '', '', '']],
     theme: 'grid',
-    headStyles: { fillColor: [11, 70, 25], textColor: [255, 255, 255], fontSize: 7, fontStyle: 'bold' },
+    headStyles: { fillColor: [14, 107, 77], textColor: [255, 255, 255], fontSize: 7, fontStyle: 'bold' },
     styles: { fontSize: 7 },
     margin: { left: 14, right: 14 },
   });
@@ -844,7 +844,7 @@ export const exportLgaPdfReport = async (payload: ExportDataPayload): Promise<vo
 
   doc.setFontSize(11);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(11, 70, 25);
+  doc.setTextColor(14, 107, 77);
   doc.text('4. STRATEGIC INDICATOR PERFORMANCE & COVERAGE (34-INDICATOR CATALOGUE)', 14, currentY);
   currentY += 4;
 

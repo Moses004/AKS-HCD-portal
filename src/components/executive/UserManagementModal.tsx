@@ -49,6 +49,17 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
+
   const loadProfiles = async () => {
     setLoading(true);
     try {
@@ -161,7 +172,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
         aria-labelledby="user-mgmt-title"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-slate-900 px-4 sm:px-6 py-4 sm:py-5 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
+        <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] px-4 sm:px-6 py-4 sm:py-5 text-white flex items-start sm:items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
               <Users className="w-5 h-5" />
@@ -284,7 +295,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || !isOnline}
-                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-[#0E6B4D] hover:bg-[#09523A] disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#F59E0B] shrink-0" />
                   <span>{isSubmitting ? 'Provisioning...' : 'Provision Officer & Update RBAC'}</span>

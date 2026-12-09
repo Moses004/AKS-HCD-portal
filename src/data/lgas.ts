@@ -7,7 +7,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Basic, tertiary & lifelong learning empowerment',
     description: 'Education access, participation, retention, learning outcomes and lifelong learning.',
     iconName: 'GraduationCap',
-    color: '#15803d', // emerald-700
+    color: '#0E6B4D', // Rainforest Emerald
     subCategories: [
       'Bursary Drops & Scholarship Grants',
       'School Learning Kits & Uniform Supplies',
@@ -22,7 +22,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Grassroots primary healthcare & maternal support',
     description: 'Health access, service quality, utilization and outcomes.',
     iconName: 'HeartPulse',
-    color: '#0284c7', // sky-600
+    color: '#0E7490', // Coastal Teal
     subCategories: [
       'Free Medical Safaris & Surgical Outreaches',
       'Local Clinic Revitalization & Drug Supplies',
@@ -37,7 +37,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Skills development, employability & labour market',
     description: 'Skills development, employability, entrepreneurship and labour-market participation.',
     iconName: 'Wrench',
-    color: '#b45309', // amber-700
+    color: '#D97706', // Sunlit Gold / Amber
     subCategories: [
       'Digital Technology & Coding Bootcamps',
       'Artisanal Craft & Tailoring Starter Packs',
@@ -52,7 +52,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Homes, Communities, Learning Institutions & Workplaces Initiatives',
     description: 'Building Human Capital Development is built in Homes, Communities, Learning Institutions & Work places.',
     iconName: 'Settings',
-    color: '#047857', // emerald-600
+    color: '#15803D', // Canopy Green
     subCategories: [
       'Human Capital Development Initiatives in Communities',
       'Human Capital Development Initiatives in Homes',
@@ -68,7 +68,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Gender, Governance, Climate & Youth Investment',
     description: 'Cross-cutting themes including gender, governance, climate and youth investment.',
     iconName: 'Layers',
-    color: '#0891b2', // cyan-600
+    color: '#0284C7', // Lagoon Sky
     subCategories: [
       'Female Share of Direct Beneficiaries & Empowerment Interventions',
       'Documented Gender Analysis & Gender-Targeted Action Execution',
@@ -83,7 +83,7 @@ export const PILLARS: Record<string, PillarInfo> = {
     tagline: 'Civic values, ethical orientation & public integrity',
     description: 'Ethics, civic values and positive social-behaviour interventions.',
     iconName: 'ShieldCheck',
-    color: '#7c3aed', // purple-600
+    color: '#D95D39', // Warm Terracotta
     subCategories: [
       'Ethics and Civic-Values Learning Sessions Delivered',
       'People Reached Through Values and Social-Behaviour Interventions',

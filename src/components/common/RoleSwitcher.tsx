@@ -54,7 +54,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ isOpen, onClose, onN
     >
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 flex flex-col max-h-[94dvh] overflow-y-auto">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#F59E0B] shrink-0">
               <ShieldCheck className="w-5 h-5" />
@@ -202,7 +202,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ isOpen, onClose, onN
                     onClose();
                     if (onNavigate) onNavigate('/sign-in');
                   }}
-                  className="w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold shadow-md transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-xl text-xs font-bold shadow-md transition-colors cursor-pointer"
                 >
                   Sign In to Official Account
                 </button>

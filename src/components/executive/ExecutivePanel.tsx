@@ -9,9 +9,11 @@ import { ExecutiveSummaryCards } from './ExecutiveSummaryCards';
 import { PtrTestModal } from '../common/PtrTestModal';
 import { SupabaseModal } from '../common/SupabaseModal';
 import { TargetManagementPanel } from './TargetManagementPanel';
+import { QuarterlyMilestoneKpiTracker } from './QuarterlyMilestoneKpiTracker';
 import { HcdSettingsDashboard } from '../dashboard/HcdSettingsDashboard';
 import { ActivityMediaImage } from '../common/ActivityMediaImage';
 import { KineticActivityCard } from '../common/MotionPrimitives';
+import { escapeCsvRow } from '../../services/stateActivitiesService';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -47,6 +49,7 @@ import {
   Square,
   FileText,
   Printer,
+  Flag,
 } from 'lucide-react';
 import { StateActivitiesWorkspace } from './stateActivities/StateActivitiesWorkspace';
 import { AuditLogPanel } from './AuditLogPanel';
@@ -68,7 +71,7 @@ interface ExecutivePanelProps {
   onOpenReportExport: () => void;
   onViewActivity: (activity: HCDActivity) => void;
   onOpenRoleSwitcher: () => void;
-  initialTab?: 'trends' | 'barchart' | 'queue' | 'published' | 'comparative' | 'ptr' | 'targets' | 'hcd-settings' | 'state-activities' | 'audit';
+  initialTab?: 'trends' | 'barchart' | 'quarterly-kpi' | 'queue' | 'published' | 'comparative' | 'ptr' | 'targets' | 'hcd-settings' | 'state-activities' | 'audit';
 }
 
 export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
@@ -105,7 +108,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
   const [isSeeding, setIsSeeding] = useState(false);
   const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'trends' | 'barchart' | 'queue' | 'published' | 'comparative' | 'ptr' | 'targets' | 'hcd-settings' | 'state-activities' | 'audit'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'trends' | 'barchart' | 'quarterly-kpi' | 'queue' | 'published' | 'comparative' | 'ptr' | 'targets' | 'hcd-settings' | 'state-activities' | 'audit'>(initialTab);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -426,33 +429,37 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       'Completion Date',
     ];
 
-    const rows = activities.map((a) => [
-      `"${a.id}"`,
-      `"${a.lgaName}"`,
-      `"${a.title.replace(/"/g, '""')}"`,
-      `"${a.pillar}"`,
-      `"${(a.projectDescription || a.subCategory || '').replace(/"/g, '""')}"`,
-      `"${a.pillarSegment || ''}"`,
-      `"${a.category || ''}"`,
-      `"${a.community}"`,
-      a.beneficiariesTotal,
-      a.beneficiariesMale,
-      a.beneficiariesFemale,
-      a.youthBeneficiaries,
-      a.budgetNgn,
-      `"${a.status}"`,
-      `"${a.leadOfficer}"`,
-      `"${a.completionDate}"`,
-    ]);
+    const rows = activities.map((a) =>
+      escapeCsvRow([
+        a.id,
+        a.lgaName,
+        a.title,
+        a.pillar,
+        a.projectDescription || a.subCategory || '',
+        a.pillarSegment || '',
+        a.category || '',
+        a.community,
+        a.beneficiariesTotal,
+        a.beneficiariesMale,
+        a.beneficiariesFemale,
+        a.youthBeneficiaries,
+        a.budgetNgn,
+        a.status,
+        a.leadOfficer,
+        a.completionDate,
+      ])
+    );
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = '\uFEFF' + [escapeCsvRow(headers), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute('download', `AKS_HCD_State_Wide_Dataset_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleExportPdfMatrix = async () => {
@@ -462,6 +469,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
   const activeTabDisplayLabel: Record<typeof activeTab, string> = {
     trends: 'Trend Analysis & Year-over-Year Progress',
     barchart: '31-LGA Bar Chart Comparison',
+    'quarterly-kpi': 'Quarterly Milestone & KPI Target Tracking',
     queue: 'Pending Executive Approval Queue',
     published: 'Published & Verified Grassroots Records',
     comparative: '31-LGA Comparative Performance Matrix',
@@ -549,14 +557,14 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       className="executive-print-briefing-root max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-dashboard-y space-y-section"
     >
       {/* Print-Only Official Akwa Ibom Executive Briefing Letterhead */}
-      <header className="executive-print-only print-letterhead items-center justify-between gap-4 border-b-2 border-[#0F5C3A] pb-4 mb-5">
+      <header className="executive-print-only print-letterhead items-center justify-between gap-4 border-b-2 border-[#0E6B4D] pb-4 mb-5">
         <div className="flex items-center gap-3.5">
           <div className="flex items-center gap-2 shrink-0">
             <HcdLogo className="report-logo w-12 h-12 object-contain" />
             <AriseLogo className="report-logo w-12 h-12 object-contain" />
           </div>
           <div>
-            <div className="text-[9pt] font-bold tracking-wide text-[#0F5C3A]">
+            <div className="text-[9pt] font-bold tracking-wide text-[#0E6B4D]">
               Akwa Ibom State Government · Governor&apos;s Council on Human Capital Development
             </div>
             <h1 className="text-[15pt] font-black text-slate-950 leading-tight mt-0.5">
@@ -568,14 +576,14 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
           </div>
         </div>
         <div className="text-right text-[8.5pt] text-slate-600 shrink-0 font-mono tabular-nums">
-          <div className="font-bold text-[#0F5C3A]">OFFICIAL CABINET BRIEF</div>
+          <div className="font-bold text-[#0E6B4D]">OFFICIAL CABINET BRIEF</div>
           <div>Prepared by: {currentUser.name}</div>
           <div>Generated: {printTimestamp || new Date().toLocaleDateString('en-NG')}</div>
         </div>
       </header>
 
       {/* Executive Command Header (Screen Chrome) */}
-      <div className="no-print bg-gradient-to-r from-[#0A2E1F] via-[#0F5C3A] to-[#0A2E1F] text-white rounded-2xl p-card-pad sm:p-card-pad-lg shadow-md border border-[#D97706]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+      <div className="no-print bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white rounded-2xl p-card-pad sm:p-card-pad-lg shadow-md border border-[#E59A1A]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
         <div className="flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 min-w-0">
           <div className="p-1.5 bg-white rounded-2xl border-2 border-[#D97706] shadow-sm shrink-0">
             <HcdLogo className="w-11 h-11 sm:w-14 sm:h-14" />
@@ -624,10 +632,10 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             type="button"
             onClick={handlePrintDashboard}
             disabled={isPreparingPrint}
-            className="flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white text-[#0F5C3A] hover:bg-[#F6F8F7] border border-[#D97706]/70 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-95 whitespace-normal sm:whitespace-nowrap text-center cursor-pointer disabled:opacity-65"
+            className="flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white text-[#0E6B4D] hover:bg-[#FAF9F5] border border-[#E59A1A]/70 rounded-xl text-xs font-bold shadow-sm transition-all active:scale-95 whitespace-normal sm:whitespace-nowrap text-center cursor-pointer disabled:opacity-65"
             title="Render all currently viewed charts as static high-DPI images and open print-optimized Executive Briefing layout"
           >
-            <Printer className={`w-4 h-4 text-[#0F5C3A] shrink-0 ${isPreparingPrint ? 'animate-pulse' : ''}`} />
+            <Printer className={`w-4 h-4 text-[#0E6B4D] shrink-0 ${isPreparingPrint ? 'animate-pulse' : ''}`} />
             <span>{isPreparingPrint ? 'Preparing Charts…' : 'Print Dashboard'}</span>
           </button>
 
@@ -692,7 +700,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       )}
 
       {activities.length === 0 && currentUser.role === 'state_admin' && (
-        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-950 to-slate-900 text-white border border-emerald-800 shadow-md space-y-3 animate-in fade-in">
+        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#093326] to-[#0B402F] text-white border border-emerald-800 shadow-md space-y-3 animate-in fade-in">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B] block">
@@ -882,7 +890,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             <button
               onClick={handleTriggerDatabaseSync}
               disabled={!isOnline || isSyncing}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0F5C3A] hover:bg-emerald-900 text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Revalidate and fetch latest activities from Supabase cloud database"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -937,6 +945,18 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
           >
             <BarChart2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
             <span>31-LGA Bar Chart Comparison</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('quarterly-kpi')}
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2 text-left cursor-pointer ${
+              activeTab === 'quarterly-kpi'
+                ? 'bg-white text-[#093326] shadow-xs font-bold ring-1 ring-[#0E6B4D]/35'
+                : 'hover:text-slate-900 text-slate-600'
+            }`}
+          >
+            <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0E6B4D] shrink-0" />
+            <span>Quarterly Milestones &amp; KPIs</span>
           </button>
 
           <button
@@ -1146,7 +1166,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   <button
                     onClick={handleBatchApproveSelected}
                     disabled={isBatchProcessing}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-1.5 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold shadow-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>
@@ -1304,14 +1324,14 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                         </div>
                       </div>
 
-                      <div className="text-left sm:text-right sm:shrink-0 bg-[#F6F8F7] p-2.5 rounded-xl border border-[#EAEFED]">
+                      <div className="text-left sm:text-right sm:shrink-0 bg-[#FAF9F5] p-2.5 rounded-xl border border-[#ECEEE8]">
                         <span className="text-[10px] text-slate-500 block uppercase font-semibold">
                           Budget & Beneficiaries
                         </span>
                         <div className="text-sm font-black text-slate-900 font-mono tabular-nums">
                           {activity.beneficiariesTotal.toLocaleString()} Beneficiaries
                         </div>
-                        <div className="text-xs text-[#0F5C3A] font-bold font-mono tabular-nums">
+                        <div className="text-xs text-[#0E6B4D] font-bold font-mono tabular-nums">
                           ₦ {(activity.budgetNgn / 1000000).toFixed(1)}M NGN
                         </div>
                       </div>
@@ -1443,7 +1463,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
                         <button
                           onClick={() => handleApprove(activity.id, activity.title)}
-                          className="w-full sm:w-auto justify-center px-5 py-2 bg-[#0F5C3A] hover:bg-[#0B472D] text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                          className="w-full sm:w-auto justify-center px-5 py-2 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Approve & Publish
@@ -1470,9 +1490,9 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8E5] shadow-sm max-h-[540px] overflow-auto">
+          <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-sm max-h-[540px] overflow-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#F6F8F7] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E2E8E5]">
+              <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
                 <tr>
                   <th className="py-3 px-4 whitespace-nowrap">LGA</th>
                   <th className="py-3 px-4 whitespace-nowrap">Activity Title</th>
@@ -1483,9 +1503,9 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEFED]">
+              <tbody className="divide-y divide-[#ECEEE8]">
                 {publishedActivities.map((act) => (
-                  <tr key={act.id} className="hover:bg-[#F6F8F7]/70 transition-colors">
+                  <tr key={act.id} className="hover:bg-[#FAF9F5]/70 transition-colors">
                     <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
                       {act.lgaName}
                     </td>
@@ -1499,7 +1519,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                     <td className="py-3 px-4 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
                       {act.beneficiariesTotal.toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-[#0F5C3A] font-semibold tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono text-[#0E6B4D] font-semibold tabular-nums whitespace-nowrap">
                       ₦ {(act.budgetNgn / 1000000).toFixed(1)}M
                     </td>
                     <td className="py-3 px-4 text-slate-500 text-[11px] whitespace-nowrap">
@@ -1568,7 +1588,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
               </button>
               <button
                 onClick={handleExportPdfMatrix}
-                className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3 h-3" />
                 Export Index PDF
@@ -1631,9 +1651,9 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             </div>
           </div>
 
-          <div className="max-h-[540px] overflow-auto rounded-xl border border-[#E2E8E5]">
+          <div className="max-h-[540px] overflow-auto rounded-xl border border-[#E3E6DF]">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#F6F8F7] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E2E8E5]">
+              <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
                 <tr>
                   <th className="py-2.5 px-3 whitespace-nowrap">Rank</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">LGA Council</th>
@@ -1645,7 +1665,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   <th className="py-2.5 px-3 text-right whitespace-nowrap">Data Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEFED] font-sans">
+              <tbody className="divide-y divide-[#ECEEE8] font-sans">
                 {filteredRankedLgas.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-400">
@@ -1654,10 +1674,10 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   </tr>
                 ) : (
                   filteredRankedLgas.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F6F8F7]/70 transition-colors">
+                    <tr key={item.id} className="hover:bg-[#FAF9F5]/70 transition-colors">
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-500 tabular-nums whitespace-nowrap">
                         {item.rank !== '—' ? (
-                          <span className="text-[#0F5C3A] font-black">{item.rank}</span>
+                          <span className="text-[#0E6B4D] font-black">{item.rank}</span>
                         ) : (
                           <span className="text-slate-300 font-normal">—</span>
                         )}
@@ -1685,7 +1705,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                       <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
                         {item.hasData ? item.totalBen.toLocaleString() : '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-[#0F5C3A] font-semibold tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono text-[#0E6B4D] font-semibold tabular-nums whitespace-nowrap">
                         {item.totalBudget > 0 ? `₦ ${(item.totalBudget / 1000000).toFixed(1)}M` : '—'}
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -1713,6 +1733,17 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       {activeTab === 'hcd-settings' && (
         <div className="space-y-4">
           <HcdSettingsDashboard />
+        </div>
+      )}
+
+      {/* SUB-PANEL: QUARTERLY MILESTONE & KPI TARGET TRACKING */}
+      {activeTab === 'quarterly-kpi' && (
+        <div className="space-y-4">
+          <QuarterlyMilestoneKpiTracker
+            activities={activities}
+            onViewActivity={onViewActivity}
+            onNavigateToTargets={() => setActiveTab('targets')}
+          />
         </div>
       )}
 
@@ -1763,7 +1794,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       <div className="executive-print-only mt-8 pt-4 border-t border-slate-300 break-inside-avoid">
         <div className="flex items-end justify-between gap-6 text-[8.5pt] text-slate-600">
           <div className="max-w-lg leading-relaxed">
-            <div className="font-bold text-[#0F5C3A]">
+            <div className="font-bold text-[#0E6B4D]">
               ARISE Agenda Human Capital Development Transparency Portal
             </div>
             <div>

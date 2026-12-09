@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between font-sans text-slate-800">
           {/* Government Top Bar */}
-          <div className="bg-gradient-to-r from-emerald-950 via-[#0F5C3A] to-emerald-950 text-white text-[11px] py-2 px-4 sm:px-8 flex items-center justify-between border-b border-[#D97706]/30">
+          <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] text-white text-[11px] py-2 px-4 sm:px-8 flex items-center justify-between border-b border-[#E59A1A]/30">
             <div className="flex items-center gap-2 font-semibold text-[#F59E0B]">
               <span className="w-2 h-2 rounded-full bg-[#D97706] inline-block" />
               <span>AKWA IBOM STATE GOVERNMENT · ARISE AGENDA</span>
@@ -109,7 +109,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   onClick={this.handleReset}
-                  className="px-5 py-2.5 bg-[#0F5C3A] hover:bg-emerald-900 text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Reload Platform</span>

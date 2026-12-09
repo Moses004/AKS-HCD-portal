@@ -528,3 +528,65 @@ export interface HCDActivityReportingOverview {
   created_at?: string;
   updated_at?: string;
 }
+
+// ============================================================================
+// EXECUTIVE QUARTERLY MILESTONE & KPI TARGET TRACKING MODULE TYPES
+// ============================================================================
+
+export type FiscalQuarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
+export type FiscalQuarterFilter = FiscalQuarter | 'ALL';
+
+export type QuarterlyKpiMetricKind =
+  | 'beneficiaries'
+  | 'youth_share'
+  | 'female_share'
+  | 'active_lgas'
+  | 'budget_millions'
+  | 'milestone_completion_rate'
+  | 'published_projects'
+  | 'custom_manual';
+
+export type QuarterlyKpiCategory =
+  | 'Statewide Outcome'
+  | 'Pillar Delivery'
+  | 'Inclusion & Demography'
+  | 'Governance & Execution'
+  | 'Official Catalogue Target';
+
+export interface ExecutiveQuarterlyKpiDefinition {
+  id: string;
+  code: string;
+  title: string;
+  category: QuarterlyKpiCategory;
+  pillar: PillarId | 'all';
+  unit: string;
+  direction: TargetDirection;
+  metricKind: QuarterlyKpiMetricKind;
+  reportingYear: number;
+  quarterlyTargets: Record<FiscalQuarter, number>;
+  quarterlyManualActuals?: Partial<Record<FiscalQuarter, number>>;
+  leadOwner: string;
+  notes?: string;
+  isCustom?: boolean;
+  updatedAt?: string;
+}
+
+export interface ExecutiveQuarterlyMilestoneItem {
+  id: string;
+  title: string;
+  quarter: FiscalQuarter;
+  reportingYear: number;
+  pillar: PillarId;
+  lgaId: string; // 'statewide' or specific LGA id
+  lgaName: string;
+  leadOfficer: string;
+  targetDate: string;
+  completionPercentage: number;
+  status: MilestoneStatus;
+  keyDeliverable: string;
+  completedDate?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+

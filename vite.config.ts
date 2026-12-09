@@ -11,7 +11,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         injectRegister: null,
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -26,8 +26,8 @@ export default defineConfig(() => {
           name: 'Akwa Ibom State HCD Portal',
           short_name: 'AKS-HCD',
           description: 'Akwa Ibom State Human Capital Development Portal tracking grassroots capacity building, offline reporting, and verified impacts across all 31 LGAs.',
-          theme_color: '#0B4619',
-          background_color: '#0B4619',
+          theme_color: '#0E6B4D',
+          background_color: '#0E6B4D',
           display: 'standalone',
           start_url: '/',
           scope: '/',
