@@ -11,6 +11,7 @@ import {
   FileSearch,
 } from 'lucide-react';
 import { PILLARS } from '../../data/lgas';
+import { sanitizeSafeUrl } from '../../lib/mediaResolver';
 
 export interface ActivityMediaImageProps {
   media?: VerificationMedia | StateEvidenceFile | null;
@@ -41,6 +42,7 @@ export const ActivityMediaImage: React.FC<ActivityMediaImageProps> = ({
 }) => {
   const { url, status, isLoading, isError, isDocument, isGeotagValid, retry, handleImageError, result } =
     useActivityMedia(media);
+  const safeUrl = sanitizeSafeUrl(url);
 
   const pillarObj = pillar ? PILLARS[pillar] : undefined;
 
@@ -70,9 +72,9 @@ export const ActivityMediaImage: React.FC<ActivityMediaImageProps> = ({
 
         <div className="flex items-center justify-between pt-2 border-t border-emerald-200/50">
           <span className="text-[10px] font-mono text-slate-500">{result.fileSize || 'Dossier Asset'}</span>
-          {url ? (
+          {safeUrl ? (
             <a
-              href={url}
+              href={safeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline cursor-pointer"
@@ -107,11 +109,11 @@ export const ActivityMediaImage: React.FC<ActivityMediaImageProps> = ({
   }
 
   // Render image if resolved successfully
-  if (url && status === 'resolved') {
+  if (safeUrl && status === 'resolved') {
     return (
       <div className={`relative ${aspectRatioClass} bg-slate-100 overflow-hidden ${className}`}>
         <img
-          src={url}
+          src={safeUrl}
           alt={media && 'caption' in media && media.caption ? media.caption : activityTitle}
           loading="lazy"
           onError={handleImageError}

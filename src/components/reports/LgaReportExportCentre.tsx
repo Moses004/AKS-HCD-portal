@@ -233,6 +233,16 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
     }
   }, [isOpen]);
 
+  // Escape key dismissal in modal mode
+  useEffect(() => {
+    if (isPageMode || !isOpen || !onClose) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPageMode, isOpen, onClose]);
+
   const handleClearFilters = () => {
     if (isLgaAdmin && userAssignedLgaId) {
       setSelectedLgaId(userAssignedLgaId);
@@ -1421,9 +1431,9 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                                     </p>
                                   ) : (
                                     <div className="space-y-2">
-                                      {row.measurements.map(({ measurement: m, parentActivity }) => (
+                                      {row.measurements.map(({ measurement: m, parentActivity }, mIdx) => (
                                         <div
-                                          key={m.id || Math.random()}
+                                          key={m.id || `${m.activity_id}-${m.indicator_code}-${mIdx}`}
                                           className="p-3 bg-white rounded-lg border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                                         >
                                           <div>
@@ -1639,7 +1649,12 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="LGA Report and Export Centre"
+    >
       <div className="max-w-6xl w-full">
         {containerContent}
       </div>

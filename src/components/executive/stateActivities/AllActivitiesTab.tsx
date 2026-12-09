@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StateHCDActivity,
   StateActivityCategory,
@@ -78,6 +78,19 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
   const [rejectingActivity, setRejectingActivity] = useState<StateHCDActivity | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectionError, setRejectionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!rejectingActivity) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setRejectingActivity(null);
+        setRejectionReason('');
+        setRejectionError(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [rejectingActivity]);
 
   // Pagination calculation
   const totalPages = Math.ceil(activities.length / pageSize) || 1;
@@ -406,12 +419,17 @@ export const AllActivitiesTab: React.FC<AllActivitiesTabProps> = ({
 
       {/* Return/Reject Draft Modal */}
       {rejectingActivity && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reject-state-activity-title"
+        >
           <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[94dvh] overflow-y-auto">
             <div className="flex items-center gap-3 text-rose-700 border-b border-slate-100 pb-3">
               <AlertCircle className="w-6 h-6 shrink-0" />
               <div className="min-w-0">
-                <h4 className="font-black text-slate-900 text-sm">Return Draft for Revision</h4>
+                <h4 id="reject-state-activity-title" className="font-black text-slate-900 text-sm">Return Draft for Revision</h4>
                 <p className="text-xs text-slate-500 break-words">
                   Activity: {rejectingActivity.activity_code} — {rejectingActivity.title}
                 </p>

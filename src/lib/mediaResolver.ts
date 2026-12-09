@@ -250,6 +250,45 @@ export function isLegacyLocalAssetPath(url?: string | null): boolean {
 }
 
 /**
+ * Validates that a URL uses an explicit allowlisted protocol before rendering in <a href> or <img src>.
+ * Blocks javascript:, vbscript:, file:, data:text/html, data:image/svg+xml, and control-character bypasses.
+ */
+export function sanitizeSafeUrl(
+  rawUrl?: string | null,
+  options: { allowBlob?: boolean; allowDataImage?: boolean; allowRelative?: boolean } = {}
+): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const cleaned = rawUrl.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!cleaned) return null;
+
+  const { allowBlob = true, allowDataImage = false, allowRelative = true } = options;
+
+  if (allowRelative && cleaned.startsWith('/') && !cleaned.startsWith('//')) {
+    return cleaned;
+  }
+
+  const lower = cleaned.toLowerCase();
+  if (allowBlob && lower.startsWith('blob:')) {
+    return cleaned;
+  }
+
+  if (allowDataImage && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(cleaned)) {
+    return cleaned;
+  }
+
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+/**
  * Determines whether a file represents a document (PDF, DOC, etc.) rather than an image
  */
 export function isDocumentMedia(media?: { type?: string; fileName?: string; mimeType?: string }): boolean {
@@ -722,12 +761,13 @@ export async function resolveActivityMedia(
     }
 
     // If no storage path exists, check if there's a valid trusted HTTP/blob URL
-    if (rawUrl) {
-      if (rawUrl.startsWith('blob:')) {
+    const safeRawUrl = sanitizeSafeUrl(rawUrl, { allowBlob: true, allowRelative: false });
+    if (safeRawUrl) {
+      if (safeRawUrl.startsWith('blob:')) {
         return {
           status: isDoc ? 'document' : 'resolved',
-          url: rawUrl,
-          signedUrl: rawUrl,
+          url: safeRawUrl,
+          signedUrl: safeRawUrl,
           storagePath: null,
           fallbackPlaceholder: null,
           useFallbackPlaceholder: false,
@@ -741,11 +781,11 @@ export async function resolveActivityMedia(
         };
       }
 
-      if (rawUrl.startsWith('https://') || rawUrl.startsWith('http://')) {
-        if (isSignedUrlTokenExpired(rawUrl)) {
+      if (safeRawUrl.startsWith('https://') || safeRawUrl.startsWith('http://')) {
+        if (isSignedUrlTokenExpired(safeRawUrl)) {
           const expiredUrlMsg =
             'Signed URL token has expired and no canonical storagePath was provided to refresh it.';
-          logMediaResolutionIssue('expired_token', rawUrl, expiredUrlMsg);
+          logMediaResolutionIssue('expired_token', safeRawUrl, expiredUrlMsg);
           return createFallbackMediaResult({
             status: 'error',
             storagePath: null,
@@ -759,8 +799,8 @@ export async function resolveActivityMedia(
         }
         return {
           status: isDoc ? 'document' : 'resolved',
-          url: rawUrl,
-          signedUrl: rawUrl,
+          url: safeRawUrl,
+          signedUrl: safeRawUrl,
           storagePath: null,
           fallbackPlaceholder: null,
           useFallbackPlaceholder: false,

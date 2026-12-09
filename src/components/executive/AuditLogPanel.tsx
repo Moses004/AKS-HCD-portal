@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { ALL_31_LGAS, getLgaById } from '../../data/lgas';
@@ -36,6 +36,7 @@ import {
 import { HcdLogo } from '../common/Logos';
 import { exportAuditTrailPdfReport } from '../../utils/reportLogoHelper';
 import { supabaseService } from '../../services/supabaseService';
+import { escapeCsvRow } from '../../services/stateActivitiesService';
 
 interface AuditLogPanelProps {
   onViewActivity?: (activity: HCDActivity) => void;
@@ -148,15 +149,6 @@ const getActionMeta = (action: string) => {
   );
 };
 
-// Sanitize CSV cells against spreadsheet formula injection (=, +, -, @)
-const sanitizeCsvCell = (val: unknown): string => {
-  const raw = String(val ?? '').replace(/"/g, '""');
-  if (/^[=+\-@]/.test(raw)) {
-    return `"'${raw}"`;
-  }
-  return `"${raw}"`;
-};
-
 export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) => {
   const { currentUser } = useAuth();
   const {
@@ -199,6 +191,18 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
   const [noteActionType, setNoteActionType] = useState<'MODIFIED' | 'STATE_ACTIVITY_GOVERNANCE' | 'USER_ACCESS_CHANGED'>('STATE_ACTIVITY_GOVERNANCE');
   const [noteDetails, setNoteDetails] = useState('');
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
+
+  useEffect(() => {
+    if (!selectedLog && !isNoteModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (isNoteModalOpen) setIsNoteModalOpen(false);
+        else if (selectedLog) setSelectedLog(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedLog, isNoteModalOpen]);
 
   const resolveLgaLabel = (lgaId?: string): string => {
     if (!lgaId || lgaId === 'state-level') return 'State-Wide Executive';
@@ -563,30 +567,29 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
         ? log.timestamp
         : `${d.toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: '2-digit' })} ${d.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
       const meta = getActionMeta(log.action);
-      return [
-        sanitizeCsvCell(log.id),
-        sanitizeCsvCell(log.timestamp),
-        sanitizeCsvCell(localFormatted),
-        sanitizeCsvCell(meta.label),
-        sanitizeCsvCell(log.severityLevel.toUpperCase()),
-        sanitizeCsvCell(log.performedBy),
-        sanitizeCsvCell(log.actorUserId || 'System / Verified Officer'),
-        sanitizeCsvCell(log.role),
-        sanitizeCsvCell(log.lgaDisplayName),
-        sanitizeCsvCell(log.activityId || 'N/A'),
-        sanitizeCsvCell(log.activityTitle || 'State Administrative Action'),
-        sanitizeCsvCell(log.notes || ''),
-        sanitizeCsvCell(log.sourceType === 'direct_ledger' ? 'Direct Audit Ledger' : 'Verified Activity Provenance'),
-        sanitizeCsvCell(log.persistedToCloud ? 'YES' : 'SESSION_LEDGER'),
-      ];
+      return escapeCsvRow([
+        log.id,
+        log.timestamp,
+        localFormatted,
+        meta.label,
+        log.severityLevel.toUpperCase(),
+        log.performedBy,
+        log.actorUserId || 'System / Verified Officer',
+        log.role,
+        log.lgaDisplayName,
+        log.activityId || 'N/A',
+        log.activityTitle || 'State Administrative Action',
+        log.notes || '',
+        log.sourceType === 'direct_ledger' ? 'Direct Audit Ledger' : 'Verified Activity Provenance',
+        log.persistedToCloud ? 'YES' : 'SESSION_LEDGER',
+      ]);
     });
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.map((h) => `"${h}"`).join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = '\uFEFF' + [escapeCsvRow(headers), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute(
       'download',
       `AKS_HCD_Executive_Audit_Ledger_${new Date().toISOString().split('T')[0]}.csv`
@@ -594,6 +597,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleExportAuditPdf = async () => {

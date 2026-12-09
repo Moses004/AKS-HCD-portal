@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StateHCDActivityActionItem,
   StateHCDActivity,
@@ -54,6 +54,17 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
   const [completionNotes, setCompletionNotes] = useState('');
   const [isSubmittingCompletion, setIsSubmittingCompletion] = useState(false);
   const [completionError, setCompletionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!completingItem) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmittingCompletion) {
+        setCompletingItem(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [completingItem, isSubmittingCompletion]);
 
   // Map of activity ID to activity
   const activitiesMap = new Map(activities.map((a) => [a.id, a]));
@@ -343,12 +354,17 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
 
       {/* Complete Action Modal */}
       {completingItem && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="complete-action-modal-title"
+        >
           <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl border border-slate-200 space-y-4 max-h-[94dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2 min-w-0">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <h4 className="font-bold text-slate-900 text-sm truncate">Mark Action Point as Completed</h4>
+                <h4 id="complete-action-modal-title" className="font-bold text-slate-900 text-sm truncate">Mark Action Point as Completed</h4>
               </div>
               <button
                 onClick={() => setCompletingItem(null)}

@@ -50,6 +50,17 @@ export const AccessRequestsPanel: React.FC = () => {
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [feedbackSuccess, setFeedbackSuccess] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!reviewingProfile) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSubmittingReview) {
+        setReviewingProfile(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [reviewingProfile, isSubmittingReview]);
+
   const buildLocalFallbackProfiles = (): UserProfileRecord[] => {
     if (!currentUser || !currentUser.isAuthenticated) return [];
     const nowIso = new Date().toISOString();
@@ -603,7 +614,12 @@ export const AccessRequestsPanel: React.FC = () => {
 
       {/* Review Modal Dialog */}
       {reviewingProfile && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="access-review-modal-title"
+        >
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[94dvh] flex flex-col border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
             {/* Header */}
             <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white p-4 sm:p-5 flex items-center justify-between gap-2 shrink-0">
@@ -612,7 +628,7 @@ export const AccessRequestsPanel: React.FC = () => {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold text-white truncate">
+                  <h3 id="access-review-modal-title" className="text-sm sm:text-base font-bold text-white truncate">
                     Executive Review Decision
                   </h3>
                   <p className="text-xs text-emerald-200 font-mono truncate">

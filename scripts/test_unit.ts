@@ -9,6 +9,7 @@ import {
   flattenQuarterlyMilestones,
 } from '../src/utils/quarterlyKpiEngine';
 import { INITIAL_ACTIVITIES } from '../src/data/initialActivities';
+import { sanitizeSafeUrl } from '../src/lib/mediaResolver';
 
 console.log('Running offline unit tests...');
 
@@ -25,7 +26,18 @@ assert.equal(sanitizeCsvCell(null), '');
 const row = escapeCsvRow(['=1+1', 'Uyo, Akwa Ibom', 'He said "Hello"', 1200]);
 assert.equal(row, '\'=1+1,"Uyo, Akwa Ibom","He said ""Hello""",1200');
 
-// 2. Akwa Ibom 31 LGAs & Senatorial District Coverage
+// 2. URL Protocol Sanitization
+assert.equal(sanitizeSafeUrl('javascript:alert(1)'), null);
+assert.equal(sanitizeSafeUrl(' \u0000javascript:alert(1)'), null);
+assert.equal(sanitizeSafeUrl('vbscript:msgbox(1)'), null);
+assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>'), null);
+assert.equal(sanitizeSafeUrl('data:image/svg+xml;base64,PHN2Zz4='), null);
+assert.equal(sanitizeSafeUrl('//evil.example/payload'), null);
+assert.equal(sanitizeSafeUrl('https://storage.example.com/file.pdf'), 'https://storage.example.com/file.pdf');
+assert.equal(sanitizeSafeUrl('blob:https://portal.example/123'), 'blob:https://portal.example/123');
+assert.equal(sanitizeSafeUrl('/pwa-192x192.png'), '/pwa-192x192.png');
+
+// 3. Akwa Ibom 31 LGAs & Senatorial District Coverage
 assert.equal(ALL_31_LGAS.length, 31, 'Must define all 31 Local Government Areas');
 const districts = new Set(ALL_31_LGAS.map((l) => l.senatorialDistrict));
 assert.equal(districts.size, 3, 'Must cover all 3 Senatorial Districts');
@@ -33,7 +45,7 @@ assert.ok(getLgaById('uyo'), 'Uyo LGA must resolve by ID');
 assert.ok(getLgaById('eket'), 'Eket LGA must resolve by ID');
 assert.ok(getLgaById('ikot-ekpene'), 'Ikot Ekpene LGA must resolve by ID');
 
-// 3. Six HCD Strategic Pillars
+// 4. Six HCD Strategic Pillars
 const pillarKeys = Object.keys(PILLARS);
 assert.equal(pillarKeys.length, 6, 'Must define all 6 HCD Strategic Pillars');
 for (const key of pillarKeys) {
@@ -41,7 +53,7 @@ for (const key of pillarKeys) {
   assert.match(PILLARS[key].color, /^#[0-9A-Fa-f]{6}$/, `Pillar ${key} must have a valid hex color`);
 }
 
-// 4. Quarterly Milestone & KPI Target Engine
+// 5. Quarterly Milestone & KPI Target Engine
 assert.deepEqual(getQuarterFromDate('2026-01-01'), { year: 2026, quarter: 'Q1' });
 assert.deepEqual(getQuarterFromDate('2026-04-01'), { year: 2026, quarter: 'Q2' });
 assert.deepEqual(getQuarterFromDate('2026-09-30'), { year: 2026, quarter: 'Q3' });

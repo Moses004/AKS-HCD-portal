@@ -998,6 +998,7 @@ export const exportActivitiesCsv = (payload: ExportDataPayload): void => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 /**
@@ -1059,6 +1060,7 @@ export const exportMeasurementsCsv = (payload: ExportDataPayload): void => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 /**
@@ -1137,4 +1139,5 @@ export const exportTargetPerformanceCsv = (
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };

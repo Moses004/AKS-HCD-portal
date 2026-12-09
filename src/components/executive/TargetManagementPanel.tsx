@@ -122,6 +122,18 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
     loadTargets();
   }, [selectedLgaFilter, selectedYearFilter, selectedStatusFilter]);
 
+  useEffect(() => {
+    if (!isCreateModalOpen && !viewingTarget) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (viewingTarget) setViewingTarget(null);
+        else if (isCreateModalOpen && !isSubmitting) setIsCreateModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isCreateModalOpen, viewingTarget, isSubmitting]);
+
   // Set default indicator code on modal open if available
   useEffect(() => {
     if (indicators.length > 0 && !formIndicatorCode) {
@@ -898,7 +910,12 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
 
       {/* Target Creation / Edit Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="target-create-modal-title"
+        >
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden">
             <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white p-4 sm:p-6 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
@@ -906,7 +923,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   <Target className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black tracking-tight text-white truncate">
+                  <h3 id="target-create-modal-title" className="text-base sm:text-lg font-black tracking-tight text-white truncate">
                     {editingTarget ? 'Edit Target Definition' : 'Define New Annual Target'}
                   </h3>
                   <p className="text-[11px] sm:text-xs text-emerald-200">
@@ -1228,12 +1245,17 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
 
       {/* Target Details / Approval History Modal */}
       {viewingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="target-detail-modal-title"
+        >
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[94dvh] flex flex-col overflow-hidden">
             <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <ShieldCheck className="w-5 h-5 text-[#F59E0B] shrink-0" />
-                <h3 className="font-extrabold text-sm text-white truncate">Target Approval & Metadata</h3>
+                <h3 id="target-detail-modal-title" className="font-extrabold text-sm text-white truncate">Target Approval & Metadata</h3>
               </div>
               <button
                 onClick={() => setViewingTarget(null)}

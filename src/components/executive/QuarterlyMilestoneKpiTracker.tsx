@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -308,9 +308,25 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
   const [msDeliverable, setMsDeliverable] = useState<string>('');
   const [isSavingMilestone, setIsSavingMilestone] = useState<boolean>(false);
 
+  const toastTimerRef = useRef<number | null>(null);
+
   const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setFeedbackNotice(msg);
-    window.setTimeout(() => setFeedbackNotice(null), 4500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setFeedbackNotice(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   // Ensure KPI definitions exist whenever year changes
@@ -1014,7 +1030,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(`Exported sanitized CSV scorecard for ${periodLabel}.`);
   };
 

@@ -21,6 +21,7 @@ import {
   extractExifGpsFromFile,
   describeMediaGeotagProvenance,
 } from '../../lib/exifParser';
+import { sanitizeSafeUrl } from '../../lib/mediaResolver';
 import confetti from 'canvas-confetti';
 import {
   X,
@@ -1583,7 +1584,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                             </div>
                           ) : (
                             <img
-                              src={item.url}
+                              src={sanitizeSafeUrl(item.url) || ''}
                               alt="Proof preview"
                               onError={(e) => {
                                 (e.target as HTMLElement).style.display = 'none';
