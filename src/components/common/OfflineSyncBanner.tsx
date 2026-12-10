@@ -44,30 +44,32 @@ export const OfflineSyncBanner: React.FC = () => {
 
   return (
     <aside aria-label="Field Synchronization Notice" className="bg-amber-500/10 border-b border-amber-500/30 py-2 text-xs">
-      <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
           {!isOnline ? (
-            <div className="w-6 h-6 rounded-md bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-md bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
               <WifiOff className="w-3.5 h-3.5" />
             </div>
           ) : (
-            <div className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             </div>
           )}
 
-          <div>
+          <div className="min-w-0 leading-snug">
             {!isOnline ? (
               <span className="font-bold text-amber-950">
-                Remote Field Offline Active:{' '}
+                Offline Field Mode:{' '}
                 <span className="font-normal text-amber-900">
-                  You can draft and record grassroots capacity activities without cellular reception.
+                  <span className="hidden sm:inline">
+                    You can draft and record grassroots capacity activities without cellular reception.
+                  </span>
                   {pendingSyncCount > 0 ? (
-                    <strong className="ml-1 text-amber-950 font-bold">
-                      {pendingSyncCount} record(s) currently stored in local browser cache.
+                    <strong className="sm:ml-1 text-amber-950 font-bold">
+                      {pendingSyncCount} record(s) queued in local browser cache.
                     </strong>
                   ) : (
-                    ' New entries and PTR test logs are cached locally.'
+                    ' Drafts and PTR test logs are saved locally.'
                   )}
                 </span>
               </span>
@@ -75,29 +77,29 @@ export const OfflineSyncBanner: React.FC = () => {
               <span className="font-bold text-emerald-950">
                 Connection Restored:{' '}
                 <span className="font-normal text-emerald-900">
-                  {pendingSyncCount} offline record(s) and PTR test ledger ready for auto-sync with the State Cloud.
+                  {pendingSyncCount} queued record(s) ready for State Cloud sync.
                 </span>
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
           {syncFeedback && (
-            <span className="text-emerald-800 font-medium flex items-center gap-1 bg-emerald-100 px-2 py-0.5 rounded">
-              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              {syncFeedback}
+            <span className="text-emerald-800 font-medium flex items-center gap-1 bg-emerald-100 px-2.5 py-1 rounded text-[11px]">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+              <span className="break-words">{syncFeedback}</span>
             </span>
           )}
 
           {isStateAdmin && (
             <button
               onClick={() => setIsSupabaseModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-300 rounded font-semibold text-slate-700 text-xs transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-300 rounded font-semibold text-slate-700 text-xs transition-colors shadow-2xs cursor-pointer"
               title="Supabase Cloud Database Settings & Sync"
             >
               <Database className="w-3 h-3 text-emerald-700" />
-              <span className="hidden sm:inline">Supabase DB</span>
+              <span>Supabase DB</span>
               <span className={`w-1.5 h-1.5 rounded-full ${isSupabaseActive ? 'bg-emerald-500' : 'bg-amber-500'}`} />
             </button>
           )}
@@ -105,7 +107,7 @@ export const OfflineSyncBanner: React.FC = () => {
           {isSimulatedOffline && (
             <button
               onClick={toggleOfflineSimulation}
-              className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded font-semibold text-slate-700 transition-colors"
+              className="min-h-[38px] sm:min-h-0 px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded font-semibold text-slate-700 transition-colors cursor-pointer"
             >
               Disable Offline Sim
             </button>
@@ -115,7 +117,7 @@ export const OfflineSyncBanner: React.FC = () => {
             <button
               onClick={handleSync}
               disabled={isSyncing}
-              className="flex items-center gap-1.5 px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded shadow-xs transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
               {isSyncing ? 'Syncing...' : `Sync ${pendingSyncCount} Queue Now`}

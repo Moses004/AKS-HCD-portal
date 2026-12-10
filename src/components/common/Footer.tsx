@@ -138,12 +138,12 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
               Select any council to inspect live impact on the Geospatial Map
             </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2 sm:gap-1.5">
             {ALL_31_LGAS.map((lga) => (
               <button
                 key={lga.id}
                 onClick={() => onSelectLga && onSelectLga(lga.id)}
-                className="text-[11px] px-2.5 py-1 rounded-md bg-emerald-900/55 hover:bg-[#D97706] hover:text-white text-emerald-100 font-medium transition-all duration-150 border border-emerald-700/40 hover:border-[#D97706] cursor-pointer"
+                className="text-[11px] px-2.5 py-1.5 sm:py-1 min-h-[34px] sm:min-h-0 inline-flex items-center rounded-md bg-emerald-900/55 hover:bg-[#D97706] hover:text-white text-emerald-100 font-medium transition-all duration-150 border border-emerald-700/40 hover:border-[#D97706] cursor-pointer"
               >
                 {lga.name}
               </button>

@@ -196,6 +196,18 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
 }) => {
   const { pillars, getPillarDisplayName, dataSourceMode, isLoading: isDataLoading } = useData();
   const prefersReduced = useReducedMotion();
+  const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopLg(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Scroll-triggered Parallax Refs & Transforms
   const heroRef = useRef<HTMLElement | null>(null);
@@ -218,6 +230,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   const heroDecorOpacity = useTransform(smoothHeroScroll, [0, 1], [0.22, 0.04]);
   const heroLeftY = useTransform(smoothHeroScroll, [0, 1], [0, 26]);
   const heroRightY = useTransform(smoothHeroScroll, [0, 1], [0, -22]);
+  const enableHeroColumnParallax = !prefersReduced && isDesktopLg;
 
   const { scrollYProgress: assuranceScrollProgress } = useScroll({
     target: assuranceRef,
@@ -599,42 +612,42 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
           <div className="absolute -left-24 bottom-0 w-96 h-96 rounded-full bg-radial from-[#D97706]/14 via-emerald-500/8 to-transparent blur-3xl" />
         </motion.div>
 
-        <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg pt-6 pb-10 sm:pt-8 sm:pb-14 lg:pt-10 lg:pb-16 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
-            {/* Left Dominant Focal Carrier (7 cols) with Subtle Foreground Parallax */}
+        <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg pt-5 pb-8 sm:pt-8 sm:pb-14 lg:pt-10 lg:pb-16 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-10 items-stretch">
+            {/* Left Dominant Focal Carrier (7 cols) with Subtle Foreground Parallax on Desktop */}
             <motion.div
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              style={prefersReduced ? undefined : { y: heroLeftY, willChange: 'transform' }}
+              style={enableHeroColumnParallax ? { y: heroLeftY, willChange: 'transform' } : undefined}
               transition={{ duration: 0.6, ease: KINETIC_EASE }}
-              className="lg:col-span-7 flex flex-col justify-center space-y-4 lg:space-y-5"
+              className="lg:col-span-7 flex flex-col justify-center space-y-3.5 sm:space-y-4 lg:space-y-5"
             >
               {/* Clean Editorial Kicker (Zero-Pill Discipline) */}
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-[#FBBF24] drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-semibold tracking-wide text-[#FBBF24] drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
                 <span>Akwa Ibom State Government</span>
                 <span aria-hidden="true" className="text-white/50">·</span>
                 <span className="text-emerald-100">ARISE Agenda Human Capital Blueprint</span>
-                <span aria-hidden="true" className="text-white/50">·</span>
-                <span className="text-emerald-100/95">31 Autonomous Councils</span>
+                <span aria-hidden="true" className="hidden sm:inline text-white/50">·</span>
+                <span className="hidden sm:inline text-emerald-100/95">31 Autonomous Councils</span>
               </div>
 
               <h1
-                className="font-display font-bold text-white tracking-tight leading-[1.1] text-balance break-words drop-shadow-[0_2px_16px_rgba(0,0,0,0.68)]"
-                style={{ fontSize: 'clamp(1.625rem, 4.4vw, 3.5rem)' }}
+                className="font-display font-bold text-white tracking-tight leading-[1.12] text-balance break-words drop-shadow-[0_2px_16px_rgba(0,0,0,0.68)]"
+                style={{ fontSize: 'clamp(1.55rem, 4.4vw, 3.5rem)' }}
               >
                 ARISE Human Capital Development Implementation Dashboard
               </h1>
 
-              <p className="text-xs sm:text-[15px] text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)]">
+              <p className="text-[13px] sm:text-[15px] text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)]">
                 Track verified grassroots investments in Education, Healthcare, Skills &amp; labour, Cross-Cutting Enablers, HCD settings, and Civic Values—complete with geospatial coordinates, photographic proof, and biometric beneficiary rolls.
               </p>
 
               {/* Single Dominant Primary CTA + Crisp Secondary Action */}
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={() => scrollToSection('map-section')}
-                  className="w-full sm:w-auto justify-center px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#E59A1A] hover:bg-[#F59E0B] text-[#093326] font-extrabold text-xs sm:text-sm shadow-lg shadow-black/30 transition-all duration-200 active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer whitespace-normal sm:whitespace-nowrap text-center"
+                  className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#E59A1A] hover:bg-[#F59E0B] text-[#093326] font-extrabold text-xs sm:text-sm shadow-lg shadow-black/30 transition-all duration-200 active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer whitespace-normal sm:whitespace-nowrap text-center"
                 >
                   <MapPin className="w-4 h-4 shrink-0" />
                   <span>Explore 31-LGA Impact Map</span>
@@ -643,7 +656,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 <button
                   type="button"
                   onClick={onOpenReportExport}
-                  className="w-full sm:w-auto justify-center px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-[#093326]/65 hover:bg-[#093326]/80 text-white font-semibold text-xs sm:text-sm border border-white/30 backdrop-blur-md shadow-lg shadow-black/20 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer whitespace-normal sm:whitespace-nowrap text-center"
+                  className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-[#093326]/65 hover:bg-[#093326]/80 text-white font-semibold text-xs sm:text-sm border border-white/30 backdrop-blur-md shadow-lg shadow-black/20 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer whitespace-normal sm:whitespace-nowrap text-center"
                 >
                   <Download className="w-4 h-4 text-[#F59E0B] shrink-0" />
                   <span>Executive Briefing Report</span>
@@ -655,7 +668,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
             <motion.div
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
-              style={prefersReduced ? undefined : { y: heroRightY, willChange: 'transform' }}
+              style={enableHeroColumnParallax ? { y: heroRightY, willChange: 'transform' } : undefined}
               transition={{ duration: 0.65, delay: 0.1, ease: KINETIC_EASE }}
               onMouseEnter={() => setHeroPaused(true)}
               onMouseLeave={() => setHeroPaused(false)}
@@ -788,7 +801,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       {/* =====================================================================
           2. ROLLING SPRING KPI STRIP + IMPACT PULSE + GRASSROOTS MARQUEE
           ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg -mt-6 sm:-mt-8 relative z-20 space-y-4">
+      <section className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg mt-4 sm:-mt-6 lg:-mt-8 relative z-20 space-y-4">
         <div className="relative bg-white rounded-2xl shadow-lg shadow-[#093326]/8 border border-[#E3E6DF] overflow-hidden">
           {/* Grassroots HCD Heartbeat Bar */}
           <ImpactPulse
@@ -885,11 +898,11 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
           </div>
         )}
 
-        {/* Pause-on-Hover Interactive Grassroots Highlights Strip */}
+        {/* Pause-on-Hover Interactive Grassroots Highlights Strip (hidden on small mobile viewports to keep UI calm) */}
         {marqueeItems.length > 0 && (
           <div
             aria-label="Verified grassroots impact stream"
-            className="kinetic-marquee-viewport overflow-hidden bg-white rounded-xl border border-[#E3E6DF] py-2.5"
+            className="hidden sm:block kinetic-marquee-viewport overflow-hidden bg-white rounded-xl border border-[#E3E6DF] py-2.5"
           >
             <div className="kinetic-marquee-track items-center gap-3 px-3">
               {marqueeItems.map((act, idx) => (
@@ -1016,7 +1029,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                     className="w-full bg-white rounded-2xl border border-[#E3E6DF] overflow-hidden flex flex-col justify-between shadow-sm"
                   >
                     {/* Editorial Visual Header with Scroll Parallax & Measured Contrast Scrim */}
-                    <div className="relative h-48 sm:h-64 w-full overflow-hidden">
+                    <div className="relative h-56 sm:h-64 w-full overflow-hidden">
                       <ParallaxLayer
                         offsetY={[-16, 16]}
                         scaleRange={[1.08, 1.14]}
@@ -1030,8 +1043,8 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                           imgClassName="transition-transform duration-700 hover:scale-105"
                         />
                       </ParallaxLayer>
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#093326]/90 via-[#093326]/35 to-transparent pointer-events-none" />
-                      <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-6 sm:right-6 text-white space-y-1 sm:space-y-1.5">
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#093326]/95 via-[#093326]/48 to-transparent pointer-events-none" />
+                      <div className="absolute bottom-3.5 left-4 right-4 sm:bottom-5 sm:left-6 sm:right-6 text-white space-y-1 sm:space-y-1.5">
                         <div className="text-[11px] sm:text-xs font-semibold text-[#F59E0B] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>Active Pillar Spotlight</span>
                           <span aria-hidden="true">·</span>
@@ -1039,7 +1052,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                             {activeSpotlightPillar.councilsCount} Active Councils
                           </span>
                         </div>
-                        <h3 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-tight text-balance break-words">
+                        <h3 className="font-display text-lg sm:text-2xl lg:text-3xl font-bold text-white leading-tight text-balance break-words">
                           {activeSpotlightPillar.pillar.display_name}
                         </h3>
                       </div>
@@ -1173,7 +1186,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
               />
 
               {/* Interactive Metric Switcher */}
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-xl text-xs w-full sm:w-auto max-w-full self-start md:self-auto">
+              <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-xl text-[11px] sm:text-xs w-full sm:w-auto max-w-full self-start md:self-auto">
                 {(
                   [
                     { id: 'beneficiaries', label: 'Beneficiaries' },
@@ -1187,7 +1200,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setDistrictChartMetric(m.id)}
-                      className={`relative flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`relative min-h-[38px] sm:min-h-0 flex items-center justify-center text-center px-2 sm:px-3 py-1.5 rounded-lg font-semibold transition-colors whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                         active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >

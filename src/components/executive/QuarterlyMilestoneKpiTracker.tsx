@@ -1057,24 +1057,24 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
             {onNavigateToTargets && (
               <button
                 type="button"
                 onClick={onNavigateToTargets}
-                className="px-3.5 py-2 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-[#F2F6F3] text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] sm:min-h-0 px-3 py-2 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-[#F2F6F3] text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#0E6B4D]" />
-                <span>Annual Catalogue Targets</span>
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
+                <span>Annual Targets</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={handleExportScorecardCsv}
-              className="px-3.5 py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-[#FAF9F5] text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] sm:min-h-0 px-3 py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-[#FAF9F5] text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
             >
-              <Download className="w-3.5 h-3.5 text-[#0E6B4D]" />
+              <Download className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
               <span>Export CSV</span>
             </button>
 
@@ -1083,19 +1083,19 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 <button
                   type="button"
                   onClick={() => openMilestoneModal()}
-                  className="px-3.5 py-2 rounded-xl border border-[#0E6B4D]/30 bg-[#F2F6F3] hover:bg-emerald-100/70 text-[#093326] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[38px] sm:min-h-0 px-3 py-2 rounded-xl border border-[#0E6B4D]/30 bg-[#F2F6F3] hover:bg-emerald-100/70 text-[#093326] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-center"
                 >
-                  <Flag className="w-3.5 h-3.5 text-[#0E6B4D]" />
+                  <Flag className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
                   <span>Add Milestone</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openKpiModal()}
-                  className="px-4 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[38px] sm:min-h-0 px-3.5 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer text-center"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#FDE68A]" />
-                  <span>New Quarterly KPI</span>
+                  <Plus className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
+                  <span>New KPI</span>
                 </button>
               </>
             )}
@@ -1104,14 +1104,14 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
 
         {feedbackNotice && (
           <div className="p-3.5 rounded-xl bg-[#F2F6F3] border border-[#0E6B4D]/25 text-[#093326] text-xs font-medium flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <CheckCircle2 className="w-4 h-4 text-[#0E6B4D] shrink-0" />
-              <span>{feedbackNotice}</span>
+              <span className="break-words">{feedbackNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setFeedbackNotice(null)}
-              className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer shrink-0"
               aria-label="Dismiss notice"
             >
               <X className="w-3.5 h-3.5" />
@@ -1122,12 +1122,12 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
         {/* Interactive Quarter Selector + Cross-Filters */}
         <div className="pt-4 border-t border-[#ECEEE8] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           {/* Fiscal Quarter Segmented Control */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-xl">
+          <div className="grid grid-cols-3 min-[480px]:flex min-[480px]:flex-wrap items-stretch min-[480px]:items-center gap-1.5 sm:gap-1 p-1.5 sm:p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-xl">
             <select
               aria-label="Select Fiscal Year"
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E3E6DF] text-xs font-bold text-[#093326] font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E6B4D]/30 cursor-pointer mr-1"
+              className="col-span-3 min-[480px]:col-span-1 px-2.5 py-2 sm:py-1.5 rounded-lg bg-white border border-[#E3E6DF] text-xs font-bold text-[#093326] font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E6B4D]/30 cursor-pointer min-[480px]:mr-1"
             >
               {availableYears.map((yr) => (
                 <option key={yr} value={yr}>
@@ -1144,7 +1144,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                   key={q.id}
                   type="button"
                   onClick={() => setSelectedQuarter(q.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
                     isActive
                       ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                       : 'text-slate-600 hover:text-slate-950 hover:bg-white/80'
@@ -1166,7 +1166,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
             <button
               type="button"
               onClick={() => setSelectedQuarter('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`col-span-2 min-[480px]:col-span-1 min-h-[36px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
                 selectedQuarter === 'ALL'
                   ? 'bg-[#093326] text-white shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-950 hover:bg-white/80'
@@ -1307,11 +1307,11 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
               </p>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-lg text-xs">
+            <div className="grid grid-cols-2 sm:inline-flex items-stretch sm:items-center gap-1 p-1 bg-[#FAF9F5] border border-[#E3E6DF] rounded-lg text-xs w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setChartMode('quarters')}
-                className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 sm:py-1 rounded-md font-semibold transition-colors cursor-pointer text-center ${
                   chartMode === 'quarters'
                     ? 'bg-white text-[#093326] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1322,7 +1322,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
               <button
                 type="button"
                 onClick={() => setChartMode('pillars')}
-                className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-2 sm:py-1 rounded-md font-semibold transition-colors cursor-pointer text-center ${
                   chartMode === 'pillars'
                     ? 'bg-white text-[#093326] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1540,11 +1540,11 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
       {/* Main Sub-View Segmented Bar */}
       <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-xs overflow-hidden">
         <div className="px-card-pad py-3.5 border-b border-[#ECEEE8] bg-[#FAF9F5] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-white border border-[#E3E6DF] rounded-xl text-xs">
+          <div className="grid grid-cols-1 min-[520px]:grid-cols-3 sm:inline-flex items-stretch gap-1 p-1 bg-white border border-[#E3E6DF] rounded-xl text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveSubView('kpis')}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-normal sm:whitespace-nowrap text-center leading-tight ${
                 activeSubView === 'kpis'
                   ? 'bg-[#0E6B4D] text-white font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-950'
@@ -1555,18 +1555,18 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
             <button
               type="button"
               onClick={() => setActiveSubView('milestones')}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-normal sm:whitespace-nowrap text-center leading-tight ${
                 activeSubView === 'milestones'
                   ? 'bg-[#0E6B4D] text-white font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-950'
               }`}
             >
-              Quarterly Milestone Tracker ({quarterScopedMilestones.length})
+              Quarterly Milestones ({quarterScopedMilestones.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveSubView('lgas')}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg font-semibold transition-colors cursor-pointer whitespace-normal sm:whitespace-nowrap text-center leading-tight ${
                 activeSubView === 'lgas'
                   ? 'bg-[#0E6B4D] text-white font-bold shadow-2xs'
                   : 'text-slate-600 hover:text-slate-950'
@@ -1643,7 +1643,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
 
         {/* SUB-VIEW 1: KPI TARGET SCORECARD */}
         {activeSubView === 'kpis' && (
-          <div className="overflow-x-auto">
+          <div>
             {visibleKpis.length === 0 ? (
               <div className="p-10 text-center space-y-2">
                 <Target className="w-8 h-8 text-slate-300 mx-auto" />
@@ -1653,239 +1653,392 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 </p>
               </div>
             ) : (
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-[#E3E6DF]">
-                  <tr>
-                    <th className="py-3 px-4">KPI &amp; Ownership</th>
-                    <th className="py-3 px-3">Pillar</th>
-                    <th className="py-3 px-3 text-right">Target</th>
-                    <th className="py-3 px-3 text-right">Actual</th>
-                    <th className="py-3 px-3 text-right">Attainment</th>
-                    <th className="py-3 px-3 text-right">QoQ Change</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEEE8]">
+              <>
+                {/* Mobile Stacked Cards for KPI Target Scorecard */}
+                <div className="md:hidden divide-y divide-[#ECEEE8]">
                   {visibleKpis.map((row) => {
                     const vis = getStatusVisuals(row.attainment.status);
                     const isExpanded = expandedKpiId === row.definition.id;
                     const barWidth = Math.min(100, Math.max(0, row.attainment.rate ?? 0));
 
                     return (
-                      <React.Fragment key={row.definition.id}>
-                        <tr className="hover:bg-[#FAF9F5]/80 transition-colors">
-                          <td className="py-3 px-4">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedKpiId(isExpanded ? null : row.definition.id)
-                              }
-                              className="flex items-start gap-2 text-left cursor-pointer group"
-                            >
-                              {isExpanded ? (
-                                <ChevronDown className="w-4 h-4 text-[#0E6B4D] shrink-0 mt-0.5" />
-                              ) : (
-                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B4D] shrink-0 mt-0.5" />
-                              )}
-                              <div>
-                                <div className="font-bold text-slate-950 group-hover:text-[#0E6B4D] transition-colors">
-                                  {row.definition.title}
-                                </div>
-                                <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-                                  <span className="font-mono font-semibold text-slate-700">
-                                    {row.definition.code}
-                                  </span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{row.definition.leadOwner}</span>
-                                </div>
-                              </div>
-                            </button>
-                          </td>
-                          <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
-                            {row.definition.pillar === 'all'
-                              ? 'Statewide'
-                              : getPillarDisplayName(row.definition.pillar)}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono font-semibold text-slate-800 tabular-nums whitespace-nowrap">
-                            {formatKpiValue(row.target, row.definition.unit)}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-slate-950 tabular-nums whitespace-nowrap">
-                            {formatKpiValue(row.actual, row.definition.unit)}
-                          </td>
-                          <td className="py-3 px-3 text-right whitespace-nowrap">
-                            <div className="inline-flex flex-col items-end gap-1 min-w-[84px]">
-                              <span className={`font-mono font-bold tabular-nums ${vis.textClass}`}>
-                                {row.attainment.rate !== null ? `${row.attainment.rate}%` : '—'}
-                              </span>
-                              <div className="w-20 h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full ${vis.barClass}`}
-                                  style={{ width: `${barWidth}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                            {row.qoqDeltaPct !== null ? (
-                              <span
-                                className={`inline-flex items-center gap-0.5 font-semibold ${
-                                  row.qoqDeltaPct >= 0 ? 'text-[#0E6B4D]' : 'text-[#B93818]'
-                                }`}
-                              >
-                                {row.qoqDeltaPct >= 0 ? (
-                                  <ArrowUpRight className="w-3.5 h-3.5" />
-                                ) : (
-                                  <ArrowDownRight className="w-3.5 h-3.5" />
-                                )}
-                                {row.qoqDeltaPct >= 0 ? `+${row.qoqDeltaPct}%` : `${row.qoqDeltaPct}%`}
-                              </span>
+                      <div key={`mobile-kpi-${row.definition.id}`} className="p-3.5 space-y-2.5 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedKpiId(isExpanded ? null : row.definition.id)
+                            }
+                            className="flex items-start gap-2 text-left min-w-0 flex-1 cursor-pointer"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="w-4 h-4 text-[#0E6B4D] shrink-0 mt-0.5" />
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                             )}
-                          </td>
-                          <td className="py-3 px-3 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${vis.bgClass}`}
-                            >
-                              {row.attainment.status === 'achieved' && (
-                                <CheckCircle2 className="w-3 h-3 shrink-0" />
-                              )}
-                              {row.attainment.status === 'on_track' && (
-                                <Clock className="w-3 h-3 shrink-0" />
-                              )}
-                              {(row.attainment.status === 'lagging' ||
-                                row.attainment.status === 'critical') && (
-                                <AlertTriangle className="w-3 h-3 shrink-0" />
-                              )}
-                              <span>{vis.label}</span>
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
-                              {isStateAdmin && (
-                                <button
-                                  type="button"
-                                  onClick={() => openKpiModal(row.definition)}
-                                  className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                                  title="Configure Q1–Q4 target values"
-                                >
-                                  <Edit3 className="w-3 h-3 text-[#0E6B4D]" />
-                                  <span>Adjust</span>
-                                </button>
-                              )}
-                              {isStateAdmin && row.definition.isCustom && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteCustomKpi(row.definition)}
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                  title="Delete custom KPI"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-
-                        {/* Expanded Q1-Q4 Trajectory & Top Contributing LGAs Drawer */}
-                        {isExpanded && (
-                          <tr className="bg-[#FAF9F5]">
-                            <td colSpan={8} className="px-6 py-4 border-b border-[#E3E6DF]">
-                              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                                <div className="lg:col-span-7 space-y-2">
-                                  <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                                    FY {selectedYear} Quarterly Target Trajectory ({row.definition.unit})
-                                  </div>
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    {FISCAL_QUARTERS.map((q) => {
-                                      const qEval = evaluateQuarterlyKpis(
-                                        [row.definition],
-                                        activities,
-                                        allMilestones,
-                                        selectedYear,
-                                        q.id,
-                                        selectedDistrict,
-                                        selectedPillar
-                                      )[0];
-                                      return (
-                                        <button
-                                          key={q.id}
-                                          type="button"
-                                          onClick={() => setSelectedQuarter(q.id)}
-                                          className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                                            selectedQuarter === q.id
-                                              ? 'bg-white border-[#0E6B4D] ring-1 ring-[#0E6B4D]/30'
-                                              : 'bg-white border-[#E3E6DF] hover:border-[#0E6B4D]/40'
-                                          }`}
-                                        >
-                                          <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                                            <span>{q.id}</span>
-                                            <span className="font-mono text-[#0E6B4D] tabular-nums">
-                                              {qEval?.attainment.rate !== null
-                                                ? `${qEval.attainment.rate}%`
-                                                : '—'}
-                                            </span>
-                                          </div>
-                                          <div className="text-xs font-mono font-bold text-slate-950 mt-1 tabular-nums">
-                                            {formatKpiValue(qEval?.actual ?? null, row.definition.unit)}
-                                          </div>
-                                          <div className="text-[10px] font-mono text-slate-500 tabular-nums">
-                                            Target: {formatKpiValue(qEval?.target ?? 0, row.definition.unit)}
-                                          </div>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                  {row.definition.notes && (
-                                    <p className="text-[11px] text-slate-600 pt-1">
-                                      {row.definition.notes}
-                                    </p>
-                                  )}
-                                </div>
-
-                                <div className="lg:col-span-5 space-y-2">
-                                  <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                                    Top Contributing LGAs ({periodRange.label})
-                                  </div>
-                                  {row.contributingLgas.length === 0 ? (
-                                    <div className="p-3 rounded-xl bg-white border border-[#E3E6DF] text-xs text-slate-500">
-                                      No LGA-level activity records attributed for this slice yet.
-                                    </div>
-                                  ) : (
-                                    <div className="bg-white rounded-xl border border-[#E3E6DF] divide-y divide-[#ECEEE8]">
-                                      {row.contributingLgas.slice(0, 4).map((c) => (
-                                        <div
-                                          key={c.lgaId}
-                                          className="px-3 py-1.5 flex items-center justify-between text-xs"
-                                        >
-                                          <span className="font-semibold text-slate-800">
-                                            {c.lgaName}
-                                          </span>
-                                          <span className="font-mono font-bold text-[#0E6B4D] tabular-nums">
-                                            {formatKpiValue(c.value, row.definition.unit)}
-                                          </span>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-950 leading-snug break-words">
+                                {row.definition.title}
                               </div>
-                            </td>
-                          </tr>
+                              <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1 mt-0.5">
+                                <span className="font-mono font-semibold text-slate-700">
+                                  {row.definition.code}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {row.definition.pillar === 'all'
+                                    ? 'Statewide'
+                                    : getPillarDisplayName(row.definition.pillar)}
+                                </span>
+                              </div>
+                            </div>
+                          </button>
+
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold shrink-0 ${vis.bgClass}`}
+                          >
+                            <span>{vis.label}</span>
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 bg-[#FAF9F5] p-2.5 rounded-xl border border-[#ECEEE8] text-[11px]">
+                          <div className="min-w-0">
+                            <span className="text-[10px] text-slate-500 block">Target</span>
+                            <strong className="font-mono text-slate-800 tabular-nums">
+                              {formatKpiValue(row.target, row.definition.unit)}
+                            </strong>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[10px] text-slate-500 block">Actual</span>
+                            <strong className="font-mono text-slate-950 tabular-nums">
+                              {formatKpiValue(row.actual, row.definition.unit)}
+                            </strong>
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-[10px] text-slate-500 block">Attainment</span>
+                            <strong className={`font-mono tabular-nums ${vis.textClass}`}>
+                              {row.attainment.rate !== null ? `${row.attainment.rate}%` : '—'}
+                            </strong>
+                          </div>
+                        </div>
+
+                        <div className="w-full h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${vis.barClass}`}
+                            style={{ width: `${barWidth}%` }}
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="text-slate-500 truncate">Owner: {row.definition.leadOwner}</span>
+                          <div className="flex items-center gap-1.5">
+                            {isStateAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => openKpiModal(row.definition)}
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Edit3 className="w-3 h-3 text-[#0E6B4D]" />
+                                <span>Adjust Targets</span>
+                              </button>
+                            )}
+                            {isStateAdmin && row.definition.isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCustomKpi(row.definition)}
+                                className="h-8 w-8 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                                title="Delete custom KPI"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="p-3 rounded-xl bg-[#FAF9F5] border border-[#E3E6DF] space-y-3">
+                            <div className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
+                              FY {selectedYear} Q1–Q4 Trajectory
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              {FISCAL_QUARTERS.map((q) => {
+                                const qEval = evaluateQuarterlyKpis(
+                                  [row.definition],
+                                  activities,
+                                  allMilestones,
+                                  selectedYear,
+                                  q.id,
+                                  selectedDistrict,
+                                  selectedPillar
+                                )[0];
+                                return (
+                                  <button
+                                    key={`m-${q.id}`}
+                                    type="button"
+                                    onClick={() => setSelectedQuarter(q.id)}
+                                    className={`p-2 rounded-lg border text-left cursor-pointer ${
+                                      selectedQuarter === q.id
+                                        ? 'bg-white border-[#0E6B4D]'
+                                        : 'bg-white border-[#E3E6DF]'
+                                    }`}
+                                  >
+                                    <div className="flex items-center justify-between text-[11px] font-bold">
+                                      <span>{q.id}</span>
+                                      <span className="font-mono text-[#0E6B4D]">
+                                        {qEval?.attainment.rate !== null ? `${qEval.attainment.rate}%` : '—'}
+                                      </span>
+                                    </div>
+                                    <div className="text-xs font-mono font-bold text-slate-950 mt-0.5">
+                                      {formatKpiValue(qEval?.actual ?? null, row.definition.unit)}
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         )}
-                      </React.Fragment>
+                      </div>
                     );
                   })}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop Table for KPI Target Scorecard */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-[#E3E6DF]">
+                      <tr>
+                        <th className="py-3 px-4">KPI &amp; Ownership</th>
+                        <th className="py-3 px-3">Pillar</th>
+                        <th className="py-3 px-3 text-right">Target</th>
+                        <th className="py-3 px-3 text-right">Actual</th>
+                        <th className="py-3 px-3 text-right">Attainment</th>
+                        <th className="py-3 px-3 text-right">QoQ Change</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ECEEE8]">
+                      {visibleKpis.map((row) => {
+                        const vis = getStatusVisuals(row.attainment.status);
+                        const isExpanded = expandedKpiId === row.definition.id;
+                        const barWidth = Math.min(100, Math.max(0, row.attainment.rate ?? 0));
+
+                        return (
+                          <React.Fragment key={row.definition.id}>
+                            <tr className="hover:bg-[#FAF9F5]/80 transition-colors">
+                              <td className="py-3 px-4">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedKpiId(isExpanded ? null : row.definition.id)
+                                  }
+                                  className="flex items-start gap-2 text-left cursor-pointer group"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronDown className="w-4 h-4 text-[#0E6B4D] shrink-0 mt-0.5" />
+                                  ) : (
+                                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E6B4D] shrink-0 mt-0.5" />
+                                  )}
+                                  <div>
+                                    <div className="font-bold text-slate-950 group-hover:text-[#0E6B4D] transition-colors">
+                                      {row.definition.title}
+                                    </div>
+                                    <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                                      <span className="font-mono font-semibold text-slate-700">
+                                        {row.definition.code}
+                                      </span>
+                                      <span aria-hidden="true">·</span>
+                                      <span>{row.definition.leadOwner}</span>
+                                    </div>
+                                  </div>
+                                </button>
+                              </td>
+                              <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
+                                {row.definition.pillar === 'all'
+                                  ? 'Statewide'
+                                  : getPillarDisplayName(row.definition.pillar)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-semibold text-slate-800 tabular-nums whitespace-nowrap">
+                                {formatKpiValue(row.target, row.definition.unit)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-bold text-slate-950 tabular-nums whitespace-nowrap">
+                                {formatKpiValue(row.actual, row.definition.unit)}
+                              </td>
+                              <td className="py-3 px-3 text-right whitespace-nowrap">
+                                <div className="inline-flex flex-col items-end gap-1 min-w-[84px]">
+                                  <span className={`font-mono font-bold tabular-nums ${vis.textClass}`}>
+                                    {row.attainment.rate !== null ? `${row.attainment.rate}%` : '—'}
+                                  </span>
+                                  <div className="w-20 h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${vis.barClass}`}
+                                      style={{ width: `${barWidth}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                                {row.qoqDeltaPct !== null ? (
+                                  <span
+                                    className={`inline-flex items-center gap-0.5 font-semibold ${
+                                      row.qoqDeltaPct >= 0 ? 'text-[#0E6B4D]' : 'text-[#B93818]'
+                                    }`}
+                                  >
+                                    {row.qoqDeltaPct >= 0 ? (
+                                      <ArrowUpRight className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <ArrowDownRight className="w-3.5 h-3.5" />
+                                    )}
+                                    {row.qoqDeltaPct >= 0 ? `+${row.qoqDeltaPct}%` : `${row.qoqDeltaPct}%`}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400">—</span>
+                                )}
+                              </td>
+                              <td className="py-3 px-3 whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${vis.bgClass}`}
+                                >
+                                  {row.attainment.status === 'achieved' && (
+                                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                                  )}
+                                  {row.attainment.status === 'on_track' && (
+                                    <Clock className="w-3 h-3 shrink-0" />
+                                  )}
+                                  {(row.attainment.status === 'lagging' ||
+                                    row.attainment.status === 'critical') && (
+                                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                                  )}
+                                  <span>{vis.label}</span>
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1.5">
+                                  {isStateAdmin && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openKpiModal(row.definition)}
+                                      className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                                      title="Configure Q1–Q4 target values"
+                                    >
+                                      <Edit3 className="w-3 h-3 text-[#0E6B4D]" />
+                                      <span>Adjust</span>
+                                    </button>
+                                  )}
+                                  {isStateAdmin && row.definition.isCustom && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteCustomKpi(row.definition)}
+                                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                      title="Delete custom KPI"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+
+                            {/* Expanded Q1-Q4 Trajectory & Top Contributing LGAs Drawer */}
+                            {isExpanded && (
+                              <tr className="bg-[#FAF9F5]">
+                                <td colSpan={8} className="px-6 py-4 border-b border-[#E3E6DF]">
+                                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                    <div className="lg:col-span-7 space-y-2">
+                                      <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                        FY {selectedYear} Quarterly Target Trajectory ({row.definition.unit})
+                                      </div>
+                                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        {FISCAL_QUARTERS.map((q) => {
+                                          const qEval = evaluateQuarterlyKpis(
+                                            [row.definition],
+                                            activities,
+                                            allMilestones,
+                                            selectedYear,
+                                            q.id,
+                                            selectedDistrict,
+                                            selectedPillar
+                                          )[0];
+                                          return (
+                                            <button
+                                              key={q.id}
+                                              type="button"
+                                              onClick={() => setSelectedQuarter(q.id)}
+                                              className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                                                selectedQuarter === q.id
+                                                  ? 'bg-white border-[#0E6B4D] ring-1 ring-[#0E6B4D]/30'
+                                                  : 'bg-white border-[#E3E6DF] hover:border-[#0E6B4D]/40'
+                                              }`}
+                                            >
+                                              <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                                                <span>{q.id}</span>
+                                                <span className="font-mono text-[#0E6B4D] tabular-nums">
+                                                  {qEval?.attainment.rate !== null
+                                                    ? `${qEval.attainment.rate}%`
+                                                    : '—'}
+                                                </span>
+                                              </div>
+                                              <div className="text-xs font-mono font-bold text-slate-950 mt-1 tabular-nums">
+                                                {formatKpiValue(qEval?.actual ?? null, row.definition.unit)}
+                                              </div>
+                                              <div className="text-[10px] font-mono text-slate-500 tabular-nums">
+                                                Target: {formatKpiValue(qEval?.target ?? 0, row.definition.unit)}
+                                              </div>
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                      {row.definition.notes && (
+                                        <p className="text-[11px] text-slate-600 pt-1">
+                                          {row.definition.notes}
+                                        </p>
+                                      )}
+                                    </div>
+
+                                    <div className="lg:col-span-5 space-y-2">
+                                      <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                        Top Contributing LGAs ({periodRange.label})
+                                      </div>
+                                      {row.contributingLgas.length === 0 ? (
+                                        <div className="p-3 rounded-xl bg-white border border-[#E3E6DF] text-xs text-slate-500">
+                                          No LGA-level activity records attributed for this slice yet.
+                                        </div>
+                                      ) : (
+                                        <div className="bg-white rounded-xl border border-[#E3E6DF] divide-y divide-[#ECEEE8]">
+                                          {row.contributingLgas.slice(0, 4).map((c) => (
+                                            <div
+                                              key={c.lgaId}
+                                              className="px-3 py-1.5 flex items-center justify-between text-xs"
+                                            >
+                                              <span className="font-semibold text-slate-800">
+                                                {c.lgaName}
+                                              </span>
+                                              <span className="font-mono font-bold text-[#0E6B4D] tabular-nums">
+                                                {formatKpiValue(c.value, row.definition.unit)}
+                                              </span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
 
         {/* SUB-VIEW 2: QUARTERLY MILESTONE TRACKER */}
         {activeSubView === 'milestones' && (
-          <div className="overflow-x-auto">
+          <div>
             {quarterScopedMilestones.length === 0 ? (
               <div className="p-10 text-center space-y-3">
                 <Layers className="w-8 h-8 text-slate-300 mx-auto" />
@@ -1907,19 +2060,9 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 )}
               </div>
             ) : (
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-[#E3E6DF]">
-                  <tr>
-                    <th className="py-3 px-4">Target Date</th>
-                    <th className="py-3 px-3">Milestone &amp; Deliverable</th>
-                    <th className="py-3 px-3">Jurisdiction</th>
-                    <th className="py-3 px-3">Pillar</th>
-                    <th className="py-3 px-3 text-right">Progress</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEEE8]">
+              <>
+                {/* Mobile Stacked Cards for Milestones */}
+                <div className="md:hidden divide-y divide-[#ECEEE8]">
                   {quarterScopedMilestones.map((m) => {
                     const parentActivity =
                       m.sourceType === 'lga_project'
@@ -1927,49 +2070,54 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                         : undefined;
 
                     return (
-                      <tr key={m.uid} className="hover:bg-[#FAF9F5]/80 transition-colors">
-                        <td className="py-3 px-4 font-mono tabular-nums whitespace-nowrap">
-                          <div className="font-bold text-slate-900">{m.targetDate}</div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1">
-                            <span>{m.quarter}</span>
+                      <div key={`mobile-ms-${m.uid}`} className="p-3.5 space-y-2.5 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-mono text-[11px] tabular-nums">
+                            <span className="font-bold text-slate-900">{m.targetDate}</span>
+                            <span className="text-slate-400"> · {m.quarter}</span>
                             {m.isOverdue && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="text-[#B93818] font-bold">Overdue</span>
-                              </>
+                              <span className="text-[#B93818] font-bold ml-1.5">· Overdue</span>
                             )}
                           </div>
-                        </td>
-
-                        <td className="py-3 px-3 max-w-md">
-                          <div className="font-bold text-slate-950 leading-snug">{m.title}</div>
-                          <div className="text-[11px] text-slate-600 mt-0.5 line-clamp-1">
-                            {m.keyDeliverable}
-                          </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
-                            <span>{m.activityTitle}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{m.leadOfficer}</span>
-                          </div>
-                        </td>
-
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <div className="font-semibold text-slate-900">{m.lgaName}</div>
-                          <div className="text-[11px] text-slate-500">
-                            {m.senatorialDistrict.split(' ')[0]}
-                          </div>
-                        </td>
-
-                        <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
-                          {getPillarDisplayName(m.pillar)}
-                        </td>
-
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
-                          <div className="inline-flex flex-col items-end gap-1">
-                            <span className="font-mono font-bold text-slate-900 tabular-nums">
-                              {m.completionPercentage}%
+                          {m.status === 'COMPLETED' ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-emerald-200 bg-emerald-50 text-[#0E6B4D] text-[10px] font-semibold shrink-0">
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>Completed</span>
                             </span>
-                            <div className="w-20 h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
+                          ) : m.isOverdue ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-rose-200 bg-rose-50 text-[#B93818] text-[10px] font-semibold shrink-0">
+                              <AlertTriangle className="w-3 h-3" />
+                              <span>Overdue</span>
+                            </span>
+                          ) : m.status === 'IN_PROGRESS' ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-[10px] font-semibold shrink-0">
+                              <Clock className="w-3 h-3" />
+                              <span>In Progress</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600 text-[10px] font-semibold shrink-0">
+                              <Calendar className="w-3 h-3" />
+                              <span>Scheduled</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div>
+                          <div className="font-bold text-slate-950 leading-snug break-words">{m.title}</div>
+                          <div className="text-[11px] text-slate-600 mt-0.5">{m.keyDeliverable}</div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                          <span className="font-semibold text-slate-800">{m.lgaName}</span>
+                          <span>·</span>
+                          <span>{getPillarDisplayName(m.pillar)}</span>
+                          <span>·</span>
+                          <span>{m.leadOfficer}</span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 pt-1">
+                          <div className="flex-1 flex items-center gap-2">
+                            <div className="flex-1 h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
                                   m.status === 'COMPLETED'
@@ -1981,40 +2129,17 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                                 style={{ width: `${m.completionPercentage}%` }}
                               />
                             </div>
+                            <span className="font-mono font-bold text-slate-900 tabular-nums shrink-0">
+                              {m.completionPercentage}%
+                            </span>
                           </div>
-                        </td>
 
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          {m.status === 'COMPLETED' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-emerald-200 bg-emerald-50 text-[#0E6B4D] text-[11px] font-semibold">
-                              <CheckCircle2 className="w-3 h-3" />
-                              <span>Completed</span>
-                            </span>
-                          ) : m.isOverdue ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-rose-200 bg-rose-50 text-[#B93818] text-[11px] font-semibold">
-                              <AlertTriangle className="w-3 h-3" />
-                              <span>Overdue</span>
-                            </span>
-                          ) : m.status === 'IN_PROGRESS' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold">
-                              <Clock className="w-3 h-3" />
-                              <span>In Progress</span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-semibold">
-                              <Calendar className="w-3 h-3" />
-                              <span>Scheduled</span>
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             {isStateAdmin && (
                               <button
                                 type="button"
                                 onClick={() => openMilestoneModal(m)}
-                                className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Edit3 className="w-3 h-3 text-[#0E6B4D]" />
                                 <span>Update</span>
@@ -2024,93 +2149,300 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                               <button
                                 type="button"
                                 onClick={() => onViewActivity(parentActivity)}
-                                className="p-1.5 rounded-lg border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-950 cursor-pointer"
+                                className="h-8 w-8 rounded-lg border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center cursor-pointer"
                                 title="Inspect parent project dossier"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </button>
                             )}
                           </div>
-                        </td>
-                      </tr>
+                        </div>
+                      </div>
                     );
                   })}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop Table for Milestones */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-[#E3E6DF]">
+                      <tr>
+                        <th className="py-3 px-4">Target Date</th>
+                        <th className="py-3 px-3">Milestone &amp; Deliverable</th>
+                        <th className="py-3 px-3">Jurisdiction</th>
+                        <th className="py-3 px-3">Pillar</th>
+                        <th className="py-3 px-3 text-right">Progress</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ECEEE8]">
+                      {quarterScopedMilestones.map((m) => {
+                        const parentActivity =
+                          m.sourceType === 'lga_project'
+                            ? activities.find((a) => a.id === m.activityId)
+                            : undefined;
+
+                        return (
+                          <tr key={m.uid} className="hover:bg-[#FAF9F5]/80 transition-colors">
+                            <td className="py-3 px-4 font-mono tabular-nums whitespace-nowrap">
+                              <div className="font-bold text-slate-900">{m.targetDate}</div>
+                              <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                                <span>{m.quarter}</span>
+                                {m.isOverdue && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="text-[#B93818] font-bold">Overdue</span>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 max-w-md">
+                              <div className="font-bold text-slate-950 leading-snug">{m.title}</div>
+                              <div className="text-[11px] text-slate-600 mt-0.5 line-clamp-1">
+                                {m.keyDeliverable}
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                                <span>{m.activityTitle}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{m.leadOfficer}</span>
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <div className="font-semibold text-slate-900">{m.lgaName}</div>
+                              <div className="text-[11px] text-slate-500">
+                                {m.senatorialDistrict.split(' ')[0]}
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
+                              {getPillarDisplayName(m.pillar)}
+                            </td>
+
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <div className="inline-flex flex-col items-end gap-1">
+                                <span className="font-mono font-bold text-slate-900 tabular-nums">
+                                  {m.completionPercentage}%
+                                </span>
+                                <div className="w-20 h-1.5 rounded-full bg-[#ECEEE8] overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      m.status === 'COMPLETED'
+                                        ? 'bg-[#0E6B4D]'
+                                        : m.isOverdue
+                                        ? 'bg-[#D95D39]'
+                                        : 'bg-[#E59A1A]'
+                                    }`}
+                                    style={{ width: `${m.completionPercentage}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              {m.status === 'COMPLETED' ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-emerald-200 bg-emerald-50 text-[#0E6B4D] text-[11px] font-semibold">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Completed</span>
+                                </span>
+                              ) : m.isOverdue ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-rose-200 bg-rose-50 text-[#B93818] text-[11px] font-semibold">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  <span>Overdue</span>
+                                </span>
+                              ) : m.status === 'IN_PROGRESS' ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold">
+                                  <Clock className="w-3 h-3" />
+                                  <span>In Progress</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-semibold">
+                                  <Calendar className="w-3 h-3" />
+                                  <span>Scheduled</span>
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1.5">
+                                {isStateAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openMilestoneModal(m)}
+                                    className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3 h-3 text-[#0E6B4D]" />
+                                    <span>Update</span>
+                                  </button>
+                                )}
+                                {parentActivity && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onViewActivity(parentActivity)}
+                                    className="p-1.5 rounded-lg border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-950 cursor-pointer"
+                                    title="Inspect parent project dossier"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
 
         {/* SUB-VIEW 3: 31-LGA QUARTERLY MATRIX */}
         {activeSubView === 'lgas' && (
-          <div className="overflow-x-auto max-h-[540px]">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
-                <tr>
-                  <th className="py-3 px-4">Local Government</th>
-                  <th className="py-3 px-3">District</th>
-                  <th className="py-3 px-3 text-right">Projects</th>
-                  <th className="py-3 px-3 text-right">Beneficiaries</th>
-                  <th className="py-3 px-3 text-right">Capital</th>
-                  <th className="py-3 px-3 text-right">Milestones</th>
-                  <th className="py-3 px-3 text-right">Catalogue KPIs</th>
-                  <th className="py-3 px-4 text-right">Drilldown</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ECEEE8]">
-                {lgaMatrix.map((lga) => (
-                  <tr key={lga.lgaId} className="hover:bg-[#FAF9F5]/80 transition-colors">
-                    <td className="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                      {lga.lgaName}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
-                      {lga.senatorialDistrict.split(' ')[0]}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-800">
-                      {lga.publishedProjects}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-slate-950">
-                      {lga.beneficiaries > 0 ? lga.beneficiaries.toLocaleString() : '—'}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0E6B4D] font-semibold">
-                      {lga.budgetMillions > 0 ? `₦${lga.budgetMillions}M` : '—'}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+          <>
+            {/* Mobile Cards for 31-LGA Matrix */}
+            <div className="md:hidden divide-y divide-[#ECEEE8] max-h-[540px] overflow-y-auto">
+              {lgaMatrix.map((lga) => (
+                <div key={`mobile-mat-${lga.lgaId}`} className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-bold text-slate-900 text-sm block truncate">
+                        {lga.lgaName}
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        {lga.senatorialDistrict.split(' ')[0]} District
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMilestoneLgaFilter(lga.lgaId);
+                        setActiveSubView('milestones');
+                      }}
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-[#F2F6F3] text-slate-700 font-semibold text-[11px] shrink-0 cursor-pointer"
+                    >
+                      Milestones
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 bg-[#FAF9F5] p-2.5 rounded-xl border border-[#ECEEE8] text-[11px]">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">Projects</span>
+                      <strong className="font-mono text-slate-900">{lga.publishedProjects}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">Beneficiaries</span>
+                      <strong className="font-mono text-slate-950">
+                        {lga.beneficiaries > 0 ? lga.beneficiaries.toLocaleString() : '—'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">Capital</span>
+                      <strong className="font-mono text-[#0E6B4D]">
+                        {lga.budgetMillions > 0 ? `₦${lga.budgetMillions}M` : '—'}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
+                    <span>
+                      Milestones:{' '}
                       {lga.milestonesTotal > 0 ? (
-                        <span>
-                          <strong className="text-[#0E6B4D]">{lga.milestonesCompleted}</strong>/{lga.milestonesTotal}{' '}
-                          <span className="text-slate-500">({lga.milestoneCompletionRate}%)</span>
-                        </span>
+                        <strong className="font-mono text-[#0E6B4D]">
+                          {lga.milestonesCompleted}/{lga.milestonesTotal} ({lga.milestoneCompletionRate}%)
+                        </strong>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        '—'
                       )}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                    </span>
+                    <span>
+                      Catalogue KPIs:{' '}
                       {lga.supabaseAvgAttainment !== null ? (
-                        <span className="font-bold text-[#093326]">
+                        <strong className="font-mono text-[#093326]">
                           {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
-                        </span>
+                        </strong>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        '—'
                       )}
-                    </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMilestoneLgaFilter(lga.lgaId);
-                          setActiveSubView('milestones');
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-700 hover:text-[#093326] font-semibold text-[11px] cursor-pointer"
-                      >
-                        Milestones
-                      </button>
-                    </td>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table for 31-LGA Matrix */}
+            <div className="hidden md:block overflow-x-auto max-h-[540px]">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 font-bold uppercase text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
+                  <tr>
+                    <th className="py-3 px-4">Local Government</th>
+                    <th className="py-3 px-3">District</th>
+                    <th className="py-3 px-3 text-right">Projects</th>
+                    <th className="py-3 px-3 text-right">Beneficiaries</th>
+                    <th className="py-3 px-3 text-right">Capital</th>
+                    <th className="py-3 px-3 text-right">Milestones</th>
+                    <th className="py-3 px-3 text-right">Catalogue KPIs</th>
+                    <th className="py-3 px-4 text-right">Drilldown</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#ECEEE8]">
+                  {lgaMatrix.map((lga) => (
+                    <tr key={lga.lgaId} className="hover:bg-[#FAF9F5]/80 transition-colors">
+                      <td className="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        {lga.lgaName}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                        {lga.senatorialDistrict.split(' ')[0]}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-800">
+                        {lga.publishedProjects}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-slate-950">
+                        {lga.beneficiaries > 0 ? lga.beneficiaries.toLocaleString() : '—'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0E6B4D] font-semibold">
+                        {lga.budgetMillions > 0 ? `₦${lga.budgetMillions}M` : '—'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                        {lga.milestonesTotal > 0 ? (
+                          <span>
+                            <strong className="text-[#0E6B4D]">{lga.milestonesCompleted}</strong>/{lga.milestonesTotal}{' '}
+                            <span className="text-slate-500">({lga.milestoneCompletionRate}%)</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums">
+                        {lga.supabaseAvgAttainment !== null ? (
+                          <span className="font-bold text-[#093326]">
+                            {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMilestoneLgaFilter(lga.lgaId);
+                            setActiveSubView('milestones');
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-white hover:bg-[#F2F6F3] text-slate-700 hover:text-[#093326] font-semibold text-[11px] cursor-pointer"
+                        >
+                          Milestones
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -2293,17 +2625,17 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#ECEEE8] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#ECEEE8] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setKpiModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer text-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white font-bold cursor-pointer text-center"
                 >
                   Save Quarterly Targets
                 </button>
@@ -2452,18 +2784,18 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#ECEEE8] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#ECEEE8] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setMilestoneModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer text-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingMilestone}
-                  className="px-4 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] disabled:opacity-50 text-white font-bold cursor-pointer text-center"
                 >
                   {isSavingMilestone ? 'Saving...' : 'Save Milestone'}
                 </button>

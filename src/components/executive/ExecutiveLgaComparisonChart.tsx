@@ -215,10 +215,10 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         {/* Global Controls & Layout Switcher */}
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Layout Orientation */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-0.5 rounded-lg text-xs w-full sm:w-auto max-w-full">
+          <div className="grid grid-cols-2 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 sm:p-0.5 rounded-lg text-[11px] sm:text-xs w-full sm:w-auto max-w-full gap-1 sm:gap-0">
             <button
               onClick={() => setDisplayLayout('horizontal')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+              className={`text-center px-2.5 py-2 sm:py-1 rounded-md font-medium transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                 displayLayout === 'horizontal'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -229,7 +229,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setDisplayLayout('vertical')}
-              className={`flex-1 sm:flex-initial text-center px-2.5 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+              className={`text-center px-2.5 py-2 sm:py-1 rounded-md font-medium transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                 displayLayout === 'vertical'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -241,10 +241,10 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
           </div>
 
           {/* Sort Order Selector */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-0.5 rounded-lg text-xs w-full sm:w-auto max-w-full">
+          <div className="grid grid-cols-3 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 sm:p-0.5 rounded-lg text-[11px] sm:text-xs w-full sm:w-auto max-w-full gap-1 sm:gap-0">
             <button
               onClick={() => setSortOrder('desc')}
-              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+              className={`text-center px-2 py-2 sm:py-1 rounded-md font-medium transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                 sortOrder === 'desc'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -255,7 +255,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setSortOrder('asc')}
-              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+              className={`text-center px-2 py-2 sm:py-1 rounded-md font-medium transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                 sortOrder === 'asc'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -266,7 +266,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
             </button>
             <button
               onClick={() => setSortOrder('alphabetical')}
-              className={`flex-1 sm:flex-initial text-center px-2 py-1 rounded-md font-medium transition-all whitespace-nowrap ${
+              className={`text-center px-2 py-2 sm:py-1 rounded-md font-medium transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                 sortOrder === 'alphabetical'
                   ? 'bg-white text-slate-900 shadow-xs font-bold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -282,54 +282,54 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
       {/* KPI Performance Highlight Cards */}
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-card-gap lg:gap-card-gap-lg">
         {/* Top Performing Region */}
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/60 border border-emerald-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-emerald-900 uppercase tracking-wider flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-emerald-700" />
-              #1 Ranked Council
+        <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/60 border border-emerald-200 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-emerald-900 uppercase tracking-wider flex items-center gap-1 min-w-0">
+              <Award className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span className="truncate">#1 Ranked Council</span>
             </span>
-            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
               summaryKpis.topLga ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700'
             }`}>
               {summaryKpis.topLga ? 'Active Leader' : 'Awaiting Data'}
             </span>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-black text-slate-900">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-lg sm:text-xl font-black text-slate-900 break-words">
               {summaryKpis.topLga ? summaryKpis.topLga.name : '—'}
             </span>
-            <span className="text-xs font-mono font-bold text-emerald-800">
+            <span className="text-xs font-mono font-bold text-emerald-800 whitespace-nowrap">
               {summaryKpis.topLga ? `${summaryKpis.topLga.participants.toLocaleString()} pts` : '0 pts'}
             </span>
           </div>
-          <div className="mt-0.5 text-[11px] text-emerald-800 flex items-center justify-between">
+          <div className="mt-1 text-[11px] text-emerald-800 flex flex-wrap items-center justify-between gap-1">
             <span>{summaryKpis.topLga ? `${summaryKpis.topLga.districtShort} District` : 'No database entry'}</span>
             <span className="font-semibold">{summaryKpis.topLga ? `${summaryKpis.topLga.projectCount} Projects` : '0 Projects'}</span>
           </div>
         </div>
 
         {/* Runner-Up Region */}
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-teal-50 to-teal-100/60 border border-teal-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-teal-900 uppercase tracking-wider flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-[#0E7490]" />
-              #2 Ranked Council
+        <div className="p-3.5 rounded-xl bg-gradient-to-br from-teal-50 to-teal-100/60 border border-teal-200 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-teal-900 uppercase tracking-wider flex items-center gap-1 min-w-0">
+              <Award className="w-3.5 h-3.5 text-[#0E7490] shrink-0" />
+              <span className="truncate">#2 Ranked Council</span>
             </span>
-            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
               summaryKpis.runnerUp ? 'bg-teal-200 text-teal-900' : 'bg-slate-200 text-slate-700'
             }`}>
               {summaryKpis.runnerUp ? 'Silver' : 'Awaiting Data'}
             </span>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-black text-slate-900">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-lg sm:text-xl font-black text-slate-900 break-words">
               {summaryKpis.runnerUp ? summaryKpis.runnerUp.name : '—'}
             </span>
-            <span className="text-xs font-mono font-bold text-[#0E7490]">
+            <span className="text-xs font-mono font-bold text-[#0E7490] whitespace-nowrap">
               {summaryKpis.runnerUp ? `${summaryKpis.runnerUp.participants.toLocaleString()} pts` : '0 pts'}
             </span>
           </div>
-          <div className="mt-0.5 text-[11px] text-teal-900 flex items-center justify-between">
+          <div className="mt-1 text-[11px] text-teal-900 flex flex-wrap items-center justify-between gap-1">
             <span>
               {summaryKpis.runnerUp
                 ? `${summaryKpis.runnerUp.districtShort} District`
@@ -344,23 +344,23 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         </div>
 
         {/* 31-LGA Mean Coverage */}
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-              <Users className="w-3.5 h-3.5 text-slate-600" />
-              Reporting Mean
+        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1 min-w-0">
+              <Users className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+              <span className="truncate">Reporting Mean</span>
             </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-800">
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 shrink-0">
               Active Mean
             </span>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-black text-slate-900 font-mono">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-lg sm:text-xl font-black text-slate-900 font-mono">
               {summaryKpis.avgParticipants.toLocaleString()}
             </span>
             <span className="text-xs text-slate-500">pts / active LGA</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-600 flex items-center justify-between">
+          <div className="mt-1 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-1">
             <span>Active Reach</span>
             <span className={`font-semibold ${summaryKpis.activeCount > 0 ? 'text-emerald-700' : 'text-slate-500'}`}>
               {summaryKpis.activeCount} / 31 LGAs
@@ -369,27 +369,27 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
         </div>
 
         {/* Leading Senatorial District */}
-        <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-amber-900 uppercase tracking-wider flex items-center gap-1">
-              <Compass className="w-3.5 h-3.5 text-amber-700" />
-              Top Senatorial Zone
+        <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <span className="text-[11px] font-semibold text-amber-900 uppercase tracking-wider flex items-center gap-1 min-w-0">
+              <Compass className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span className="truncate">Top Senatorial Zone</span>
             </span>
-            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
               summaryKpis.leadingDistrict ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-700'
             }`}>
               {summaryKpis.leadingDistrict ? 'Regional Lead' : 'Awaiting Data'}
             </span>
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-black text-slate-900 truncate" title={summaryKpis.leadingDistrict?.name || 'No data'}>
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-lg sm:text-xl font-black text-slate-900 truncate" title={summaryKpis.leadingDistrict?.name || 'No data'}>
               {summaryKpis.leadingDistrict ? summaryKpis.leadingDistrict.name.split(' ')[0] : '—'}
             </span>
-            <span className="text-xs font-mono font-bold text-amber-900">
+            <span className="text-xs font-mono font-bold text-amber-900 whitespace-nowrap">
               {summaryKpis.leadingDistrict ? `${summaryKpis.leadingDistrict.total.toLocaleString()} pts` : '0 pts'}
             </span>
           </div>
-          <div className="mt-0.5 text-[11px] text-amber-800 flex items-center justify-between">
+          <div className="mt-1 text-[11px] text-amber-800 flex flex-wrap items-center justify-between gap-1">
             <span>Statewide Total</span>
             <span className="font-semibold text-slate-900 font-mono">
               {summaryKpis.totalParticipants.toLocaleString()}

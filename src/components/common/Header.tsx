@@ -138,8 +138,8 @@ export const Header: React.FC<HeaderProps> = ({
         className="no-print pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] z-20 bg-gradient-to-r from-transparent via-[#E59A1A]/85 to-transparent"
       />
 
-      {/* Official State Government Top Accent Bar */}
-      <div className="relative overflow-hidden h-7 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] border-b border-[#E59A1A]/35 z-10">
+      {/* Official State Government Top Accent Bar (hidden on small mobile viewports to maximize vertical space) */}
+      <div className="hidden sm:block relative overflow-hidden h-7 bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#093326] border-b border-[#E59A1A]/35 z-10">
         {/* Scroll-Linked Parallax Gold Light Sweep across Top Bar */}
         <motion.span
           aria-hidden="true"
@@ -149,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Top Bar */}
-      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-16 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
         {/* Zone 1: Official HCD emblem flush with container left margin */}
         <div className="flex items-center shrink-0">
           <button
@@ -334,7 +334,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/sign-in')}
-                className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-bold text-white bg-[#0E6B4D] hover:bg-[#09523A] border border-transparent rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-10 sm:h-9 px-3 sm:px-3.5 text-xs font-bold text-white bg-[#0E6B4D] hover:bg-[#09523A] border border-transparent rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                 <span>Sign In</span>
@@ -372,7 +372,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenRoleSwitcher}
-                className="inline-flex items-center gap-2 h-9 px-1.5 sm:px-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                className="inline-flex items-center gap-2 h-11 sm:h-9 px-2 sm:px-2.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors text-left cursor-pointer"
                 title="Account Details"
               >
                 <div className="w-6 h-6 rounded-lg bg-emerald-900 text-[#F59E0B] flex items-center justify-center font-bold text-xs shrink-0">
@@ -401,12 +401,12 @@ export const Header: React.FC<HeaderProps> = ({
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               </button>
 
-              {/* Sign Out Shortcut */}
+              {/* Sign Out Shortcut (desktop/tablet; on mobile accessible cleanly inside drawer) */}
               <button
                 type="button"
                 onClick={handleSignOut}
                 title="Sign out of government session"
-                className="inline-flex items-center justify-center h-9 w-9 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                className="hidden sm:inline-flex items-center justify-center h-9 w-9 text-slate-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -422,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setMobileMenuOpen(false);
               }}
               aria-label="Toggle predictive LGA activity search"
-              className={`md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg transition-colors cursor-pointer shrink-0 ${
+              className={`md:hidden inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 rounded-lg transition-colors cursor-pointer shrink-0 ${
                 mobileSearchOpen || publicSearchQuery.trim()
                   ? 'text-[#0E6B4D] bg-emerald-50 border border-emerald-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -440,7 +440,7 @@ export const Header: React.FC<HeaderProps> = ({
               setMobileSearchOpen(false);
             }}
             aria-label="Toggle navigation menu"
-            className="lg:hidden inline-flex items-center justify-center h-9 w-9 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -463,7 +463,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-emerald-200/80 bg-gradient-to-b from-white via-emerald-50/40 to-emerald-50/80 px-dashboard-x py-4 space-y-2">
+        <div className="lg:hidden max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-emerald-200/80 bg-gradient-to-b from-white via-emerald-50/40 to-emerald-50/80 px-dashboard-x py-4 space-y-2">
           {/* Always: Public portal */}
           <button
             onClick={() => {

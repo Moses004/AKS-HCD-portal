@@ -393,7 +393,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
           <div
             role="tablist"
             aria-label="Filter map by senatorial district"
-            className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-white border border-[#E3E6DF] p-1 rounded-xl text-xs font-medium w-full sm:w-auto max-w-full"
+            className="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-white border border-[#E3E6DF] p-1 rounded-xl text-[11px] sm:text-xs font-medium w-full sm:w-auto max-w-full"
           >
             {districtOptions.map((opt) => {
               const active = districtFilter === opt.id;
@@ -403,7 +403,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setDistrictFilter(opt.id)}
-                  className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative min-h-[36px] sm:min-h-0 flex items-center justify-center text-center px-2 sm:px-2.5 py-1.5 rounded-lg transition-colors whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                     active ? 'text-white font-semibold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -424,7 +424,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
           <div
             role="tablist"
             aria-label="Switch geospatial choropleth metric"
-            className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-white border border-[#E3E6DF] p-1 rounded-xl text-xs w-full sm:w-auto max-w-full"
+            className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-white border border-[#E3E6DF] p-1 rounded-xl text-[11px] sm:text-xs w-full sm:w-auto max-w-full"
           >
             {metricOptions.map((opt) => {
               const active = metricView === opt.id;
@@ -434,7 +434,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMetricView(opt.id)}
-                  className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`relative min-h-[36px] sm:min-h-0 flex items-center justify-center text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-medium transition-colors whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                     active ? 'text-emerald-950 font-bold' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -549,26 +549,23 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
             <path d="M 100 12 V 188 M 12 100 H 188" stroke="currentColor" strokeWidth="0.7" />
           </motion.svg>
 
-          {/* Floating Status Hint (Top-Left) */}
-          <div className="absolute top-3.5 left-4 right-4 sm:right-auto z-10 flex items-center gap-2 text-[11px] font-medium text-slate-600 bg-white/92 backdrop-blur-sm border border-[#E3E6DF] rounded-lg px-3 py-1.5 shadow-xs">
-            <Compass className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
-            <span className="truncate sm:whitespace-normal">
-              {selectedLgaObj
-                ? `Pinned: ${selectedLgaObj.name} LGA — tap again to view all 31 councils`
-                : 'Tap or hover any territory to inspect · Open Side Inspector'}
-            </span>
-          </div>
-
-          {/* Atlantic Coastline Marker */}
-          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 w-full px-3 text-center text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.18em] uppercase font-semibold text-sky-900/60 pointer-events-none">
-            Atlantic Ocean · Bight of Bonny Coastal Boundary
+          {/* Status Hint Bar (Flow-Positioned Above SVG so It Never Overlaps Territories on Mobile/Zoom) */}
+          <div className="relative z-10 w-full flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600 bg-white/92 backdrop-blur-sm border border-[#E3E6DF] rounded-lg px-3 py-1.5 shadow-xs max-w-full min-w-0">
+              <Compass className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
+              <span className="truncate sm:whitespace-normal">
+                {selectedLgaObj
+                  ? `Pinned: ${selectedLgaObj.name} LGA — tap again to view all 31 councils`
+                  : 'Tap any council to inspect · View details in Inspector'}
+              </span>
+            </div>
           </div>
 
           {/* Zoomable SVG Map */}
           <motion.div
             animate={{ scale: zoomLevel }}
             transition={{ duration: prefersReduced ? 0 : 0.3, ease: KINETIC_EASE }}
-            className="relative w-full max-w-2xl origin-center pt-12 sm:pt-8 pb-5"
+            className="relative w-full max-w-2xl origin-center py-1"
           >
             <svg
               viewBox="100 20 540 500"
@@ -733,6 +730,11 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
               })}
             </svg>
           </motion.div>
+
+          {/* Atlantic Coastline Marker (Flow-Positioned Below SVG to Avoid Overlapping Southern LGAs) */}
+          <div className="relative z-10 mt-2 w-full px-3 text-center text-[9px] sm:text-[10px] tracking-[0.1em] sm:tracking-[0.18em] uppercase font-semibold text-sky-900/65 pointer-events-none">
+            Atlantic Ocean · Bight of Bonny Coastal Boundary
+          </div>
 
           {/* Framer Motion Floating Interactive Geospatial Tooltip */}
           <AnimatePresence>
@@ -982,7 +984,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
 
               {/* Pillar Distribution Mini-Chart (Recharts) */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span className="font-semibold text-slate-900">
                     Pillar Distribution ({metricView === 'beneficiaries' ? 'Beneficiaries' : metricView === 'budget' ? 'Capital ₦M' : 'Projects'})
                   </span>
@@ -997,13 +999,13 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                       <BarChart
                         data={pillarChartData}
                         layout="vertical"
-                        margin={{ top: 2, right: 16, left: 4, bottom: 2 }}
+                        margin={{ top: 2, right: 14, left: 2, bottom: 2 }}
                       >
                         <XAxis type="number" hide />
                         <YAxis
                           type="category"
                           dataKey="name"
-                          width={94}
+                          width={84}
                           tick={{ fontSize: 10, fill: '#334155', fontWeight: 500 }}
                           axisLine={false}
                           tickLine={false}
@@ -1054,7 +1056,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
               {/* Demographic Reach Split Bar */}
               {inspectedStats.totalBeneficiaries > 0 && (
                 <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                     <span className="font-semibold text-slate-900 flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-[#0E6B4D]" />
                       Demographic Reach
@@ -1087,7 +1089,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
 
               {/* Clickable Verified Projects in Territory */}
               <div className="space-y-2 pt-2 border-t border-[#ECEEE8] flex-1">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span className="font-semibold text-slate-900">
                     {inspectedLga ? `Verified Projects in ${inspectedLga.name}` : 'Leading Verified Projects'}
                   </span>

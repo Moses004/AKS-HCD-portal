@@ -895,7 +895,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
       : null;
 
   return (
-    <div className="no-print mt-6 sm:mt-10">
+    <div className="no-print mt-5 sm:mt-8">
       <div className="relative overflow-hidden rounded-xl bg-[#093326]/72 backdrop-blur-md border border-white/18 px-3.5 py-3 sm:px-4 sm:py-3.5 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-3.5">
           {/* Staggered Active Dossier Metadata */}
@@ -1032,7 +1032,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                 <button
                   type="button"
                   onClick={handleInspect}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#E59A1A]/18 hover:bg-[#E59A1A]/30 border border-[#E59A1A]/40 text-[#FDE68A] hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-[#E59A1A]/18 hover:bg-[#E59A1A]/30 border border-[#E59A1A]/40 text-[#FDE68A] hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   Open Dossier
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1049,7 +1049,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                     type="button"
                     onClick={goPrev}
                     aria-label="Previous background dossier media"
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-white transition-colors cursor-pointer"
+                    className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-white transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
@@ -1057,7 +1057,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                     type="button"
                     onClick={togglePause}
                     aria-label={isPaused ? 'Resume background reel' : 'Pause background reel'}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-[#F59E0B] transition-colors cursor-pointer"
+                    className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-[#F59E0B] transition-colors cursor-pointer"
                   >
                     {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                   </button>
@@ -1065,7 +1065,7 @@ export const HeroDossierReelBar: React.FC<HeroDossierReelBarProps> = ({
                     type="button"
                     onClick={goNext}
                     aria-label="Next background dossier media"
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-white transition-colors cursor-pointer"
+                    className="min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg bg-white/10 hover:bg-white/22 text-white transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>

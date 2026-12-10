@@ -268,43 +268,45 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               </h3>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 no-print shrink-0">
-            <button
-              type="button"
-              onClick={handleCopyShareLink}
-              title="Copy Direct Shareable Link"
-              className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-            >
-              {copiedLink ? (
-                <Check className="w-3.5 h-3.5 text-emerald-300" />
-              ) : (
-                <Share2 className="w-3.5 h-3.5 text-[#F59E0B]" />
-              )}
-              <span className="hidden sm:inline">{copiedLink ? 'Copied' : 'Share'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void exportSingleActivityPdfDossier(activity)}
-              title="Download Official Branded PDF Dossier with Site Logo"
-              className="px-2.5 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white transition-colors flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Download PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              title="Print Project Dossier"
-              className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-            >
-              <Printer className="w-4 h-4 text-[#F59E0B]" />
-              <span className="hidden sm:inline">Print</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 no-print w-full sm:w-auto pt-2 sm:pt-0 border-t border-white/15 sm:border-t-0 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                title="Copy Direct Shareable Link"
+                className="min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+              >
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                ) : (
+                  <Share2 className="w-3.5 h-3.5 text-[#F59E0B]" />
+                )}
+                <span>{copiedLink ? 'Copied' : 'Share'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void exportSingleActivityPdfDossier(activity)}
+                title="Download Official Branded PDF Dossier with Site Logo"
+                className="min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white transition-colors flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                title="Print Project Dossier"
+                className="min-h-[38px] sm:min-h-0 px-2 py-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+              >
+                <Printer className="w-4 h-4 text-[#F59E0B]" />
+                <span className="hidden sm:inline">Print</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close project dossier"
-              className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -984,7 +986,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold transition-colors text-center"
+            className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold transition-colors text-center cursor-pointer"
           >
             Close Dossier
           </button>

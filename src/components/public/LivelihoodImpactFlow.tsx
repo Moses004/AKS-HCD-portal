@@ -216,6 +216,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
   const [svgWidth, setSvgWidth] = useState<number>(960);
   const [scope, setScope] = useState<FlowScope>('all');
   const [basis, setBasis] = useState<MetricBasis>('all');
+  const [isMobileFlowExpanded, setIsMobileFlowExpanded] = useState<boolean>(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredLinkIdx, setHoveredLinkIdx] = useState<number | null>(null);
   const [tooltip, setTooltip] = useState<TooltipPayload | null>(null);
@@ -597,12 +598,12 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
           </div>
 
           {/* Interactive Scope & Demographic Basis Switchers */}
-          <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full xl:w-auto">
             {/* Territorial Scope */}
             <div
               role="tablist"
               aria-label="Filter livelihood flow by territory"
-              className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-white/10 border border-white/15 p-1 rounded-xl text-[11px] w-full sm:w-auto max-w-full"
+              className="grid grid-cols-2 sm:inline-flex items-center gap-1 bg-white/10 border border-white/15 p-1 rounded-xl text-[11px] w-full sm:w-auto max-w-full"
             >
               {scopeOptions.map((opt) => {
                 const active = scope === opt.id;
@@ -613,7 +614,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setScope(opt.id)}
-                    className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`relative min-h-[36px] sm:min-h-0 flex items-center justify-center text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                       active ? 'text-white' : 'text-emerald-100 hover:text-white'
                     }`}
                   >
@@ -634,7 +635,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
             <div
               role="tablist"
               aria-label="Select beneficiary demographic flow basis"
-              className="flex flex-wrap sm:flex-nowrap items-center gap-0.5 bg-black/25 border border-white/15 p-1 rounded-xl text-[11px] w-full sm:w-auto max-w-full"
+              className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-black/25 border border-white/15 p-1 rounded-xl text-[11px] w-full sm:w-auto max-w-full"
             >
               {basisOptions.map((opt) => {
                 const active = basis === opt.id;
@@ -645,7 +646,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setBasis(opt.id)}
-                    className={`relative flex-1 sm:flex-initial text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`relative min-h-[36px] sm:min-h-0 flex items-center justify-center text-center px-2 sm:px-2.5 py-1.5 rounded-lg font-semibold transition-colors whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                       active ? 'text-white' : 'text-emerald-200/80 hover:text-white'
                     }`}
                   >
@@ -674,9 +675,9 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
             <span className="text-[10px] text-emerald-200/75 block">{basisUnitLabel} tracked</span>
           </div>
 
-          <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl bg-white/8 border border-white/10 px-3 sm:px-3.5 py-2.5 min-w-0">
             <span className="text-[10.5px] text-emerald-200/80 block">Active Territories</span>
-            <strong className="text-lg sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums">
+            <strong className="text-base sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums break-words">
               {activeCouncilsCount}
               <span className="text-xs font-normal text-emerald-200/80">
                 {' '}/ {scope === 'all' ? 31 : DISTRICT_META[scope].councils} LGAs
@@ -685,17 +686,17 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
             <span className="text-[10px] text-emerald-200/75 block">contributing verified flow</span>
           </div>
 
-          <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl bg-white/8 border border-white/10 px-3 sm:px-3.5 py-2.5 min-w-0">
             <span className="text-[10.5px] text-emerald-200/80 block">Direct Economic Share</span>
-            <strong className="text-lg sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums">
+            <strong className="text-base sm:text-xl font-bold text-[#FDE68A] font-mono tabular-nums break-words">
               {empowermentConversionPct}%
             </strong>
             <span className="text-[10px] text-emerald-200/75 block">jobs, agro &amp; micro-enterprises</span>
           </div>
 
-          <div className="rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl bg-white/8 border border-white/10 px-3 sm:px-3.5 py-2.5 min-w-0">
             <span className="text-[10.5px] text-emerald-200/80 block">Enabling Capital</span>
-            <strong className="text-lg sm:text-xl font-bold text-white font-mono tabular-nums">
+            <strong className="text-base sm:text-xl font-bold text-white font-mono tabular-nums break-words">
               ₦{(totalCapitalNgn / 1_000_000).toFixed(1)}M
             </strong>
             <span className="text-[10px] text-emerald-200/75 block">verified grassroots spend</span>
@@ -774,9 +775,18 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
               </div>
             );
           })}
-          <div className="text-[11px] text-slate-500 text-center font-medium">
-            Swipe diagram below horizontally to explore full Sankey ribbons →
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileFlowExpanded((prev) => !prev)}
+            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white border border-[#E3E6DF] hover:border-[#0E6B4D] text-[#0E6B4D] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+          >
+            <GitBranch className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isMobileFlowExpanded
+                ? 'Hide Full Interactive Ribbon Diagram'
+                : 'Explore Full Interactive Ribbon Diagram →'}
+            </span>
+          </button>
         </div>
       )}
 
@@ -784,7 +794,9 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
       <div
         ref={containerRef}
         onMouseLeave={clearHover}
-        className="relative bg-gradient-to-b from-white via-[#FAF9F5]/55 to-[#F2F6F3]/40 px-3 sm:px-5 py-5 overflow-x-auto touch-pan-x"
+        className={`relative bg-gradient-to-b from-white via-[#FAF9F5]/55 to-[#F2F6F3]/40 px-3 sm:px-5 py-5 overflow-x-auto touch-pan-x ${
+          isMobileFlowExpanded || nodes.length === 0 ? 'block' : 'hidden sm:block'
+        }`}
       >
         {nodes.length === 0 ? (
           <div className="py-16 text-center space-y-2">

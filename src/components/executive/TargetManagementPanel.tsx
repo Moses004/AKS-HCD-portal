@@ -709,9 +709,9 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
 
       {/* Target Register Table */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="p-card-pad border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+        <div className="p-card-pad border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="font-extrabold text-slate-900 text-sm flex flex-wrap items-center gap-2">
               <span>Annual Target Register</span>
               <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                 {filteredTargets.length} record{filteredTargets.length !== 1 ? 's' : ''}
@@ -739,172 +739,305 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                <tr>
-                  <th className="py-3 px-3 w-12 text-center">#</th>
-                  <th className="py-3 px-3 w-32">LGA</th>
-                  <th className="py-3 px-3 w-28">Code</th>
-                  <th className="py-3 px-4 min-w-[200px]">Indicator Name</th>
-                  <th className="py-3 px-3 w-20 text-center">Year</th>
-                  <th className="py-3 px-3 w-28 text-right">Baseline</th>
-                  <th className="py-3 px-4 w-32 text-right">Target</th>
-                  <th className="py-3 px-3 w-24 text-center">Direction</th>
-                  <th className="py-3 px-3 w-28 text-center">Status</th>
-                  <th className="py-3 px-4 min-w-[120px] text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredTargets.map((t, idx) => {
-                  const ind = indicators.find((i) => i.indicator_code === t.indicator_code);
-                  const isDraft = t.target_status === 'draft';
-                  const isApproved = t.target_status === 'approved';
-                  const isRetired = t.target_status === 'retired';
+          <>
+            {/* Mobile Stacked Cards for Annual Target Register */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredTargets.map((t) => {
+                const ind = indicators.find((i) => i.indicator_code === t.indicator_code);
+                const isDraft = t.target_status === 'draft';
+                const isApproved = t.target_status === 'approved';
+                const isRetired = t.target_status === 'retired';
 
-                  return (
-                    <tr key={t.id || `${t.lga_id}-${t.indicator_code}-${t.reporting_year}`} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-3 text-center font-mono text-slate-400 text-[11px]">
-                        {idx + 1}
-                      </td>
-                      <td className="py-3 px-3 font-semibold text-slate-900">
-                        {t.lga_name || t.lga_id}
-                      </td>
-                      <td className="py-3 px-3 font-mono font-bold text-slate-900">
-                        {t.indicator_code}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-900 block">
+                return (
+                  <div
+                    key={`mobile-tgt-${t.id || `${t.lga_id}-${t.indicator_code}-${t.reporting_year}`}`}
+                    className="p-3.5 space-y-2.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-slate-900 text-sm">
+                            {t.lga_name || t.lga_id}
+                          </span>
+                          <span className="font-mono text-[10px] font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
+                            {t.indicator_code}
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-500">
+                            FY {t.reporting_year}
+                          </span>
+                        </div>
+                        <div className="font-semibold text-slate-900 mt-1 leading-snug break-words">
                           {ind?.indicator_name || t.indicator_code}
-                        </span>
-                        <span className="text-[10px] text-slate-500 block">
-                          {ind?.reporting_category || 'Category'} · Pillar: {getPillarDisplayName(ind?.pillar)}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center font-mono font-semibold text-slate-800">
-                        {t.reporting_year}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono">
-                        {t.baseline_value !== null && t.baseline_value !== undefined ? (
-                          <div>
-                            <span className="font-bold text-slate-900 block">
-                              {t.baseline_value.toLocaleString()} {t.measurement_unit}
-                            </span>
-                            {t.baseline_year && (
-                              <span className="text-[10px] text-slate-400 block font-normal">
-                                Year {t.baseline_year}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 italic text-[11px]">No baseline</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono">
-                        <span className="font-extrabold text-emerald-950 text-xs block">
-                          {t.target_value.toLocaleString()} {t.measurement_unit}
-                        </span>
-                        <span className="text-[10px] text-slate-500 block font-normal capitalize">
-                          {t.target_metric_type}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        {t.target_direction === 'higher_is_better' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                            <TrendingUp className="w-3 h-3" />
-                            <span>Higher</span>
-                          </span>
-                        )}
-                        {t.target_direction === 'lower_is_better' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                            <TrendingDown className="w-3 h-3" />
-                            <span>Lower</span>
-                          </span>
-                        )}
-                        {t.target_direction === 'maintain' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                            <Minus className="w-3 h-3" />
-                            <span>Maintain</span>
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-center">
+                        </div>
+                        <div className="text-[10px] text-slate-500 mt-0.5">
+                          {ind?.reporting_category || 'Category'} · {getPillarDisplayName(ind?.pillar)}
+                        </div>
+                      </div>
+
+                      <div className="shrink-0">
                         {isApproved && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                             Approved
                           </span>
                         )}
                         {isDraft && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                            <Clock className="w-3 h-3 text-amber-700" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                             Draft
                           </span>
                         )}
                         {isRetired && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
-                            <Archive className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
                             Retired
                           </span>
                         )}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* View details */}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-[11px]">
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-slate-500 block">Baseline</span>
+                        <strong className="font-mono text-slate-800">
+                          {t.baseline_value !== null && t.baseline_value !== undefined
+                            ? `${t.baseline_value.toLocaleString()} ${t.measurement_unit}`
+                            : 'None'}
+                        </strong>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-slate-500 block">Target</span>
+                        <strong className="font-mono text-emerald-950">
+                          {t.target_value.toLocaleString()} {t.measurement_unit}
+                        </strong>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-slate-500 block">Direction</span>
+                        <span className="font-semibold text-slate-700 capitalize">
+                          {t.target_direction === 'higher_is_better'
+                            ? 'Higher'
+                            : t.target_direction === 'lower_is_better'
+                            ? 'Lower'
+                            : 'Maintain'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
+                      <button
+                        onClick={() => setViewingTarget(t)}
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                      >
+                        <Info className="w-3.5 h-3.5" />
+                        <span>Details</span>
+                      </button>
+
+                      {isStateAdmin && isDraft && t.id && (
+                        <>
                           <button
-                            onClick={() => setViewingTarget(t)}
-                            className="p-1 rounded-md text-slate-600 hover:text-emerald-800 hover:bg-slate-100 transition-colors cursor-pointer"
-                            title="View target approval metadata"
+                            onClick={() => handleApproveTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                            className="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                           >
-                            <Info className="w-4 h-4" />
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Approve</span>
                           </button>
+                          <button
+                            onClick={() => openEditModal(t)}
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:text-blue-700 font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteDraft(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                            className="h-8 w-8 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-700 flex items-center justify-center cursor-pointer"
+                            title="Delete draft"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
 
-                          {/* State Admin actions */}
-                          {isStateAdmin && isDraft && t.id && (
-                            <>
-                              <button
-                                onClick={() => handleApproveTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
-                                className="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
-                                title="Approve and publish target"
-                              >
-                                <CheckCircle2 className="w-3 h-3" />
-                                <span>Approve</span>
-                              </button>
-                              <button
-                                onClick={() => openEditModal(t)}
-                                className="p-1 rounded-md text-slate-600 hover:text-blue-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                                title="Edit draft"
-                              >
-                                <Edit2 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteDraft(t.id!, `${t.lga_name} (${t.indicator_code})`)}
-                                className="p-1 rounded-md text-slate-600 hover:text-rose-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                                title="Delete draft"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </>
+                      {isStateAdmin && isApproved && t.id && (
+                        <button
+                          onClick={() => handleRetireTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Archive className="w-3 h-3 text-slate-500" />
+                          <span>Retire</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table for Annual Target Register */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th className="py-3 px-3 w-12 text-center">#</th>
+                    <th className="py-3 px-3 w-32">LGA</th>
+                    <th className="py-3 px-3 w-28">Code</th>
+                    <th className="py-3 px-4 min-w-[200px]">Indicator Name</th>
+                    <th className="py-3 px-3 w-20 text-center">Year</th>
+                    <th className="py-3 px-3 w-28 text-right">Baseline</th>
+                    <th className="py-3 px-4 w-32 text-right">Target</th>
+                    <th className="py-3 px-3 w-24 text-center">Direction</th>
+                    <th className="py-3 px-3 w-28 text-center">Status</th>
+                    <th className="py-3 px-4 min-w-[120px] text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredTargets.map((t, idx) => {
+                    const ind = indicators.find((i) => i.indicator_code === t.indicator_code);
+                    const isDraft = t.target_status === 'draft';
+                    const isApproved = t.target_status === 'approved';
+                    const isRetired = t.target_status === 'retired';
+
+                    return (
+                      <tr key={t.id || `${t.lga_id}-${t.indicator_code}-${t.reporting_year}`} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3 px-3 text-center font-mono text-slate-400 text-[11px]">
+                          {idx + 1}
+                        </td>
+                        <td className="py-3 px-3 font-semibold text-slate-900">
+                          {t.lga_name || t.lga_id}
+                        </td>
+                        <td className="py-3 px-3 font-mono font-bold text-slate-900">
+                          {t.indicator_code}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-slate-900 block">
+                            {ind?.indicator_name || t.indicator_code}
+                          </span>
+                          <span className="text-[10px] text-slate-500 block">
+                            {ind?.reporting_category || 'Category'} · Pillar: {getPillarDisplayName(ind?.pillar)}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center font-mono font-semibold text-slate-800">
+                          {t.reporting_year}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono">
+                          {t.baseline_value !== null && t.baseline_value !== undefined ? (
+                            <div>
+                              <span className="font-bold text-slate-900 block">
+                                {t.baseline_value.toLocaleString()} {t.measurement_unit}
+                              </span>
+                              {t.baseline_year && (
+                                <span className="text-[10px] text-slate-400 block font-normal">
+                                  Year {t.baseline_year}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 italic text-[11px]">No baseline</span>
                           )}
-
-                          {isStateAdmin && isApproved && t.id && (
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono">
+                          <span className="font-extrabold text-emerald-950 text-xs block">
+                            {t.target_value.toLocaleString()} {t.measurement_unit}
+                          </span>
+                          <span className="text-[10px] text-slate-500 block font-normal capitalize">
+                            {t.target_metric_type}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          {t.target_direction === 'higher_is_better' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <TrendingUp className="w-3 h-3" />
+                              <span>Higher</span>
+                            </span>
+                          )}
+                          {t.target_direction === 'lower_is_better' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                              <TrendingDown className="w-3 h-3" />
+                              <span>Lower</span>
+                            </span>
+                          )}
+                          {t.target_direction === 'maintain' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                              <Minus className="w-3 h-3" />
+                              <span>Maintain</span>
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          {isApproved && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                              Approved
+                            </span>
+                          )}
+                          {isDraft && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                              <Clock className="w-3 h-3 text-amber-700" />
+                              Draft
+                            </span>
+                          )}
+                          {isRetired && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                              <Archive className="w-3 h-3" />
+                              Retired
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {/* View details */}
                             <button
-                              onClick={() => handleRetireTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
-                              className="px-2 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 text-[10px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
-                              title="Retire approved target"
+                              onClick={() => setViewingTarget(t)}
+                              className="p-1 rounded-md text-slate-600 hover:text-emerald-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                              title="View target approval metadata"
                             >
-                              <Archive className="w-3 h-3 text-slate-500" />
-                              <span>Retire</span>
+                              <Info className="w-4 h-4" />
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+
+                            {/* State Admin actions */}
+                            {isStateAdmin && isDraft && t.id && (
+                              <>
+                                <button
+                                  onClick={() => handleApproveTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                                  className="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                                  title="Approve and publish target"
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Approve</span>
+                                </button>
+                                <button
+                                  onClick={() => openEditModal(t)}
+                                  className="p-1 rounded-md text-slate-600 hover:text-blue-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                                  title="Edit draft"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteDraft(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                                  className="p-1 rounded-md text-slate-600 hover:text-rose-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                                  title="Delete draft"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
+
+                            {isStateAdmin && isApproved && t.id && (
+                              <button
+                                onClick={() => handleRetireTarget(t.id!, `${t.lga_name} (${t.indicator_code})`)}
+                                className="px-2 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-700 text-[10px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                                title="Retire approved target"
+                              >
+                                <Archive className="w-3 h-3 text-slate-500" />
+                                <span>Retire</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

@@ -426,11 +426,11 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </span>
         </div>
 
-        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm">
+        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm min-w-0">
           <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
             Published Records
           </span>
-          <span className="text-2xl font-black text-slate-900 font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono tabular-nums block mt-1">
             {publishedCount}
           </span>
           <span className="text-[11px] text-slate-500 font-medium mt-1 block">
@@ -438,11 +438,11 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </span>
         </div>
 
-        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm">
+        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm min-w-0">
           <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
             State Review Queue
           </span>
-          <span className="text-2xl font-black text-[#0E7490] font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-black text-[#0E7490] font-mono tabular-nums block mt-1">
             {pendingCount}
           </span>
           <span className="text-[11px] text-[#0E7490] font-medium mt-1 block">
@@ -450,11 +450,11 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </span>
         </div>
 
-        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm">
+        <div className="bg-white p-card-pad-sm sm:p-card-pad rounded-2xl border border-[#E3E6DF] shadow-sm min-w-0">
           <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
             Internal Drafts / Issues
           </span>
-          <span className="text-2xl font-black text-amber-900 font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-black text-amber-900 font-mono tabular-nums block mt-1">
             {draftCount + rejectedCount}
           </span>
           <span className="text-[11px] text-amber-700 font-medium mt-1 block">
@@ -465,10 +465,10 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto">
+        <div className="grid grid-cols-2 min-[460px]:flex min-[460px]:flex-wrap items-stretch min-[460px]:items-center gap-1.5 p-1.5 sm:p-1 bg-slate-100 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto">
           <button
             onClick={() => setStatusFilter('ALL')}
-            className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${
+            className={`min-h-[38px] sm:min-h-0 flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors text-center cursor-pointer ${
               statusFilter === 'ALL' ? 'bg-white text-slate-900 shadow-xs' : 'hover:text-slate-900'
             }`}
           >
@@ -476,7 +476,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </button>
           <button
             onClick={() => setStatusFilter('PUBLISHED')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`min-h-[38px] sm:min-h-0 flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors text-center cursor-pointer ${
               statusFilter === 'PUBLISHED' ? 'bg-white text-slate-900 shadow-xs' : 'hover:text-slate-900'
             }`}
           >
@@ -484,7 +484,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </button>
           <button
             onClick={() => setStatusFilter('PENDING_APPROVAL')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`min-h-[38px] sm:min-h-0 flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors text-center cursor-pointer ${
               statusFilter === 'PENDING_APPROVAL' ? 'bg-white text-slate-900 shadow-xs' : 'hover:text-slate-900'
             }`}
           >
@@ -492,7 +492,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           </button>
           <button
             onClick={() => setStatusFilter('DRAFT')}
-            className={`px-3 py-1.5 rounded-lg transition-colors ${
+            className={`min-h-[38px] sm:min-h-0 flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors text-center cursor-pointer ${
               statusFilter === 'DRAFT' ? 'bg-white text-slate-900 shadow-xs' : 'hover:text-slate-900'
             }`}
           >
@@ -501,7 +501,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
           {rejectedCount > 0 && (
             <button
               onClick={() => setStatusFilter('REJECTED_DRAFT')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${
+              className={`col-span-2 min-[460px]:col-span-1 min-h-[38px] sm:min-h-0 flex items-center justify-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors text-center cursor-pointer ${
                 statusFilter === 'REJECTED_DRAFT' ? 'bg-white text-red-900 shadow-xs' : 'text-red-700 hover:text-red-900'
               }`}
             >
@@ -664,16 +664,16 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                 </div>
 
                 {/* Card Actions Footer */}
-                <div className="p-4 bg-emerald-950/[0.035] border-t border-emerald-900/10 flex flex-wrap items-center justify-between gap-2 text-xs relative z-10">
+                <div className="p-3.5 sm:p-4 bg-emerald-950/[0.035] border-t border-emerald-900/10 flex flex-wrap items-center justify-between gap-2 text-xs relative z-10">
                   <button
                     onClick={() => onViewActivity(activity)}
-                    className="flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 transition-colors cursor-pointer"
+                    className="min-h-[36px] sm:min-h-0 flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Inspect Proof
                   </button>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {/* Prominent Edit draft button on every eligible activity card */}
                     {editPerm.canEdit && (
                       <button
@@ -682,7 +682,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                           setEditorInitialSection(undefined);
                           setEditingActivityId(activity.id);
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-white border border-emerald-700/40 hover:bg-emerald-50 text-emerald-900 rounded-md font-bold text-[11px] shadow-2xs transition-colors cursor-pointer"
+                        className="min-h-[36px] sm:min-h-0 flex items-center gap-1 px-2.5 py-1.5 sm:py-1 bg-white border border-emerald-700/40 hover:bg-emerald-50 text-emerald-900 rounded-md font-bold text-[11px] shadow-2xs transition-colors cursor-pointer"
                         title="Edit activity draft, indicator outcomes, and verification evidence"
                       >
                         <FileEdit className="w-3 h-3 text-emerald-800" />
@@ -694,7 +694,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                     {(isDraft || isRejected) && isAssignedTenant && (
                       <button
                         onClick={() => handleSubmitDraft(activity.id)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-md font-semibold text-[11px] transition-colors cursor-pointer"
+                        className="min-h-[36px] sm:min-h-0 flex items-center gap-1 px-2.5 py-1.5 sm:py-1 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-md font-semibold text-[11px] transition-colors cursor-pointer"
                       >
                         <Send className="w-3 h-3" />
                         Submit
@@ -708,7 +708,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                           setEditorInitialSection(undefined);
                           setEditingActivityId(activity.id);
                         }}
-                        className="flex items-center gap-1 text-[11px] font-semibold text-blue-800 hover:underline cursor-pointer"
+                        className="min-h-[36px] sm:min-h-0 flex items-center gap-1 text-[11px] font-semibold text-blue-800 hover:underline cursor-pointer"
                         title="Pending State Executive review — click to view read-only status details"
                       >
                         <Lock className="w-3 h-3" />
@@ -726,7 +726,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                     {(isDraft || isRejected) && isAssignedTenant && (
                       <button
                         onClick={() => handleDelete(activity.id)}
-                        className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                        className="h-9 w-9 sm:h-auto sm:w-auto sm:p-1 flex items-center justify-center text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
                         title="Delete Record"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

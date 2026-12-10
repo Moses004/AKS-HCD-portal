@@ -558,10 +558,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           {/* Controls Bar for Monthly Chart */}
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             {/* Metric Toggle */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full gap-1 sm:gap-0">
               <button
                 onClick={() => setMonthlyMetric('activities')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   monthlyMetric === 'activities'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -571,7 +571,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyMetric('beneficiaries')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   monthlyMetric === 'beneficiaries'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -581,7 +581,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyMetric('budget')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   monthlyMetric === 'budget'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -592,10 +592,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             </div>
 
             {/* Velocity vs Cumulative Toggle */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
+            <div className="grid grid-cols-2 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full gap-1 sm:gap-0">
               <button
                 onClick={() => setMonthlyTrajectory('velocity')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   monthlyTrajectory === 'velocity'
                     ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -605,7 +605,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setMonthlyTrajectory('cumulative')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   monthlyTrajectory === 'cumulative'
                     ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -817,7 +817,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             )}
 
             {/* Recharts Line Chart Container */}
-            <div className="w-full h-64 sm:h-96">
+            <div className="w-full h-80 sm:h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={monthlyData}
@@ -892,9 +892,8 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   />
                   <Legend
                     verticalAlign="bottom"
-                    height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '16px' }}
+                    wrapperStyle={{ fontSize: '10px', paddingTop: '12px' }}
                   />
 
                   {/* District Historical Lines */}
@@ -1008,10 +1007,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
 
           {/* Controls Bar for YoY Chart */}
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-            <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full gap-1 sm:gap-0">
               <button
                 onClick={() => setYoyViewMode('pillars')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   yoyViewMode === 'pillars'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1021,7 +1020,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setYoyViewMode('districts')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   yoyViewMode === 'districts'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1031,7 +1030,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
               </button>
               <button
                 onClick={() => setYoyViewMode('lgaCoverage')}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                   yoyViewMode === 'lgaCoverage'
                     ? 'bg-white text-slate-900 shadow-xs font-bold'
                     : 'hover:text-slate-900'
@@ -1042,10 +1041,10 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             </div>
 
             {yoyViewMode !== 'lgaCoverage' && (
-              <div className="flex flex-wrap sm:flex-nowrap items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full">
+              <div className="grid grid-cols-2 sm:inline-flex items-stretch sm:items-center bg-slate-100 p-1 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full sm:w-auto max-w-full gap-1 sm:gap-0">
                 <button
                   onClick={() => setYoyMetric('beneficiaries')}
-                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                  className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                     yoyMetric === 'beneficiaries'
                       ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
@@ -1055,7 +1054,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 </button>
                 <button
                   onClick={() => setYoyMetric('projects')}
-                  className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+                  className={`text-center px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg transition-all whitespace-normal sm:whitespace-nowrap leading-tight cursor-pointer ${
                     yoyMetric === 'projects'
                       ? 'bg-[#0E6B4D] text-white shadow-xs font-bold'
                       : 'hover:text-slate-900'
@@ -1085,7 +1084,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                 </span>
               </div>
             )}
-            <div className="w-full h-64 sm:h-96">
+            <div className="w-full h-80 sm:h-96">
             <ResponsiveContainer width="100%" height="100%">
               {yoyViewMode === 'pillars' ? (
                 <LineChart
@@ -1145,9 +1144,8 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   />
                   <Legend
                     verticalAlign="bottom"
-                    height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '16px' }}
+                    wrapperStyle={{ fontSize: '10px', paddingTop: '12px' }}
                   />
                   <Line
                     type="monotone"
@@ -1265,9 +1263,8 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   />
                   <Legend
                     verticalAlign="bottom"
-                    height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '16px' }}
+                    wrapperStyle={{ fontSize: '10px', paddingTop: '12px' }}
                   />
                   <Line
                     type="monotone"
@@ -1349,9 +1346,8 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                   />
                   <Legend
                     verticalAlign="bottom"
-                    height={36}
                     iconType="circle"
-                    wrapperStyle={{ fontSize: '11px', paddingTop: '16px' }}
+                    wrapperStyle={{ fontSize: '10px', paddingTop: '12px' }}
                   />
                   <Line
                     type="monotone"

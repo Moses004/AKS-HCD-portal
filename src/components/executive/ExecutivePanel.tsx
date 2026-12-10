@@ -778,11 +778,11 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
               )}
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-800" />
-                  State Executive Real-Time Data Sync Gateway
+                <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5 break-words">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
+                  <span>State Executive Real-Time Data Sync Gateway</span>
                 </span>
 
                 {/* Real-time Status Pill (Rentora CDC Stream Architecture) */}
@@ -855,20 +855,20 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
           </div>
 
           {/* Right Section: Action Controls */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200/70">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-200/70 w-full lg:w-auto">
             <button
               onClick={() => setIsSupabaseModalOpen(true)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-2xs ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all border shadow-2xs cursor-pointer ${
                 isSupabaseActive
                   ? 'bg-teal-50 text-teal-900 border-teal-300 hover:bg-teal-100'
                   : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
               }`}
               title="Configure Supabase cloud database credentials, schema migration, or push live records"
             >
-              <Database className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Supabase Cloud DB</span>
+              <Database className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span className="truncate">Supabase Cloud DB</span>
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   isSupabaseActive ? 'bg-emerald-500 ring-2 ring-emerald-300' : 'bg-amber-500'
                 }`}
               />
@@ -876,21 +876,21 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
             <button
               onClick={toggleAutoSync}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+              className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all border text-center cursor-pointer ${
                 autoSyncEnabled
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
                   : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
               }`}
               title="Toggle automated background synchronization"
             >
-              Auto-Sync: {autoSyncEnabled ? 'ENABLED' : 'PAUSED'}
+              Auto-Sync: {autoSyncEnabled ? 'ON' : 'PAUSED'}
             </button>
 
             {/* PRIMARY RENTORA REVALIDATION BUTTON */}
             <button
               onClick={handleTriggerDatabaseSync}
               disabled={!isOnline || isSyncing}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="col-span-2 sm:col-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 bg-[#0E6B4D] hover:bg-[#09523A] text-white rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title="Revalidate and fetch latest activities from Supabase cloud database"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -901,7 +901,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             <button
               onClick={handleTriggerSync}
               disabled={!isOnline || isSyncing}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium border border-slate-300 transition-all active:scale-95 disabled:opacity-40"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium border border-slate-300 transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
               title="Run security PTR synchronization"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
@@ -922,7 +922,41 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
       {/* Primary Tab Navigation */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full">
+        {/* Compact Mobile Workspace Selector */}
+        <div className="sm:hidden w-full space-y-1.5">
+          <label
+            htmlFor="executive-mobile-tab-select"
+            className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block"
+          >
+            Executive Workspace Section
+          </label>
+          <select
+            id="executive-mobile-tab-select"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
+            className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#0E6B4D]/35 bg-white text-sm font-bold text-slate-900 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#0E6B4D]"
+          >
+            <option value="trends">Trend Analysis &amp; YoY Progress</option>
+            <option value="barchart">31-LGA Bar Chart Comparison</option>
+            <option value="quarterly-kpi">Quarterly Milestones &amp; KPIs</option>
+            <option value="queue">
+              State Review Queue ({pendingQueue.length} pending)
+            </option>
+            <option value="published">
+              Published Records ({publishedActivities.length})
+            </option>
+            <option value="comparative">31-LGA Comparative Index</option>
+            <option value="hcd-settings">HCD Settings Dashboard (4 Settings)</option>
+            <option value="targets">Target Management &amp; Approvals</option>
+            <option value="state-activities">State-Level Activities Module</option>
+            <option value="audit">
+              Audit Trail &amp; Change Log ({auditLogs.length + activities.length})
+            </option>
+            <option value="ptr">PTR Security &amp; Math Tests (Live QA)</option>
+          </select>
+        </div>
+
+        <div className="hidden sm:flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 w-full">
           <button
             onClick={() => setActiveTab('trends')}
             className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2 text-left cursor-pointer ${
@@ -1205,57 +1239,100 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   No superseded storage objects are currently queued for cleanup.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                      <tr>
-                        <th className="py-2 px-3">Storage Path</th>
-                        <th className="py-2 px-3">LGA / Activity</th>
-                        <th className="py-2 px-3">Queued By</th>
-                        <th className="py-2 px-3">Status</th>
-                        <th className="py-2 px-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {cleanupQueue.slice(0, 20).map((item) => (
-                        <tr key={item.id}>
-                          <td className="py-2 px-3 font-mono text-[11px] text-slate-800">
+                <>
+                  {/* Mobile Cards for Cleanup Queue */}
+                  <div className="md:hidden space-y-2.5">
+                    {cleanupQueue.slice(0, 20).map((item) => (
+                      <div
+                        key={`mobile-cleanup-${item.id}`}
+                        className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-mono text-[11px] text-slate-800 break-all">
                             {item.storage_path}
-                          </td>
-                          <td className="py-2 px-3 text-slate-600">
-                            {item.lga_id || '—'} · {item.activity_id || '—'}
-                          </td>
-                          <td className="py-2 px-3 text-slate-600">
-                            {item.queued_by_name || 'Officer'}
-                          </td>
-                          <td className="py-2 px-3 font-mono text-[11px] uppercase">
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] uppercase font-bold shrink-0">
                             {item.status}
-                          </td>
-                          <td className="py-2 px-3 text-right">
-                            {item.status === 'pending' && isSuperAdmin ? (
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  onClick={() => handleResolveCleanupItem(item, 'purge')}
-                                  className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer"
-                                >
-                                  Purge Object
-                                </button>
-                                <button
-                                  onClick={() => handleResolveCleanupItem(item, 'retain')}
-                                  className="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer"
-                                >
-                                  Retain
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-slate-400">Resolved</span>
-                            )}
-                          </td>
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600">
+                          {item.lga_id || '—'} · {item.activity_id || '—'} · {item.queued_by_name || 'Officer'}
+                        </div>
+                        {item.status === 'pending' && isSuperAdmin ? (
+                          <div className="grid grid-cols-2 gap-2 pt-1">
+                            <button
+                              onClick={() => handleResolveCleanupItem(item, 'purge')}
+                              className="py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer"
+                            >
+                              Purge Object
+                            </button>
+                            <button
+                              onClick={() => handleResolveCleanupItem(item, 'retain')}
+                              className="py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                            >
+                              Retain
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 block">Resolved</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table for Cleanup Queue */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                          <th className="py-2 px-3">Storage Path</th>
+                          <th className="py-2 px-3">LGA / Activity</th>
+                          <th className="py-2 px-3">Queued By</th>
+                          <th className="py-2 px-3">Status</th>
+                          <th className="py-2 px-3 text-right">Action</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {cleanupQueue.slice(0, 20).map((item) => (
+                          <tr key={item.id}>
+                            <td className="py-2 px-3 font-mono text-[11px] text-slate-800">
+                              {item.storage_path}
+                            </td>
+                            <td className="py-2 px-3 text-slate-600">
+                              {item.lga_id || '—'} · {item.activity_id || '—'}
+                            </td>
+                            <td className="py-2 px-3 text-slate-600">
+                              {item.queued_by_name || 'Officer'}
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] uppercase">
+                              {item.status}
+                            </td>
+                            <td className="py-2 px-3 text-right">
+                              {item.status === 'pending' && isSuperAdmin ? (
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    onClick={() => handleResolveCleanupItem(item, 'purge')}
+                                    className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer"
+                                  >
+                                    Purge Object
+                                  </button>
+                                  <button
+                                    onClick={() => handleResolveCleanupItem(item, 'retain')}
+                                    className="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                                  >
+                                    Retain
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-slate-400">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -1364,8 +1441,8 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                     )}
 
                     {/* Verification Assets Inspection Strip */}
-                    <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <div className="flex items-center gap-3">
+                    <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-3 min-w-0">
                         {activity.mediaAssets[0] && (
                           <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-slate-300">
                             <ActivityMediaImage
@@ -1377,11 +1454,11 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                             />
                           </div>
                         )}
-                        <div>
+                        <div className="min-w-0">
                           <div className="font-semibold text-slate-900">
                             Verification Assets: {activity.mediaAssets.length} Proof(s)
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
+                          <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             {activity.mediaAssets[0]?.exifVerified ? (
                               <span className="text-emerald-700 font-bold">
                                 ✓ EXIF Coordinates Validated
@@ -1392,14 +1469,14 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                               </span>
                             )}
                             <span>·</span>
-                            <span>Registry: {activity.attendanceSheetFileName || 'Attached PDF'}</span>
+                            <span className="break-all">Registry: {activity.attendanceSheetFileName || 'Attached PDF'}</span>
                           </div>
                         </div>
                       </div>
 
                       <button
                         onClick={() => onViewActivity(activity)}
-                        className="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-semibold text-xs transition-colors flex items-center gap-1.5"
+                        className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg font-semibold text-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Inspect Full Dossier
@@ -1490,7 +1567,72 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-sm max-h-[540px] overflow-auto">
+          {/* Mobile Cards for Published Records */}
+          <div className="md:hidden space-y-2.5 max-h-[540px] overflow-y-auto pr-0.5">
+            {publishedActivities.map((act) => (
+              <div
+                key={`mobile-pub-${act.id}`}
+                className="bg-white rounded-2xl border border-[#E3E6DF] shadow-xs p-3.5 space-y-2.5 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-bold text-emerald-900">{act.lgaName}</span>
+                      <span className="text-slate-400">·</span>
+                      <span className="text-slate-600 font-medium">{getPillarDisplayName(act.pillar)}</span>
+                    </div>
+                    <h4 className="font-bold text-slate-900 text-sm leading-snug mt-1 break-words">
+                      {act.title}
+                    </h4>
+                    <span className="text-[11px] text-slate-500 block mt-0.5">{act.community}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-500 block">Beneficiaries</span>
+                    <strong className="font-mono font-bold text-slate-900 tabular-nums">
+                      {act.beneficiariesTotal.toLocaleString()}
+                    </strong>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-500 block">Budget</span>
+                    <strong className="font-mono font-bold text-[#0E6B4D] tabular-nums">
+                      ₦ {(act.budgetNgn / 1000000).toFixed(1)}M
+                    </strong>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-slate-500 block">Reviewed By</span>
+                    <span className="font-medium text-slate-700 truncate block">
+                      {act.reviewedBy || 'Executive'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    onClick={() => onViewActivity(act)}
+                    className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Inspect Dossier
+                  </button>
+                  {isSuperAdmin && (
+                    <button
+                      onClick={() => handleRevert(act.id)}
+                      className="flex-1 min-h-[38px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-semibold border border-amber-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Unlock className="w-3.5 h-3.5" />
+                      Unlock / Revert
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table for Published Records */}
+          <div className="hidden md:block bg-white rounded-2xl border border-[#E3E6DF] shadow-sm max-h-[540px] overflow-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
                 <tr>
@@ -1651,7 +1793,78 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             </div>
           </div>
 
-          <div className="max-h-[540px] overflow-auto rounded-xl border border-[#E3E6DF]">
+          {/* Mobile Rank Cards for 31-LGA Comparative Matrix */}
+          <div className="md:hidden space-y-2.5 max-h-[540px] overflow-y-auto pr-0.5">
+            {filteredRankedLgas.length === 0 ? (
+              <div className="py-8 px-4 text-center text-xs text-slate-400 rounded-xl border border-[#E3E6DF]">
+                No LGA councils match the current search or filter.
+              </div>
+            ) : (
+              filteredRankedLgas.map((item) => (
+                <div
+                  key={`mobile-rank-${item.id}`}
+                  className="p-3.5 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5]/60 space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-lg font-mono font-black text-xs flex items-center justify-center shrink-0 ${
+                          item.rank !== '—'
+                            ? 'bg-emerald-100 text-[#0E6B4D]'
+                            : 'bg-slate-200 text-slate-500'
+                        }`}
+                      >
+                        {item.rank}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 text-sm truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {item.senatorialDistrict}
+                        </div>
+                      </div>
+                    </div>
+
+                    {item.hasData ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        Verified
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 shrink-0">
+                        Pending
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 text-[11px]">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-slate-500 block">Projects</span>
+                      <strong className="font-mono font-bold text-slate-900 tabular-nums">
+                        {item.projectCount}
+                      </strong>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-slate-500 block">Beneficiaries</span>
+                      <strong className="font-mono font-bold text-slate-900 tabular-nums">
+                        {item.hasData ? item.totalBen.toLocaleString() : '—'}
+                      </strong>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-slate-500 block">Capital</span>
+                      <strong className="font-mono font-semibold text-[#0E6B4D] tabular-nums">
+                        {item.totalBudget > 0 ? `₦ ${(item.totalBudget / 1000000).toFixed(1)}M` : '—'}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table for 31-LGA Comparative Matrix */}
+          <div className="hidden md:block max-h-[540px] overflow-auto rounded-xl border border-[#E3E6DF]">
             <table className="w-full text-xs text-left border-collapse">
               <thead className="sticky top-0 z-10 bg-[#FAF9F5] text-slate-600 uppercase font-bold text-[10px] tracking-wider shadow-[inset_0_-1px_0_#E3E6DF]">
                 <tr>

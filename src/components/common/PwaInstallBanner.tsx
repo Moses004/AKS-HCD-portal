@@ -101,35 +101,35 @@ export const PwaInstallBanner: React.FC = () => {
         aria-label="Install App Notice"
         className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white py-2.5 border-b border-emerald-700/60 shadow-sm"
       >
-        <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 text-xs">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-emerald-800 border border-emerald-600/50 flex items-center justify-center shrink-0 text-[#F59E0B]">
               <Smartphone className="w-4 h-4" />
             </div>
-            <div>
-              <div className="font-bold text-white flex items-center gap-1.5">
+            <div className="min-w-0">
+              <div className="font-bold text-white flex flex-wrap items-center gap-1.5 leading-snug">
                 <span>Install AKS-HCD App for Offline Field Work</span>
                 <span className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-emerald-700/80 text-[10px] text-emerald-100 font-semibold">
                   PWA Ready
                 </span>
               </div>
-              <p className="text-emerald-200/90 text-[11px]">
+              <p className="hidden sm:block text-emerald-200/90 text-[11px]">
                 Work without cellular coverage across all 31 LGAs · Launch instantly from your home screen.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
             <button
               onClick={handleInstallClick}
-              className="px-3.5 py-1.5 bg-[#D97706] hover:bg-[#c29f30] text-emerald-950 font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-2xs transition-transform active:scale-95"
+              className="flex-1 sm:flex-none justify-center min-h-[38px] sm:min-h-0 px-3.5 py-1.5 bg-[#D97706] hover:bg-[#c29f30] text-emerald-950 font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-2xs transition-transform active:scale-95 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Install to Device</span>
             </button>
             <button
               onClick={handleDismiss}
-              className="p-1 text-emerald-300 hover:text-white rounded transition-colors"
+              className="h-9 w-9 sm:h-auto sm:w-auto flex items-center justify-center p-1 text-emerald-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Dismiss install banner"
             >
               <X className="w-4 h-4" />
