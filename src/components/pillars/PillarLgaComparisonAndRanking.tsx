@@ -56,7 +56,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
   const [tableSearch, setTableSearch] = useState('');
   const [tableDistrict, setTableDistrict] = useState<'ALL' | SenatorialDistrict>('ALL');
   const [tableReportingFilter, setTableReportingFilter] = useState<
-    'ALL' | 'reported' | 'no_activity' | 'pending_only'
+    'ALL' | 'reported' | 'no_activity' | 'pending_only' | 'draft_only' | 'rejected_only'
   >('ALL');
   const [sortField, setSortField] = useState<TableSortField>('beneficiariesTotal');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
@@ -436,7 +436,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
                 value={tableReportingFilter}
                 onChange={(e) =>
                   setTableReportingFilter(
-                    e.target.value as 'ALL' | 'reported' | 'no_activity' | 'pending_only'
+                    e.target.value as 'ALL' | 'reported' | 'no_activity' | 'pending_only' | 'draft_only' | 'rejected_only'
                   )
                 }
                 className="text-xs px-2.5 py-1.5 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] text-slate-700 font-medium"
@@ -445,7 +445,9 @@ export const PillarLgaComparisonAndRanking: React.FC<
                 <option value="reported">With Qualifying Activity</option>
                 <option value="no_activity">Zero Recorded Activity</option>
                 {analytics.isAuthorizedOfficer && (
-                  <option value="pending_only">Draft / Pending Only</option>
+                  <option value="pending_only">Pending Approval</option>
+                  <option value="draft_only">Draft Only</option>
+                  <option value="rejected_only">Rejected Only</option>
                 )}
               </select>
             </div>
