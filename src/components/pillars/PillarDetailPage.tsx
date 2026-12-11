@@ -52,6 +52,7 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
   const [selectedProfileLgaId, setSelectedProfileLgaId] = useState<string | null>(null);
   const [selectedMapLgaId, setSelectedMapLgaId] = useState<string | null>(null);
   const [targetRows, setTargetRows] = useState<HCDLgaTargetPerformance[]>([]);
+  const [targetFetchError, setTargetFetchError] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
 
   const validPillar = isValidPillarId(pillarId, pillars);
@@ -74,21 +75,27 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
 
     if (!isOfficer) {
       setTargetRows([]);
+      setTargetFetchError(null);
       return;
     }
 
+    setTargetFetchError(null);
     supabaseService
       .fetchTargetPerformance({ userSession: currentUser })
       .then((res) => {
         if (!active) return;
         if (res.success && Array.isArray(res.data)) {
           setTargetRows(res.data);
+          setTargetFetchError(null);
         } else {
           setTargetRows([]);
+          setTargetFetchError(res.error || 'Target performance data could not be loaded.');
         }
       })
-      .catch(() => {
-        if (active) setTargetRows([]);
+      .catch((error) => {
+        if (!active) return;
+        setTargetRows([]);
+        setTargetFetchError(error instanceof Error ? error.message : 'Target performance data could not be loaded.');
       });
 
     return () => {
@@ -192,6 +199,12 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-6 sm:py-8 space-y-6">
+      {targetFetchError && (
+        <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <strong>Target data unavailable.</strong> {targetFetchError} Target values are not being misreported as zero or as “no targets configured”.
+        </div>
+      )}
+
       <PillarOverviewAndFilters
         analytics={analytics}
         allPillars={pillars}
