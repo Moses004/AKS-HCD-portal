@@ -449,9 +449,11 @@ export const PillarLgaComparisonAndRanking: React.FC<
                 <option value="reported">With Qualifying Activity</option>
                 <option value="no_activity">Zero Recorded Activity</option>
                 {analytics.isAuthorizedOfficer && (
-                  <option value="pending_only">Pending Approval</option>
-                  <option value="draft_only">Draft Only</option>
-                  <option value="rejected_only">Rejected Only</option>
+                  <>
+                    <option value="pending_only">Pending Approval</option>
+                    <option value="draft_only">Draft Only</option>
+                    <option value="rejected_only">Rejected Only</option>
+                  </>
                 )}
               </select>
             </div>
