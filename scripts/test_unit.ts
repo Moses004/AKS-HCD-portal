@@ -10,6 +10,21 @@ import {
 } from '../src/utils/quarterlyKpiEngine';
 import { INITIAL_ACTIVITIES } from '../src/data/initialActivities';
 import { sanitizeSafeUrl } from '../src/lib/mediaResolver';
+import * as d3 from 'd3';
+import {
+  AKWA_IBOM_BOUNDARY_METADATA,
+  AKWA_IBOM_STATE_BOUNDARY,
+  AKWA_IBOM_LGA_BOUNDARIES,
+} from '../src/data/akwaIbomBoundaries';
+import {
+  ensureD3Winding,
+  projectAkwaIbomMap,
+  computeAkwaIbomLgaMetrics,
+  getLeadPillarCode,
+  canViewPendingForLga,
+  buildLgaComparisonMatrix,
+} from '../src/utils/akwaIbomGis';
+import type { UserSession } from '../src/types';
 
 console.log('Running offline unit tests...');
 
@@ -79,5 +94,169 @@ assert.ok(flattenedMs.length > 0, 'Must flatten milestones from baseline activit
 const evaluated = evaluateQuarterlyKpis(defs, INITIAL_ACTIVITIES, flattenedMs, 2026, 'Q1');
 assert.equal(evaluated.length, defs.length, 'Must evaluate every KPI definition for Q1 2026');
 
-console.log('All offline unit tests passed.');
+// 6. Akwa Ibom State-Only GIS Boundary Geometry & 31-LGA Validation
+assert.equal(AKWA_IBOM_BOUNDARY_METADATA.lgaCount, 31, 'Boundary metadata must declare 31 LGAs');
+assert.equal(AKWA_IBOM_LGA_BOUNDARIES.length, 31, 'Exactly 31 Akwa Ibom LGAs must have GIS boundary polygons');
 
+const canonicalIds = new Set(ALL_31_LGAS.map((l) => l.id));
+const boundaryIds = new Set(AKWA_IBOM_LGA_BOUNDARIES.map((b) => b.properties.lgaId));
+assert.equal(boundaryIds.size, 31, 'All 31 LGA boundary IDs must be unique');
+for (const id of canonicalIds) {
+  assert.ok(boundaryIds.has(id), `Boundary geometry missing for canonical LGA: ${id}`);
+}
+
+// Validate closed rings and strict geographic scope inside Akwa Ibom State
+const stateD3 = ensureD3Winding(AKWA_IBOM_STATE_BOUNDARY);
+const projection = d3.geoMercator().fitExtent([[48, 44], [820 - 48, 780 - 56]], stateD3 as any);
+const projectedMap = projectAkwaIbomMap(820, 780);
+
+assert.ok(projectedMap.statePath.length > 100, 'Akwa Ibom State outer boundary SVG path must be generated');
+assert.equal(projectedMap.lgaShapes.length, 31, 'Projected GIS map must render exactly 31 LGA polygons');
+
+for (const feat of AKWA_IBOM_LGA_BOUNDARIES) {
+  const rings = feat.geometry.coordinates as number[][][];
+  assert.ok(rings.length >= 1 && rings[0].length >= 4, `${feat.properties.name} ring must have >= 4 vertices`);
+  const firstPt = rings[0][0];
+  const lastPt = rings[0][rings[0].length - 1];
+  assert.equal(firstPt[0], lastPt[0], `${feat.properties.name} ring longitude must close`);
+  assert.equal(firstPt[1], lastPt[1], `${feat.properties.name} ring latitude must close`);
+
+  const featD3 = ensureD3Winding(feat);
+  const centroid = d3.geoCentroid(featD3 as any);
+  assert.ok(
+    d3.geoContains(stateD3 as any, centroid),
+    `${feat.properties.name} centroid must lie strictly inside Akwa Ibom State boundary`
+  );
+
+  const shape = projectedMap.lgaShapes.find((s) => s.lgaId === feat.properties.lgaId);
+  assert.ok(shape && shape.path.length > 20, `${feat.properties.name} must have valid SVG path`);
+  const labelGeo = projection.invert!([shape!.labelX, shape!.labelY])!;
+  assert.ok(
+    d3.geoContains(featD3 as any, labelGeo),
+    `${feat.properties.name} label point must sit inside its LGA polygon`
+  );
+}
+
+// Verify neighbouring states outside Akwa Ibom are rejected by projectLngLat
+assert.equal(projectedMap.projectLngLat(7.0, 4.8), null, 'Port Harcourt (Rivers) coords must be outside state scope');
+assert.ok(projectedMap.projectLngLat(7.9128, 5.0377) !== null, 'Uyo coordinates inside Akwa Ibom must project cleanly');
+assert.equal(projectedMap.projectLngLat(8.55, 5.1), null, 'Cross River eastern coords must be outside state scope');
+
+// 7. Live HCD Aggregation, Verified Zero vs Missing, & Pending RBAC Isolation
+const sampleActs = INITIAL_ACTIVITIES;
+const { lgaMetrics, stateAggregate } = computeAkwaIbomLgaMetrics(sampleActs);
+const expectedPublished = sampleActs.filter((a) => a.status === 'PUBLISHED');
+assert.equal(stateAggregate.publishedCount, expectedPublished.length, 'Published count must match strictly');
+assert.equal(
+  stateAggregate.totalBeneficiaries,
+  expectedPublished.reduce((s, a) => s + (a.beneficiariesTotal || 0), 0),
+  'Total beneficiaries must sum only PUBLISHED activities'
+);
+
+// Verified zero check for an LGA with zero activities
+const { lgaMetrics: emptyMetrics } = computeAkwaIbomLgaMetrics([]);
+const uyoEmpty = emptyMetrics.get('uyo')!;
+assert.equal(uyoEmpty.publishedCount, 0);
+assert.equal(uyoEmpty.totalBeneficiaries, 0);
+assert.equal(uyoEmpty.totalBudget, 0);
+assert.equal(getLeadPillarCode(uyoEmpty.publishedActivities), null);
+
+// Pending activity visibility authorization
+const publicUser: UserSession = {
+  id: 'pub',
+  name: 'Public',
+  email: 'pub@example.com',
+  role: 'public',
+  isAuthenticated: false,
+  isPrivileged: false,
+};
+const unapprovedUser: UserSession = {
+  id: 'unapp',
+  name: 'Pending User',
+  email: 'p@example.com',
+  role: 'lga_admin',
+  assignedLgaId: 'uyo',
+  isAuthenticated: true,
+  isPrivileged: false,
+};
+const lgaOfficerUyo: UserSession = {
+  id: 'lga1',
+  name: 'Uyo Officer',
+  email: 'uyo@aks.gov.ng',
+  role: 'lga_admin',
+  assignedLgaId: 'uyo',
+  isAuthenticated: true,
+  isPrivileged: true,
+};
+const stateExec: UserSession = {
+  id: 'exec1',
+  name: 'Executive',
+  email: 'exec@aks.gov.ng',
+  role: 'state_admin',
+  isAuthenticated: true,
+  isPrivileged: true,
+};
+
+assert.equal(canViewPendingForLga(publicUser, 'uyo'), false, 'Public user must not see pending counts');
+assert.equal(canViewPendingForLga(unapprovedUser, 'uyo'), false, 'Unapproved user must not see pending counts');
+assert.equal(canViewPendingForLga(lgaOfficerUyo, 'uyo'), true, 'Uyo LGA officer can see Uyo pending count');
+assert.equal(canViewPendingForLga(lgaOfficerUyo, 'eket'), false, 'Uyo LGA officer must not see Eket pending count');
+assert.equal(canViewPendingForLga(stateExec, 'eket'), true, 'State executive can see all LGA pending counts');
+
+// 8. Side-by-Side LGA Comparison Matrix Calculations & RBAC Enforcement
+const uyoLga = getLgaById('uyo')!;
+const eketLga = getLgaById('eket')!;
+const pillarConfigs = Object.entries(PILLARS).map(([pillar_code, cfg]) => ({
+  pillar_code,
+  display_name: cfg.name,
+}));
+
+const uyoVsEketExec = buildLgaComparisonMatrix({
+  lgaA: uyoLga,
+  lgaB: eketLga,
+  lgaMetrics,
+  pillars: pillarConfigs,
+  metricView: 'beneficiaries',
+  currentUser: stateExec,
+});
+
+assert.equal(
+  uyoVsEketExec.deltas.beneficiariesTotal,
+  (lgaMetrics.get('uyo')?.totalBeneficiaries || 0) - (lgaMetrics.get('eket')?.totalBeneficiaries || 0),
+  'Comparison beneficiary delta must equal A minus B'
+);
+assert.equal(
+  uyoVsEketExec.deltas.publishedCount,
+  (lgaMetrics.get('uyo')?.publishedCount || 0) - (lgaMetrics.get('eket')?.publishedCount || 0),
+  'Comparison published activity delta must equal A minus B'
+);
+assert.equal(uyoVsEketExec.pillarRows.length, pillarConfigs.length, 'Comparison matrix must include all 6 pillars');
+assert.equal(uyoVsEketExec.sideA.canSeePending, true, 'Executive sees Uyo pending status');
+assert.equal(uyoVsEketExec.sideB.canSeePending, true, 'Executive sees Eket pending status');
+
+// Uyo LGA admin comparing Uyo vs Eket must only see pending for Uyo, never Eket
+const uyoVsEketOfficer = buildLgaComparisonMatrix({
+  lgaA: uyoLga,
+  lgaB: eketLga,
+  lgaMetrics,
+  pillars: pillarConfigs,
+  metricView: 'beneficiaries',
+  currentUser: lgaOfficerUyo,
+});
+assert.equal(uyoVsEketOfficer.sideA.canSeePending, true, 'Uyo officer sees Uyo pending');
+assert.equal(uyoVsEketOfficer.sideB.canSeePending, false, 'Uyo officer must NOT see Eket pending');
+
+// Verified empty LGA comparison reports null average instead of zero/NaN
+const emptyComparison = buildLgaComparisonMatrix({
+  lgaA: uyoLga,
+  lgaB: eketLga,
+  lgaMetrics: emptyMetrics,
+  pillars: pillarConfigs,
+  metricView: 'beneficiaries',
+  currentUser: publicUser,
+});
+assert.equal(emptyComparison.sideA.avgBeneficiariesPerActivity, null, 'Empty LGA must yield null avg reach');
+assert.equal(emptyComparison.sideA.leadPillarCode, null, 'Empty LGA must yield null lead pillar');
+assert.equal(emptyComparison.sideA.canSeePending, false, 'Public visitor must not see pending');
+
+console.log('All offline unit tests passed.');

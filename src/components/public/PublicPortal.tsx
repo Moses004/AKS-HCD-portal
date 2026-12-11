@@ -92,6 +92,9 @@ import {
   BarChart3,
   TrendingUp,
   Info,
+  Map as MapIcon,
+  Globe,
+  ExternalLink,
 } from 'lucide-react';
 
 import heroImpactImg from '../../assets/images/hero_akwa_ibom_impact_1795446602763.jpg';
@@ -245,6 +248,19 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   const assuranceDecorRotate = useTransform(smoothAssuranceScroll, [0, 1], [-5, 5]);
 
   const [selectedLgaId, setSelectedLgaId] = useState<string | null>(null);
+  const [mapExplorerView, setMapExplorerView] = useState<'explorer' | 'google'>('explorer');
+  const [settledMapView, setSettledMapView] = useState<'explorer' | 'google'>('explorer');
+  const [hasOpenedGoogleMap, setHasOpenedGoogleMap] = useState<boolean>(false);
+
+  const handleSwitchMapExplorerView = (nextView: 'explorer' | 'google') => {
+    setMapExplorerView(nextView);
+    if (nextView === 'google') {
+      setHasOpenedGoogleMap(true);
+    }
+    if (prefersReduced) {
+      setSettledMapView(nextView);
+    }
+  };
   const [selectedPillar, setSelectedPillar] = useState<string>('all');
   const [isTrendOverlayOpen, setIsTrendOverlayOpen] = useState<boolean>(false);
   const [trendOverlayMetric, setTrendOverlayMetric] = useState<TrendFocusMetric>('activities');
@@ -283,6 +299,10 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   useEffect(() => {
     if (externalSelectedLgaId) {
       setSelectedLgaId(externalSelectedLgaId);
+      setMapExplorerView('explorer');
+      if (prefersReduced) {
+        setSettledMapView('explorer');
+      }
       const mapEl = document.getElementById('map-section');
       if (mapEl) {
         mapEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
@@ -1352,6 +1372,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 }}
                 onSelectLgaFocus={(lgaId) => {
                   setSelectedLgaId(lgaId);
+                  handleSwitchMapExplorerView('explorer');
                   scrollToSection('map-section');
                 }}
               />
@@ -1369,43 +1390,249 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       >
         <ParallaxDecorativeField variant="civic-prism" />
         <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg pt-10 sm:pt-14 lg:pt-16 space-y-subsection relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <KineticSectionHeader
-            kicker="Territorial Intelligence · Live Spatial Workbench"
-            title="31 Local Government Areas Impact Explorer"
-          />
-
-          {selectedLgaId && (
-            <button
-              type="button"
-              onClick={() => setSelectedLgaId(null)}
-              className="text-xs font-semibold text-[#0E6B4D] hover:underline cursor-pointer self-start sm:self-auto"
-            >
-              Reset to All 31 LGAs
-            </button>
-          )}
-        </div>
-
-        <ScrollReveal delay={0.05}>
-          <Suspense
-            fallback={
-              <div className="bg-white rounded-2xl border border-[#E3E6DF] p-12 text-center text-xs text-slate-500">
-                Loading Akwa Ibom Geospatial Explorer…
-              </div>
-            }
-          >
-            <AkwaIbomStateMap
-              activities={activities}
-              selectedLgaId={selectedLgaId}
-              onSelectLga={(id) => setSelectedLgaId(id)}
-              onViewActivity={onViewActivity}
-              onJumpToRegistry={() => {
-                setPortalScope('lga');
-                scrollToSection('registry-section');
-              }}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <KineticSectionHeader
+              kicker="Territorial Intelligence · Live Spatial Workbench"
+              title="Akwa Ibom State Geospatial Intelligence"
+              description="Explore Human Capital Development activities, beneficiaries, investment and performance across all 31 Local Government Areas."
+              className="max-w-2xl"
             />
-          </Suspense>
-        </ScrollReveal>
+
+            <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+              {selectedLgaId && mapExplorerView === 'explorer' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedLgaId(null)}
+                  className="text-xs font-semibold text-[#0E6B4D] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  Reset to All 31 LGAs
+                </button>
+              )}
+
+              {/* Two-View Geospatial Switcher: HCD Impact Explorer vs Google Maps */}
+              <div
+                role="tablist"
+                aria-label="Geospatial Intelligence View Mode"
+                className="inline-flex items-center gap-1 bg-white border border-[#E3E6DF] p-1 rounded-xl shadow-xs text-xs font-semibold w-full sm:w-auto"
+              >
+                <button
+                  id="tab-hcd-explorer"
+                  type="button"
+                  role="tab"
+                  aria-selected={mapExplorerView === 'explorer'}
+                  aria-controls="panel-hcd-explorer"
+                  onClick={() => handleSwitchMapExplorerView('explorer')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      handleSwitchMapExplorerView('google');
+                      document.getElementById('tab-google-maps')?.focus();
+                    }
+                  }}
+                  className={`relative flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    mapExplorerView === 'explorer'
+                      ? 'text-white font-bold'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {mapExplorerView === 'explorer' && (
+                    <motion.span
+                      layoutId="mapExplorerViewActiveBg"
+                      transition={{ duration: prefersReduced ? 0 : 0.28, ease: KINETIC_EASE }}
+                      className="absolute inset-0 bg-[#0E6B4D] rounded-lg shadow-xs"
+                    />
+                  )}
+                  <MapIcon className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                  <span className="relative z-10">HCD Impact Explorer</span>
+                </button>
+
+                <button
+                  id="tab-google-maps"
+                  type="button"
+                  role="tab"
+                  aria-selected={mapExplorerView === 'google'}
+                  aria-controls="panel-google-maps"
+                  onClick={() => handleSwitchMapExplorerView('google')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      handleSwitchMapExplorerView('explorer');
+                      document.getElementById('tab-hcd-explorer')?.focus();
+                    }
+                  }}
+                  className={`relative flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                    mapExplorerView === 'google'
+                      ? 'text-white font-bold'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {mapExplorerView === 'google' && (
+                    <motion.span
+                      layoutId="mapExplorerViewActiveBg"
+                      transition={{ duration: prefersReduced ? 0 : 0.28, ease: KINETIC_EASE }}
+                      className="absolute inset-0 bg-[#093326] rounded-lg shadow-xs"
+                    />
+                  )}
+                  <Globe className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                  <span className="relative z-10">Google Maps</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ScrollReveal delay={0.05}>
+            {/* Directional Scaling & Pan Stage preserving live map + Recharts layout boxes */}
+            <div className="relative overflow-hidden rounded-2xl">
+              {/* View 1: HCD Impact Explorer (Default) */}
+              <motion.div
+                id="panel-hcd-explorer"
+                role="tabpanel"
+                aria-labelledby="tab-hcd-explorer"
+                aria-hidden={mapExplorerView !== 'explorer'}
+                inert={mapExplorerView !== 'explorer' ? true : undefined}
+                initial={false}
+                animate={
+                  mapExplorerView === 'explorer'
+                    ? { opacity: 1, scale: 1, x: 0 }
+                    : prefersReduced
+                    ? { opacity: 0, scale: 1, x: 0 }
+                    : { opacity: 0, scale: 0.94, x: -48 }
+                }
+                transition={{ duration: prefersReduced ? 0 : 0.42, ease: KINETIC_EASE }}
+                onAnimationComplete={() => setSettledMapView(mapExplorerView)}
+                style={{
+                  willChange: 'transform, opacity',
+                  transformOrigin: 'center center',
+                  visibility:
+                    mapExplorerView !== 'explorer' && settledMapView === mapExplorerView
+                      ? 'hidden'
+                      : 'visible',
+                }}
+                className={
+                  mapExplorerView === 'explorer'
+                    ? 'relative z-10'
+                    : 'pointer-events-none select-none absolute inset-x-0 top-0 -z-10'
+                }
+              >
+                <Suspense
+                  fallback={
+                    <div className="bg-white rounded-2xl border border-[#E3E6DF] p-12 text-center text-xs text-slate-500">
+                      Loading Akwa Ibom Geospatial Intelligence…
+                    </div>
+                  }
+                >
+                  <AkwaIbomStateMap
+                    activities={activities}
+                    selectedLgaId={selectedLgaId}
+                    onSelectLga={(id) => setSelectedLgaId(id)}
+                    onViewActivity={onViewActivity}
+                    onJumpToRegistry={() => {
+                      setPortalScope('lga');
+                      scrollToSection('registry-section');
+                    }}
+                  />
+                </Suspense>
+              </motion.div>
+
+              {/* View 2: Live Google Maps Embed */}
+              <motion.div
+                id="panel-google-maps"
+                role="tabpanel"
+                aria-labelledby="tab-google-maps"
+                aria-hidden={mapExplorerView !== 'google'}
+                inert={mapExplorerView !== 'google' ? true : undefined}
+                initial={false}
+                animate={
+                  mapExplorerView === 'google'
+                    ? { opacity: 1, scale: 1, x: 0 }
+                    : prefersReduced
+                    ? { opacity: 0, scale: 1, x: 0 }
+                    : { opacity: 0, scale: 0.94, x: 48 }
+                }
+                transition={{ duration: prefersReduced ? 0 : 0.42, ease: KINETIC_EASE }}
+                onAnimationComplete={() => setSettledMapView(mapExplorerView)}
+                style={{
+                  willChange: 'transform, opacity',
+                  transformOrigin: 'center center',
+                  visibility:
+                    mapExplorerView !== 'google' && settledMapView === mapExplorerView
+                      ? 'hidden'
+                      : 'visible',
+                }}
+                className={
+                  mapExplorerView === 'google'
+                    ? 'relative z-10'
+                    : 'pointer-events-none select-none absolute inset-x-0 top-0 -z-10'
+                }
+              >
+                <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-sm overflow-hidden flex flex-col">
+                  <div className="p-4 sm:p-5 border-b border-[#ECEEE8] bg-[#FAF9F5]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <span className="font-semibold text-[#0E6B4D]">Live Geographic Reference</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Akwa Ibom State, Nigeria</span>
+                      </div>
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                        Akwa Ibom State — Interactive Google Maps View
+                      </h3>
+                      <p className="text-xs text-slate-600">
+                        Explore the geographical location and surrounding areas of Akwa Ibom State through Google Maps.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchMapExplorerView('explorer')}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E3E6DF] bg-white hover:bg-emerald-50 text-xs font-semibold text-[#0E6B4D] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <MapIcon className="w-3.5 h-3.5" />
+                        <span>31-LGA Explorer</span>
+                      </button>
+
+                      <a
+                        href="https://maps.app.goo.gl/gkXRv7uwiceE78Jm7"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-semibold shadow-xs transition-colors whitespace-nowrap"
+                      >
+                        <span>Open in Google Maps</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="relative w-full h-[400px] sm:h-[480px] lg:h-[600px] bg-[#EFF5F1]">
+                    {hasOpenedGoogleMap ? (
+                      <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d817457.601366046!2d7.902136499999998!3d4.993993099999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x106813aaebe9c395%3A0xa912ee4d5df08a81!2sAkwa%20Ibom!5e1!3m2!1sen!2sng!4v1796979308679!5m2!1sen!2sng"
+                        title="Live Google Map of Akwa Ibom State, Nigeria"
+                        loading="lazy"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="w-full h-full border-0 block"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-xs text-slate-500">
+                        <Globe className="w-7 h-7 text-[#0E6B4D] mb-2" />
+                        <span>Initializing live Akwa Ibom Google Maps view…</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-t border-[#ECEEE8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span>
+                      Switch back to HCD Impact Explorer anytime for interactive 31-LGA polygons, beneficiary filters, and side-by-side comparison.
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-500">
+                      4.9940°N, 7.9021°E
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
