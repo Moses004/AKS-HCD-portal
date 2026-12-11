@@ -59,6 +59,9 @@ interface AkwaIbomStateMapProps {
   onSelectLga: (lgaId: string | null) => void;
   onViewActivity?: (activity: HCDActivity) => void;
   onJumpToRegistry?: () => void;
+  lockedPillar?: { code: string; name: string; color?: string };
+  lgaAchievementRates?: Map<string, number | null>;
+  onInspectLgaProfile?: (lgaId: string) => void;
 }
 
 type MetricView = 'beneficiaries' | 'activities' | 'budget';
@@ -69,6 +72,9 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
   onSelectLga,
   onViewActivity,
   onJumpToRegistry,
+  lockedPillar,
+  lgaAchievementRates,
+  onInspectLgaProfile,
 }) => {
   const { pillars, getPillarDisplayName } = useData();
   const { currentUser } = useAuth();
@@ -269,9 +275,73 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
     );
   }, [currentUser, inspectedLga]);
 
-  // Pillar distribution mini-chart dataset for the Live Side Inspector
+  // Pillar or Senatorial Distribution mini-chart dataset for the Live Side Inspector
   const pillarChartData = useMemo(() => {
     const sourceActs = inspectedStats.publishedActivities;
+    if (lockedPillar) {
+      // When isolated to one pillar, chart shows breakdown across the 3 Senatorial Districts (statewide)
+      // or top communities within the selected LGA
+      if (inspectedLga) {
+        const commMap = new Map<string, { beneficiaries: number; budgetM: number; projects: number }>();
+        sourceActs.forEach((a) => {
+          const key = (a.community || a.title || 'Community Site').trim();
+          const cur = commMap.get(key) || { beneficiaries: 0, budgetM: 0, projects: 0 };
+          cur.beneficiaries += a.beneficiariesTotal || 0;
+          cur.budgetM += (a.budgetNgn || 0) / 1_000_000;
+          cur.projects += 1;
+          commMap.set(key, cur);
+        });
+        return Array.from(commMap.entries())
+          .map(([commName, d]) => ({
+            code: commName,
+            name: commName.length > 18 ? `${commName.slice(0, 16)}…` : commName,
+            fullName: commName,
+            value:
+              metricView === 'beneficiaries'
+                ? d.beneficiaries
+                : metricView === 'budget'
+                ? Number(d.budgetM.toFixed(2))
+                : d.projects,
+            beneficiaries: d.beneficiaries,
+            budgetM: Number(d.budgetM.toFixed(2)),
+            projects: d.projects,
+            color: lockedPillar.color || '#0E6B4D',
+          }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 6);
+      }
+
+      const distBuckets = [
+        { code: 'Uyo', match: 'North-East', color: '#0E6B4D' },
+        { code: 'Ikot Ekpene', match: 'North-West', color: '#0E7490' },
+        { code: 'Eket', match: 'South', color: '#D97706' },
+      ];
+      return distBuckets.map((dist) => {
+        const distActs = sourceActs.filter((a) => {
+          const lga = getLgaById(a.lgaId);
+          return lga?.senatorialDistrict.includes(dist.match);
+        });
+        const beneficiaries = distActs.reduce((s, a) => s + (a.beneficiariesTotal || 0), 0);
+        const budgetM = Number((distActs.reduce((s, a) => s + (a.budgetNgn || 0), 0) / 1_000_000).toFixed(2));
+        const projects = distActs.length;
+        return {
+          code: dist.code,
+          name: `${dist.code} District`,
+          fullName: `${dist.code} Senatorial District`,
+          value:
+            metricView === 'beneficiaries'
+              ? beneficiaries
+              : metricView === 'budget'
+              ? budgetM
+              : projects,
+          beneficiaries,
+          budgetM,
+          projects,
+          color: dist.color,
+        };
+      });
+    }
+
     return pillars
       .map((p) => {
         const matching = sourceActs.filter((a) => a.pillar === p.pillar_code);
@@ -298,7 +368,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
         };
       })
       .sort((a, b) => b.value - a.value);
-  }, [inspectedStats, pillars, metricView]);
+  }, [inspectedStats, pillars, metricView, lockedPillar, inspectedLga]);
 
   const hasChartValues = pillarChartData.some((d) => d.value > 0);
 
@@ -427,13 +497,19 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
           </div>
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
-              <span>Akwa Ibom State-Only GIS Intelligence Map</span>
+              <span>
+                {lockedPillar
+                  ? `${lockedPillar.name} · 31-LGA Geospatial Map`
+                  : 'Akwa Ibom State-Only GIS Intelligence Map'}
+              </span>
               <span className="text-xs font-semibold text-emerald-900 bg-emerald-100/80 px-2.5 py-0.5 rounded-full whitespace-nowrap">
                 31 LGAs
               </span>
             </h3>
-            <p className="text-xs text-slate-600">
-              Verified Akwa Ibom administrative boundaries · Hover or click any LGA to inspect live HCD data
+            <p className="text-xs text-slate-600 text-justified">
+              {lockedPillar
+                ? `Isolated strictly to ${lockedPillar.name} records across all 31 Akwa Ibom councils`
+                : 'Verified Akwa Ibom administrative boundaries · Hover or click any LGA to inspect live HCD data'}
             </p>
           </div>
         </div>
@@ -1132,19 +1208,34 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                       </div>
                     </div>
 
-                    {/* Leading HCD Pillar + Authorized-Only Pending Count */}
+                    {/* Leading HCD Pillar or Target Achievement + Authorized-Only Pending Count */}
                     <div className="pt-1 border-t border-white/12 space-y-1">
                       <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-emerald-100">
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: hoveredTooltipSummary.leadPillarColor }}
+                          style={{
+                            backgroundColor: lockedPillar
+                              ? lockedPillar.color || '#10b981'
+                              : hoveredTooltipSummary.leadPillarColor,
+                          }}
                         />
                         <span className="truncate">
-                          {hoveredTooltipSummary.leadPillarName
+                          {lockedPillar
+                            ? `Pillar Scope: ${lockedPillar.name}`
+                            : hoveredTooltipSummary.leadPillarName
                             ? `Leading Pillar: ${hoveredTooltipSummary.leadPillarName}`
                             : 'Leading Pillar: None (0 published activities)'}
                         </span>
                       </div>
+
+                      {lgaAchievementRates &&
+                        lgaAchievementRates.has(hoveredTooltipSummary.lga.id) &&
+                        lgaAchievementRates.get(hoveredTooltipSummary.lga.id) !== null && (
+                          <div className="text-[10px] font-mono tabular-nums text-emerald-200">
+                            Target Achievement Rate:{' '}
+                            {lgaAchievementRates.get(hoveredTooltipSummary.lga.id)}%
+                          </div>
+                        )}
 
                       {hoveredTooltipSummary.leadProject && (
                         <p className="text-[10.5px] text-white/85 line-clamp-1">
@@ -1204,7 +1295,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                   <h4 className="font-display text-xl sm:text-2xl font-bold text-slate-950 tracking-tight leading-tight">
                     LGA Impact Comparison
                   </h4>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 text-justified">
                     Evaluate verified beneficiaries, capital reach, and pillar focus across two councils simultaneously.
                   </p>
                 </div>
@@ -1812,14 +1903,48 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                     </div>
                   )}
 
-                  {/* Pillar Distribution Mini-Chart (Recharts) */}
+                  {/* Open Full Pillar LGA Profile Action (when embedded in Pillar Intelligence Dashboard) */}
+                  {inspectedLga && onInspectLgaProfile && (
+                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                      <div className="text-xs text-emerald-950 min-w-0">
+                        <span className="font-semibold block truncate">
+                          {inspectedLga.name} LGA Pillar Dossier
+                        </span>
+                        <span className="text-[11px] text-emerald-800">
+                          {lgaAchievementRates &&
+                          lgaAchievementRates.get(inspectedLga.id) !== null &&
+                          lgaAchievementRates.get(inspectedLga.id) !== undefined
+                            ? `Target Achievement: ${lgaAchievementRates.get(inspectedLga.id)}%`
+                            : 'Inspect full LGA activity register & demographic profile'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onInspectLgaProfile(inspectedLga.id)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                      >
+                        <span>Open Profile</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Pillar / District Distribution Mini-Chart (Recharts) */}
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                       <span className="font-semibold text-slate-900">
-                        Pillar Distribution ({metricView === 'beneficiaries' ? 'Beneficiaries' : metricView === 'budget' ? 'Capital ₦M' : 'Published Activities'})
+                        {lockedPillar
+                          ? inspectedLga
+                            ? `Community Breakdown (${metricView === 'beneficiaries' ? 'Beneficiaries' : metricView === 'budget' ? 'Capital ₦M' : 'Published Activities'})`
+                            : `District Distribution (${metricView === 'beneficiaries' ? 'Beneficiaries' : metricView === 'budget' ? 'Capital ₦M' : 'Published Activities'})`
+                          : `Pillar Distribution (${metricView === 'beneficiaries' ? 'Beneficiaries' : metricView === 'budget' ? 'Capital ₦M' : 'Published Activities'})`}
                       </span>
                       <span className="text-[11px] text-slate-500 font-mono tabular-nums">
-                        {pillars.length} Pillars
+                        {lockedPillar
+                          ? inspectedLga
+                            ? `${pillarChartData.length} Community Site(s)`
+                            : '3 Districts'
+                          : `${pillars.length} Pillars`}
                       </span>
                     </div>
 
@@ -1964,7 +2089,7 @@ export const AkwaIbomStateMap: React.FC<AkwaIbomStateMapProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500 py-2">
+                      <p className="text-xs text-slate-500 py-2 text-justified">
                         {inspectedLga
                           ? `No published community records exist for ${inspectedLga.name} LGA yet. Select another shaded council to inspect verified impact.`
                           : 'Hover or click any of the 31 Akwa Ibom councils on the map to inspect verified community dossiers.'}

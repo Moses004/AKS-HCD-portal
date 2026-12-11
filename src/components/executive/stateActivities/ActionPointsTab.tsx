@@ -151,7 +151,7 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
               <Clock className="w-4 h-4 text-emerald-700" />
               State-Level Follow-Up Action Points & Institutional Commitments
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 text-justified">
               Track resolutions, assignments to MDAs, target completion dates, and fulfillment notes.
             </p>
           </div>
@@ -300,7 +300,7 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
                     <h4 className="text-xs font-bold text-slate-900">{item.action_title}</h4>
 
                     {item.action_description && (
-                      <p className="text-[11px] text-slate-600 line-clamp-2">
+                      <p className="text-[11px] text-slate-600 line-clamp-2 content-justified">
                         {item.action_description}
                       </p>
                     )}
@@ -324,7 +324,7 @@ export const ActionPointsTab: React.FC<ActionPointsTabProps> = ({
                     </div>
 
                     {item.completion_notes && (
-                      <div className="p-2 rounded bg-emerald-50/60 border border-emerald-200/60 text-[11px] text-emerald-900 mt-1">
+                      <div className="p-2 rounded bg-emerald-50/60 border border-emerald-200/60 text-[11px] text-emerald-900 mt-1 content-justified">
                         <strong>Completion Notes:</strong> {item.completion_notes}
                       </div>
                     )}

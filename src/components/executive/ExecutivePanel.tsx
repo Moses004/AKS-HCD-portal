@@ -603,7 +603,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
               State-Wide Executive Control Panel
             </h2>
 
-            <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl leading-relaxed text-justified">
               Centralized validation pipeline for cross-examining proof of work across all 31 Local Government Areas. Approvals immediately update public maps and state analytical counters.
             </p>
           </div>
@@ -668,8 +668,10 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <div className="min-w-0">
               <strong className="block text-amber-950">Viewing in Preview Mode:</strong>
-              You are currently logged in as <strong>{currentUser.name}</strong> ({currentUser.role}).
-              Only users with <strong>State Super-Admin</strong> credentials can execute approvals and publish projects.
+              <p className="text-justified mt-0.5">
+                You are currently logged in as <strong>{currentUser.name}</strong> ({currentUser.role}).
+                Only users with <strong>State Super-Admin</strong> credentials can execute approvals and publish projects.
+              </p>
             </div>
           </div>
           <button
@@ -687,7 +689,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div className="min-w-0">
               <strong className="block font-bold text-amber-900">Database Permissions Notice:</strong>
-              <p className="text-amber-900/90 leading-relaxed mt-0.5 break-words">{diagnosticNotice}</p>
+              <p className="text-amber-900/90 leading-relaxed mt-0.5 break-words content-justified">{diagnosticNotice}</p>
             </div>
           </div>
           <button
@@ -709,7 +711,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
               <h3 className="text-base font-bold text-white mt-1">
                 Zero Activities in Cloud Database
               </h3>
-              <p className="text-xs text-emerald-200/80 leading-relaxed max-w-2xl mt-1">
+              <p className="text-xs text-emerald-200/80 leading-relaxed max-w-2xl mt-1 text-justified">
                 The database is clean and authenticated. You can record live grassroots projects directly through the LGA Desk Workspace, or initialize the verified 31-LGA Akwa Ibom State Baseline Dataset now.
               </p>
             </div>
@@ -913,7 +915,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
         {/* Global OfflineSyncBanner alignment footer when offline */}
         {!isOnline && (
           <div className="mt-2.5 pt-2.5 border-t border-amber-200/90 text-[11px] text-amber-900 flex items-center justify-between">
-            <span>
+            <span className="text-justified block">
               <strong>Offline Mode Notice:</strong> In full alignment with the Global OfflineSyncBanner, all PTR security test runs and mathematical assertions are securely queued in browser storage. Auto-sync will dispatch telemetry to the State Cloud the moment network connectivity resumes.
             </span>
           </div>
@@ -1222,7 +1224,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   <h4 className="text-sm font-bold text-slate-900">
                     Superseded Evidence Storage Cleanup Queue (hcd-evidence-vault)
                   </h4>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 text-justified">
                     Tracks superseded storage paths when an LGA Desk Officer replaces an attachment or attendance sheet and bucket RLS retains the old object for administrative review.
                   </p>
                 </div>
@@ -1419,7 +1421,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-start gap-2">
                           <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                          <div>
+                          <div className="content-justified">
                             <strong className="font-bold">
                               GIS Proximity Alert ({proximityAlerts.length} nearby record{proximityAlerts.length > 1 ? 's' : ''} in same pillar):
                             </strong>{' '}
@@ -1485,7 +1487,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
                     {/* Notes from LGA Officer */}
                     {activity.submissionNotes && (
-                      <div className="text-xs text-slate-600 bg-emerald-50/40 p-2.5 rounded-lg border border-emerald-100">
+                      <div className="text-xs text-slate-600 bg-emerald-50/40 p-2.5 rounded-lg border border-emerald-100 content-justified">
                         <strong className="text-emerald-950 font-bold">LGA Notes:</strong> {activity.submissionNotes}
                       </div>
                     )}
@@ -1561,7 +1563,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
           <div className="p-4 bg-emerald-50/60 border border-emerald-200/80 rounded-xl text-xs text-emerald-950 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-emerald-800 shrink-0" />
-              <span>
+              <span className="text-justified block">
                 <strong>Data Immutability Protocol:</strong> All {publishedActivities.length} published records are locked against LGA modification. Only State Super-Admins can unlock or revert a record if audits require revisions.
               </span>
             </div>
@@ -1709,7 +1711,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
                   {reportingLgaCount} / 31 Councils Active
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5 text-justified">
                 Authentic cross-council ranking derived strictly from published database records. Unrecorded councils display as pending.
               </p>
             </div>
@@ -1987,7 +1989,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
           <div className="bg-amber-50/80 border border-amber-200/90 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amber-900">
             <div className="flex items-start sm:items-center gap-2 min-w-0">
               <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-              <span>
+              <span className="text-justified block">
                 <strong>Integrated Executive Sub-Panel:</strong> Executing live security sandboxing, cross-tenant isolation enforcement, and mathematical ingestion audits directly within the State Executive suite.
               </span>
             </div>
@@ -2010,7 +2012,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
             <div className="font-bold text-[#0E6B4D]">
               ARISE Agenda Human Capital Development Transparency Portal
             </div>
-            <div>
+            <div className="text-justified">
               This executive briefing reflects live Cabinet-verified metrics and static chart snapshots generated from the Akwa Ibom State 31-LGA HCD Repository.
             </div>
           </div>

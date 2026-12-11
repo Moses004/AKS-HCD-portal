@@ -1052,7 +1052,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
             <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight text-balance">
               Quarterly Milestone &amp; KPI Target Tracking
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed text-justified">
               Monitor quarter-by-quarter strategic KPIs, compare verified LGA outputs against approved targets, and manage project phase deliverables across Akwa Ibom State.
             </p>
           </div>
@@ -1300,7 +1300,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                   ? `FY ${selectedYear} Quarterly Milestone Delivery & Attainment`
                   : `${periodRange.label} Pillar Beneficiary Target vs. Actual`}
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5 text-justified">
                 {chartMode === 'quarters'
                   ? 'Click any quarter bar to focus the scorecard and milestone list.'
                   : 'Compares verified beneficiaries against quarterly strategic targets across all 6 HCD pillars.'}
@@ -1989,7 +1989,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                                         })}
                                       </div>
                                       {row.definition.notes && (
-                                        <p className="text-[11px] text-slate-600 pt-1">
+                                        <p className="text-[11px] text-slate-600 pt-1 content-justified">
                                           {row.definition.notes}
                                         </p>
                                       )}
@@ -2462,7 +2462,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                     ? `Configure Quarterly Targets (${editingKpi.code})`
                     : `Create Quarterly KPI for FY ${selectedYear}`}
                 </h3>
-                <p className="text-xs text-emerald-100/90 mt-0.5">
+                <p className="text-xs text-emerald-100/90 mt-0.5 text-justified">
                   Set Q1–Q4 performance thresholds for executive cabinet oversight.
                 </p>
               </div>

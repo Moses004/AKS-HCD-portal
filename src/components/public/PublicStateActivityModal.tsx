@@ -167,7 +167,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
               <FileText className="w-3.5 h-3.5 text-emerald-700" />
               Executive Purpose & Context
             </h4>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap content-justified">
               {activity.description}
             </div>
           </div>
@@ -181,7 +181,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                     <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                     Key Strategic Outcomes
                   </h4>
-                  <div className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  <div className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap content-justified">
                     {activity.key_outcomes}
                   </div>
                 </div>
@@ -193,7 +193,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                     <Award className="w-3.5 h-3.5 text-amber-700" />
                     Resolutions & Commitments
                   </h4>
-                  <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap content-justified">
                     {activity.decisions_resolutions}
                   </div>
                 </div>
@@ -227,7 +227,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                         </p>
                       )}
                       {sh.notes && (
-                        <p className="text-[10px] text-slate-400 italic mt-0.5">{sh.notes}</p>
+                        <p className="text-[10px] text-slate-400 italic mt-0.5 content-justified">{sh.notes}</p>
                       )}
                     </div>
                   ))}
@@ -270,7 +270,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                           )}
                         </div>
                         {item.action_description && (
-                          <p className="text-[11px] text-slate-600">{item.action_description}</p>
+                          <p className="text-[11px] text-slate-600 content-justified">{item.action_description}</p>
                         )}
                         <p className="text-[10px] text-slate-500">
                           Responsible Agency: <strong className="text-slate-700">{item.responsible_institution}</strong> · Deadline: {item.due_date}
@@ -292,7 +292,7 @@ export const PublicStateActivityModal: React.FC<PublicStateActivityModalProps> =
                   <span className="font-bold text-emerald-950">
                     Official Supporting Evidence Attached ({activity.evidence_files.length} Files)
                   </span>
-                  <p className="text-[11px] text-emerald-800/80">
+                  <p className="text-[11px] text-emerald-800/80 text-justified">
                     Meeting minutes, communique registers, and photographic documentation held in the Akwa Ibom State Evidence Vault.
                   </p>
                 </div>

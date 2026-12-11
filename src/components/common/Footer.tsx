@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
                 </p>
               </div>
             </div>
-            <p className="text-xs text-emerald-200/80 leading-relaxed">
+            <p className="text-xs text-emerald-200/80 leading-relaxed text-justified">
               Unified digital infrastructure aggregating, measuring, and verifying human capacity investments across all 31 Local Government Areas in alignment with the ARISE Agenda.
             </p>
             <div className="space-y-2 pt-1 text-xs text-emerald-300">
@@ -51,7 +51,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
                   hcd.support@akwaibomstate.gov.ng
                 </a>
               </div>
-              <p className="text-[11px] text-emerald-200/75 leading-relaxed">
+              <p className="text-[11px] text-emerald-200/75 leading-relaxed text-justified">
                 Citizen Helpdesk &amp; Transparency Desk · Mon–Fri, 8:00 AM – 4:00 PM WAT
               </p>
             </div>
@@ -82,15 +82,15 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
             <div className="space-y-2 text-xs text-emerald-200/70">
               <div>
                 <strong className="text-white">Uyo District (NE):</strong>
-                <p className="text-[11px] text-emerald-300/80">9 LGAs · Uyo, Itu, Ibiono Ibom, Etinan, Ibesikpo, Nsit Ubium, Nsit Ibom, Nsit Atai, Uruan</p>
+                <p className="text-[11px] text-emerald-300/80 text-justified">9 LGAs · Uyo, Itu, Ibiono Ibom, Etinan, Ibesikpo, Nsit Ubium, Nsit Ibom, Nsit Atai, Uruan</p>
               </div>
               <div>
                 <strong className="text-white">Ikot Ekpene District (NW):</strong>
-                <p className="text-[11px] text-emerald-300/80">10 LGAs · Ikot Ekpene, Abak, Essien Udim, Etim Ekpo, Ika, Ikono, Ini, Obot Akara, Oruk Anam, Ukanafun</p>
+                <p className="text-[11px] text-emerald-300/80 text-justified">10 LGAs · Ikot Ekpene, Abak, Essien Udim, Etim Ekpo, Ika, Ikono, Ini, Obot Akara, Oruk Anam, Ukanafun</p>
               </div>
               <div>
                 <strong className="text-white">Eket District (South):</strong>
-                <p className="text-[11px] text-emerald-300/80">12 LGAs · Eket, Ibeno, Eastern Obolo, Ikot Abasi, Mkpat Enin, Onna, Esit Eket, Mbo, Okobo, Oron, Udung Uko, Urue-Offong/Oruko</p>
+                <p className="text-[11px] text-emerald-300/80 text-justified">12 LGAs · Eket, Ibeno, Eastern Obolo, Ikot Abasi, Mkpat Enin, Onna, Esit Eket, Mbo, Okobo, Oron, Udung Uko, Urue-Offong/Oruko</p>
               </div>
             </div>
           </div>
@@ -100,7 +100,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
             <h5 className="text-white font-semibold text-xs tracking-wider uppercase">
               Architecture & Security
             </h5>
-            <p className="text-xs text-emerald-200/80 leading-relaxed">
+            <p className="text-xs text-emerald-200/80 leading-relaxed text-justified">
               Multi-tenant isolation backed by software-enforced Row-Level Security, demographic balance assertions, and offline field sync caches.
             </p>
             <div className="p-3 rounded-lg bg-emerald-900/50 border border-emerald-700/60 text-[11px] space-y-1.5">
@@ -108,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectLga, onNavigate }) => {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Strict Tenant Sandboxing</span>
               </div>
-              <p className="text-emerald-200/70">
+              <p className="text-emerald-200/70 text-justified">
                 LGA contributors cannot mutate peer council datasets. All published metrics require State Cabinet sign-off.
               </p>
             </div>

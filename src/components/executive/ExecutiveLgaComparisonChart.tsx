@@ -207,7 +207,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
               Side-by-Side Regional Benchmark
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1 max-w-2xl">
+          <p className="text-xs text-slate-500 mt-1 max-w-2xl text-justified">
             Side-by-side Recharts cross-council comparative evaluation of human capital participants across all 31 Local Government Areas. Identify top-performing regions, high-impact clusters, and capacity growth velocity.
           </p>
         </div>
@@ -809,7 +809,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
               <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>Reporting Leader</span>
             </div>
-            <p className="text-slate-600 leading-relaxed text-[11px]">
+            <p className="text-slate-600 leading-relaxed text-[11px] text-justified">
               {summaryKpis.topLga ? (
                 <>
                   <strong className="text-slate-900">{summaryKpis.topLga.name}</strong> leads currently reporting councils with{' '}
@@ -832,7 +832,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
               <Compass className="w-3.5 h-3.5 text-[#0E7490]" />
               <span>Senatorial District Reach</span>
             </div>
-            <p className="text-slate-600 leading-relaxed text-[11px]">
+            <p className="text-slate-600 leading-relaxed text-[11px] text-justified">
               {summaryKpis.leadingDistrict ? (
                 <>
                   <strong className="text-slate-900">{summaryKpis.leadingDistrict.name}</strong> accounts for{' '}
@@ -851,7 +851,7 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
               <Award className="w-3.5 h-3.5 text-emerald-700" />
               <span>Database Council Reach</span>
             </div>
-            <p className="text-slate-600 leading-relaxed text-[11px]">
+            <p className="text-slate-600 leading-relaxed text-[11px] text-justified">
               <strong className="font-mono text-emerald-800">{summaryKpis.activeCount} of 31</strong> Local Government Areas currently have verified projects logged in the cloud database. Live sync automatically ingests new council submissions in real time.
             </p>
           </div>

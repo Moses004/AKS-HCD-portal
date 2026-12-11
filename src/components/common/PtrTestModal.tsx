@@ -140,7 +140,7 @@ export const PtrTestModal: React.FC<{ embedded?: boolean }> = ({ embedded = fals
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight break-words">
             Security Sandboxing & Integrity Assertions
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl text-justified">
             Live automated validation test runners executing Row-Level Security isolation between autonomous local governments and mathematical demographic ingestion checks.
           </p>
         </div>
@@ -367,7 +367,7 @@ export const PtrTestModal: React.FC<{ embedded?: boolean }> = ({ embedded = fals
             <FileText className="w-5 h-5 text-emerald-800 shrink-0" />
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-slate-900">Live Security Audit Log Trail</h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 text-justified">
                 Immutable chronological log records of state actions and blocked cross-tenant attempts
               </p>
             </div>

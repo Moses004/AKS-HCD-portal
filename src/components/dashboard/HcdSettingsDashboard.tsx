@@ -346,7 +346,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
               HCD Settings: Strategic Initiative Performance
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed break-words">
+            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed break-words text-justified">
               Monitoring distinct human capital development initiatives delivered across four strategic frontline settings: 
               <strong> Homes</strong>, <strong>Communities</strong>, <strong>Learning Institutions</strong>, and <strong>Workplaces</strong>. 
               Authoritative results powered by <code className="font-mono text-emerald-900 bg-emerald-50 px-1 py-0.2 rounded text-[11px] break-all">public.hcd_lga_target_performance</code>.

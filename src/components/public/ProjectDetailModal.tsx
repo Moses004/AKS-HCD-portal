@@ -582,7 +582,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                         </div>
 
                         {!isEditingMilestones ? (
-                          <p className="text-[11px] text-slate-600 leading-relaxed">
+                          <p className="text-[11px] text-slate-600 leading-relaxed content-justified">
                             {ms.description || 'Target capacity deliverable.'}
                           </p>
                         ) : (
@@ -819,7 +819,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                           )}
                         </div>
                         {asset.caption && (
-                          <p className="text-slate-600 text-[11px]">{asset.caption}</p>
+                          <p className="text-slate-600 text-[11px] content-justified">{asset.caption}</p>
                         )}
                       </div>
                     </div>
@@ -942,7 +942,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                         </span>
                       </div>
                       {m.notes && (
-                        <p className="text-[11px] text-slate-600 italic border-t border-slate-200/60 pt-1 mt-1">
+                        <p className="text-[11px] text-slate-600 italic border-t border-slate-200/60 pt-1 mt-1 content-justified">
                           "{m.notes}"
                         </p>
                       )}

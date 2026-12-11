@@ -592,7 +592,7 @@ export const LivelihoodImpactFlow: React.FC<LivelihoodImpactFlowProps> = ({
             <h3 className="font-display text-lg sm:text-2xl font-bold text-white tracking-tight break-words">
               Akwa Ibom Livelihood Impact Flow
             </h3>
-            <p className="text-xs text-emerald-100/85 max-w-2xl">
+            <p className="text-xs text-emerald-100/85 max-w-2xl text-justified">
               Trace how verified grassroots beneficiaries across {scope === 'all' ? 'all 31 Local Government Areas' : `${DISTRICT_META[scope].label}`} progress from HCD Capacity Building pillars into measurable Economic Empowerment pathways.
             </p>
           </div>

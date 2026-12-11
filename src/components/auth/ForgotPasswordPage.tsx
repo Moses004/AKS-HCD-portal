@@ -86,7 +86,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
                 </h1>
               </div>
             </div>
-            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed">
+            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed text-justified">
               Submit your official registered email address to receive password reset authorization.
             </p>
           </div>
@@ -111,8 +111,8 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
                     {successMessage}
                   </p>
                 </div>
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-left text-[11px] text-slate-600">
-                  <p>
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600">
+                  <p className="text-justified">
                     Please verify your official inbox and click the enclosed secure link. If you do not see the message within 3 minutes, check your spam or quarantine folder.
                   </p>
                 </div>

@@ -49,8 +49,18 @@ const LgaReportExportCentre = lazy(() =>
     default: m.LgaReportExportCentre,
   }))
 );
+const PillarDetailPage = lazy(() =>
+  import('./components/pillars/PillarDetailPage').then((m) => ({
+    default: m.PillarDetailPage,
+  }))
+);
 
 type TabType = 'public' | 'lga' | 'executive' | 'ptr' | 'requests' | 'targets' | 'state-activities';
+
+const parsePillarRoute = (route: string): string | null => {
+  const match = /^\/public\/pillars\/([^/]+)$/.exec(route);
+  return match ? decodeURIComponent(match[1]) : null;
+};
 
 const KNOWN_ROUTES = new Set([
   '/',
@@ -130,6 +140,17 @@ function AppContent() {
   const [editingDraftSection, setEditingDraftSection] = useState<'evidence' | undefined>(undefined);
   const [focusedPublicLgaId, setFocusedPublicLgaId] = useState<string | null>(null);
   const [publicSearchQuery, setPublicSearchQuery] = useState<string>('');
+  const [persistedPortalFilters, setPersistedPortalFilters] = useState<{
+    selectedPillar: string;
+    districtFilter: string;
+    selectedLgaId: string | null;
+    spotlightPillarCode: string;
+  }>({
+    selectedPillar: 'all',
+    districtFilter: 'all',
+    selectedLgaId: null,
+    spotlightPillarCode: 'education',
+  });
 
   const editingDraftActivity = editingDraftActivityId
     ? activities.find((a) => a.id === editingDraftActivityId) || null
@@ -171,13 +192,13 @@ function AppContent() {
     }
   }, [isPasswordRecovery, currentRoute]);
 
-  const handleNavigate = (route: string) => {
+  const handleNavigate = (route: string, scrollAnchorId?: string) => {
     if (typeof window !== 'undefined' && window.location.pathname !== route) {
       window.history.pushState({}, '', route);
     }
     setCurrentRoute(route);
 
-    if (route === '/') setCurrentTab('public');
+    if (route === '/' || parsePillarRoute(route)) setCurrentTab('public');
     else if (route === '/lga') setCurrentTab('lga');
     else if (route === '/executive') setCurrentTab('executive');
     else if (route === '/executive/requests') setCurrentTab('requests');
@@ -185,7 +206,18 @@ function AppContent() {
     else if (route === '/executive/state-activities') setCurrentTab('state-activities');
     else if (route === '/reports') setCurrentTab('public');
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollAnchorId) {
+      setTimeout(() => {
+        const el = document.getElementById(scrollAnchorId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 80);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleTabChange = (tab: TabType) => {
@@ -259,6 +291,21 @@ function AppContent() {
             onClose={() => handleNavigate('/')}
           />
         </div>
+      );
+    }
+
+    // 1C. Dedicated Pillar Intelligence Dashboard Route (/public/pillars/:pillarId)
+    const pillarRouteId = parsePillarRoute(currentRoute);
+    if (pillarRouteId !== null) {
+      return (
+        <PillarDetailPage
+          pillarId={pillarRouteId}
+          onBackToSixPillars={() => handleNavigate('/', 'pillars-section')}
+          onSelectPillarRoute={(nextPillarId) =>
+            handleNavigate(`/public/pillars/${encodeURIComponent(nextPillarId)}`)
+          }
+          onViewActivity={(act) => setInspectedActivity(act)}
+        />
       );
     }
 
@@ -424,6 +471,11 @@ function AppContent() {
         onViewActivity={(act) => setInspectedActivity(act)}
         onOpenReportExport={() => setIsReportExportOpen(true)}
         onNavigateToLga={handleNavigateToLga}
+        onOpenPillarDashboard={(pillarId) =>
+          handleNavigate(`/public/pillars/${encodeURIComponent(pillarId)}`)
+        }
+        persistedFilters={persistedPortalFilters}
+        onPersistedFiltersChange={setPersistedPortalFilters}
         externalSelectedLgaId={focusedPublicLgaId}
         onClearExternalLga={() => setFocusedPublicLgaId(null)}
         externalSearchQuery={publicSearchQuery}

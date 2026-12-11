@@ -126,7 +126,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white break-words">
               State-Level Activities & Strategic Initiatives
             </h2>
-            <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl mt-1">
+            <p className="text-emerald-100/90 text-xs sm:text-sm max-w-2xl mt-1 text-justified">
               Authoritative registry and tracking of executive M&E missions, inter-ministerial council meetings, development partnerships, and follow-up action points across Akwa Ibom State.
             </p>
           </div>

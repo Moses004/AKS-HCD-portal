@@ -184,7 +184,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   State Super-Admin
                 </span>
               </h2>
-              <p className="text-xs text-emerald-200/80 mt-0.5">
+              <p className="text-xs text-emerald-200/80 mt-0.5 text-justified">
                 Manage LGA Desk Officers, State Administrator Credentials, and 31-LGA Jurisdictions
               </p>
             </div>

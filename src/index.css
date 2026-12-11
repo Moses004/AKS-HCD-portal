@@ -32,6 +32,12 @@
   --spacing-card-pad-sm: 1.25rem;    /* 20px compact metric card inner padding */
   --spacing-card-pad: 1.5rem;        /* 24px standard card inner padding */
   --spacing-card-pad-lg: 2rem;       /* 32px hero/command banner inner padding */
+
+  /* Responsive Prose Typography Tokens */
+  --measure-prose: 70ch;
+  --prose-line-height: 1.62;
+  --fluid-prose-sm: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --fluid-prose-base: clamp(0.875rem, 0.84rem + 0.22vw, 1rem);
 }
 
 @media (max-width: 639px) {
@@ -85,6 +91,13 @@
 
   .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   .tabular-nums {
@@ -182,6 +195,82 @@
   .executive-static-chart-img,
   .executive-static-sparkline-img {
     display: none;
+  }
+
+  /* ========================================================================
+     GLOBAL RESPONSIVE TEXT JUSTIFICATION & PROSE TYPOGRAPHY SYSTEM
+     Safe across 320px phones, tablets, laptops, desktops, and high zoom.
+     ======================================================================== */
+  .text-justified,
+  .content-justified {
+    text-align: left;
+    text-align-last: left;
+    line-height: clamp(1.55, 1.48 + 0.22vw, 1.68);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .paragraph-justified,
+  .text-readable {
+    text-align: left;
+    text-align-last: left;
+    max-width: min(100%, var(--measure-prose, 70ch));
+    line-height: var(--prose-line-height, 1.62);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    min-width: 0;
+  }
+
+  .responsive-prose {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .responsive-prose p,
+  .responsive-prose li,
+  .responsive-prose blockquote {
+    text-align: left;
+    text-align-last: left;
+    line-height: var(--prose-line-height, 1.62);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  .responsive-prose :is(h1, h2, h3, h4, h5, h6, button, a, input, select, textarea, label, th, td, code, pre, .no-justify) {
+    text-align: left;
+    text-align-last: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+
+  @media (min-width: 360px) {
+    .text-justified,
+    .content-justified,
+    .paragraph-justified,
+    .text-readable,
+    .responsive-prose p,
+    .responsive-prose li,
+    .responsive-prose blockquote {
+      text-align: justify;
+      text-align-last: left;
+      text-justify: inter-word;
+      text-wrap: pretty;
+    }
+  }
+
+  .no-justify {
+    text-align: left !important;
+    text-align-last: left !important;
+    hyphens: none !important;
+    -webkit-hyphens: none !important;
   }
 }
 
@@ -391,6 +480,25 @@
   p {
     orphans: 3;
     widows: 3;
+  }
+
+  .text-justified,
+  .content-justified,
+  .paragraph-justified,
+  .text-readable,
+  .responsive-prose p,
+  .responsive-prose li {
+    text-align: justify !important;
+    text-align-last: left !important;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  .no-justify {
+    text-align: left !important;
+    text-align-last: left !important;
+    hyphens: none !important;
   }
 
   /* 5. Tables & Data Grids */

@@ -85,7 +85,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                 </h1>
               </div>
             </div>
-            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed">
+            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed text-justified">
               Akwa Ibom State Human Capital Development platform requires verified role clearance for operational workspaces.
             </p>
           </div>
@@ -113,7 +113,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                     <h2 className="text-base font-bold text-emerald-950">
                       Account Approved & Active
                     </h2>
-                    <p className="text-xs text-emerald-900/90 leading-relaxed">
+                    <p className="text-xs text-emerald-900/90 leading-relaxed text-justified">
                       Your clearance has been approved. You have full access to your assigned operational workspace.
                     </p>
                     <div className="pt-2">
@@ -142,7 +142,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                     <h2 className="text-base font-bold text-amber-950">
                       Authorization Request Under Review
                     </h2>
-                    <p className="text-xs text-amber-900/90 leading-relaxed">
+                    <p className="text-xs text-amber-900/90 leading-relaxed text-justified">
                       Your application has been received and queued in the State Executive Directorate review roster. For data integrity and statutory oversight, operational workspaces remain locked until authorized by a verified State Super-Administrator.
                     </p>
                   </div>
@@ -163,7 +163,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                     <h2 className="text-base font-bold text-rose-950">
                       Application Was Not Approved
                     </h2>
-                    <p className="text-xs text-rose-900/90 leading-relaxed">
+                    <p className="text-xs text-rose-900/90 leading-relaxed text-justified">
                       Your request for privileged workspace access was reviewed and could not be approved at this time. Please confer with your Local Government Council Head of Service or the Directorate of Human Capital Development Secretariat.
                     </p>
                   </div>
@@ -184,7 +184,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                     <h2 className="text-base font-bold text-slate-950">
                       Administrative Privileges Suspended
                     </h2>
-                    <p className="text-xs text-slate-700 leading-relaxed">
+                    <p className="text-xs text-slate-700 leading-relaxed text-justified">
                       Operational privileges on this personnel account have been temporarily suspended by executive directive. Contact the State Super-Administrator to request reactivation.
                     </p>
                   </div>
@@ -205,7 +205,7 @@ export const AccessPendingPage: React.FC<AccessPendingPageProps> = ({ onNavigate
                     <h2 className="text-base font-bold text-blue-950">
                       Administrative Profile Pending Provisioning
                     </h2>
-                    <p className="text-xs text-blue-900/90 leading-relaxed">
+                    <p className="text-xs text-blue-900/90 leading-relaxed text-justified">
                       You are authenticated, but no active administrative profile record was located in the official state database. Operational access requires a provisioned profile row.
                     </p>
                   </div>

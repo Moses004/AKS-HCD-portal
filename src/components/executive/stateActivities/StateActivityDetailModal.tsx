@@ -168,7 +168,7 @@ export const StateActivityDetailModal: React.FC<StateActivityDetailModalProps> =
                 <AlertCircle className="w-4 h-4" />
                 <span>Returned for Revision</span>
               </div>
-              <p className="text-xs">{activity.rejection_reason}</p>
+              <p className="text-xs content-justified">{activity.rejection_reason}</p>
             </div>
           )}
 
@@ -214,7 +214,7 @@ export const StateActivityDetailModal: React.FC<StateActivityDetailModalProps> =
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Activity Description & Mandate
             </h4>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-line leading-relaxed content-justified">
               {activity.description}
             </div>
           </div>
@@ -251,7 +251,7 @@ export const StateActivityDetailModal: React.FC<StateActivityDetailModalProps> =
                       </p>
                     )}
                     {sh.notes && (
-                      <p className="text-[11px] text-slate-500 italic">
+                      <p className="text-[11px] text-slate-500 italic content-justified">
                         &quot;{sh.notes}&quot;
                       </p>
                     )}
@@ -270,7 +270,7 @@ export const StateActivityDetailModal: React.FC<StateActivityDetailModalProps> =
                     <Award className="w-3.5 h-3.5 text-emerald-700" />
                     Key Outcomes Achieved
                   </h4>
-                  <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200/80 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                  <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200/80 text-xs text-slate-800 whitespace-pre-line leading-relaxed content-justified">
                     {activity.key_outcomes}
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export const StateActivityDetailModal: React.FC<StateActivityDetailModalProps> =
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                     Decisions & Resolutions
                   </h4>
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed content-justified">
                     {activity.decisions_resolutions}
                   </div>
                 </div>

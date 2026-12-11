@@ -499,7 +499,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   Live Supabase Layer
                 </span>
               </div>
-              <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed text-justified">
                 Establish approved indicator baselines, annual targets, and performance directions across all 31 Local Government Areas. Governed by multi-role RLS and security-invoker calculations.
               </p>
             </div>
@@ -717,7 +717,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                 {filteredTargets.length} record{filteredTargets.length !== 1 ? 's' : ''}
               </span>
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5 text-justified">
               Governed by public.hcd_indicator_targets table with unique constraint on LGA, indicator code, and year.
             </p>
           </div>
@@ -1059,7 +1059,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                   <h3 id="target-create-modal-title" className="text-base sm:text-lg font-black tracking-tight text-white truncate">
                     {editingTarget ? 'Edit Target Definition' : 'Define New Annual Target'}
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-emerald-200">
+                  <p className="text-[11px] sm:text-xs text-emerald-200 text-justified">
                     Saves to public.hcd_indicator_targets in draft status pending executive approval.
                   </p>
                 </div>
@@ -1092,7 +1092,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
                     Existing Target Detected
                   </span>
-                  <p>
+                  <p className="text-justified">
                     A target already exists for {duplicateTargetWarning.lga_name} on indicator {duplicateTargetWarning.indicator_code} for {duplicateTargetWarning.reporting_year}. Current target value is {duplicateTargetWarning.target_value} {duplicateTargetWarning.measurement_unit} (Status: {duplicateTargetWarning.target_status}).
                   </p>
                 </div>
@@ -1149,7 +1149,7 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
                       {selectedFormIndicator.reporting_category}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-[11px] text-slate-600 leading-relaxed content-justified">
                     <strong>Definition:</strong> {selectedFormIndicator.definition}
                   </p>
                   <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 text-[10px] text-slate-500 pt-1 border-t border-slate-200">
@@ -1460,14 +1460,14 @@ export const TargetManagementPanel: React.FC<TargetManagementPanelProps> = ({
               {viewingTarget.source_reference && (
                 <div className="border-t border-slate-100 pt-3">
                   <span className="font-bold text-slate-900 block">Source Reference</span>
-                  <p className="text-[11px] text-slate-600">{viewingTarget.source_reference}</p>
+                  <p className="text-[11px] text-slate-600 content-justified">{viewingTarget.source_reference}</p>
                 </div>
               )}
 
               {viewingTarget.target_notes && (
                 <div className="border-t border-slate-100 pt-3">
                   <span className="font-bold text-slate-900 block">Target Notes</span>
-                  <p className="text-[11px] text-slate-600">{viewingTarget.target_notes}</p>
+                  <p className="text-[11px] text-slate-600 content-justified">{viewingTarget.target_notes}</p>
                 </div>
               )}
             </div>

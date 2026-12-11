@@ -444,7 +444,7 @@ export const HcdEvolutionTimeline: React.FC<HcdEvolutionTimelineProps> = ({
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight text-balance">
                 Akwa Ibom HCD Evolution Timeline
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed text-justified">
                 Scroll, drag, or scrub across the state-wide trajectory of human capital development—from foundational policy adoption through live 31-LGA verification to the 2030 prosperity horizon.
               </p>
             </div>
@@ -820,7 +820,7 @@ const MilestoneCard: React.FC<MilestoneCardProps> = ({
             <h3 className="font-display text-lg font-bold text-slate-950 leading-snug group-hover:text-[#0E6B4D] transition-colors text-balance">
               {milestone.title}
             </h3>
-            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed text-justified">
               {milestone.summary}
             </p>
           </div>

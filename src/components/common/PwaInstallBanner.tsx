@@ -176,7 +176,7 @@ export const PwaInstallBanner: React.FC = () => {
 
             <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-[11px] text-emerald-800 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-              <span>Once added, the AKS-HCD Portal opens like a native app and caches data for full offline access.</span>
+              <span className="text-justified">Once added, the AKS-HCD Portal opens like a native app and caches data for full offline access.</span>
             </div>
 
             <button

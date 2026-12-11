@@ -190,7 +190,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({ isOpen, onClose, onN
                 <h4 className="text-base font-bold text-slate-900">
                   Public Citizen / Observer Mode
                 </h4>
-                <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed text-justified">
                   You are browsing the Akwa Ibom State Human Capital Development Public Transparency Portal. Official personnel can authenticate or request workspace credentials below.
                 </p>
               </div>

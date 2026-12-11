@@ -136,7 +136,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
               </span>
             </div>
             <h4 className="text-sm font-bold text-slate-900">State Activities Register</h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1 text-justified">
               Full dataset of state-level M&E activities, council meetings, and partnerships with complete stakeholder counts.
             </p>
             <div className="mt-3 text-xs text-slate-600 font-semibold">
@@ -165,7 +165,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
               </span>
             </div>
             <h4 className="text-sm font-bold text-slate-900">Action Points Register</h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1 text-justified">
               Follow-up resolutions, responsible MDAs, assigned personnel, fulfillment deadlines, and completion remarks.
             </p>
             <div className="mt-3 text-xs text-slate-600 font-semibold">
@@ -196,7 +196,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
               </span>
             </div>
             <h4 className="text-sm font-bold text-slate-900">Executive Print & PDF Briefing</h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1 text-justified">
               Formatted state summary report with embedded official Akwa Ibom State HCD logo & letterhead for Executive Cabinet briefings.
             </p>
             <div className="mt-3 text-xs text-slate-600 font-semibold">
@@ -233,7 +233,7 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
             <h3 className="text-sm font-bold text-slate-900">
               Consolidated Cross-Level Reporting Overview (LGA vs State)
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 text-justified">
               Read-only aggregate reconciling both 31-LGA grassroots interventions and State-level executive activities.
             </p>
           </div>

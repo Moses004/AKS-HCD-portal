@@ -314,7 +314,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                 </h1>
               </div>
             </div>
-            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed">
+            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed text-justified">
               Establish a new, authenticated password for your verified Akwa Ibom State Human Capital Development personnel account.
             </p>
           </div>
@@ -354,9 +354,9 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs space-y-2 text-slate-600">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2 text-slate-600">
                   <div className="font-bold text-slate-800">Security Guidelines:</div>
-                  <ul className="list-disc list-inside space-y-1 text-[11px]">
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-justified">
                     <li>Recovery links expire automatically after 60 minutes for government security compliance.</li>
                     <li>Each password reset link can only be used once.</li>
                     <li>If you submitted multiple requests, only the link in the most recent email is active.</li>
@@ -407,10 +407,10 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                 </div>
 
                 {/* Security Advice Card */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs space-y-2 text-slate-600">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2 text-slate-600">
                   <div className="flex items-start gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <div className="leading-relaxed">
+                    <div className="leading-relaxed text-justified">
                       <strong>Security Policy:</strong> For administrative audit compliance, temporary recovery access tokens have been safely terminated. Please authenticate with your new credentials.
                     </div>
                   </div>

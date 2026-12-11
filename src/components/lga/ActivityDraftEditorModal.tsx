@@ -1264,7 +1264,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 <strong className="font-bold text-sm block text-amber-950">
                   {editPermission.title || 'Read-Only Record'}
                 </strong>
-                <p className="leading-relaxed text-amber-900">
+                <p className="leading-relaxed text-amber-900 content-justified">
                   {editPermission.explanation}
                 </p>
               </div>
@@ -1275,7 +1275,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
           {isDemoMode && (
             <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950 flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-              <div>
+              <div className="text-justified">
                 <strong>Demo Mode Protection Active:</strong> Live uploads and deletions in the{' '}
                 <code className="font-mono bg-purple-100 px-1 rounded">hcd-evidence-vault</code>{' '}
                 Supabase storage bucket are blocked while Demo Mode is enabled.
@@ -1291,10 +1291,10 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                 <strong className="font-bold uppercase tracking-wider text-[11px] text-red-800 block">
                   Returned Report — State Executive Review Feedback
                 </strong>
-                <p className="text-xs leading-relaxed font-medium text-red-900">
+                <p className="text-xs leading-relaxed font-medium text-red-900 content-justified">
                   "{activity.rejectionReason}"
                 </p>
-                <p className="text-[11px] text-red-700">
+                <p className="text-[11px] text-red-700 text-justified">
                   Correct the fields or replace verification evidence below, click{' '}
                   <strong>Save draft changes</strong>, and then re-submit from your LGA Desk Workspace when ready.
                 </p>
@@ -1341,7 +1341,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                       </span>
                     )}
                   </div>
-                  <p>{saveFeedback.text}</p>
+                  <p className="content-justified">{saveFeedback.text}</p>
                 </div>
               </div>
               <button
@@ -1371,7 +1371,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   <h3 className="text-sm font-bold text-slate-900">
                     Activity Identification & Classification
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 text-justified">
                     Project title, HCD pillar, reporting category, description, ward/community & coordinates
                   </p>
                 </div>
@@ -1630,7 +1630,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   <h3 className="text-sm font-bold text-slate-900">
                     Implementation, Demographics & Resources
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 text-justified">
                     Beneficiary disaggregation (Male + Female = Total), budget in NGN, timeline, lead officer & notes
                   </p>
                 </div>
@@ -1906,7 +1906,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   <h3 className="text-sm font-bold text-slate-900">
                     Phased Milestones & Execution Progress ({calculatedOverallProgress}%)
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 text-justified">
                     Edit milestone deliverables, target dates & completion percentages; overall progress auto-recalculates
                   </p>
                 </div>
@@ -2094,7 +2094,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   <h3 className="text-sm font-bold text-slate-900">
                     HCD Settings & Indicator Outcomes ({editableMeasurements.length})
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 text-justified">
                     Associated activity_measurements records, HCD Settings metadata, numeric/text results & evidence references
                   </p>
                 </div>
@@ -2554,7 +2554,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                   <h3 className="text-sm font-bold text-slate-900">
                     Photographic Verification Assets & EXIF Geotags
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 text-justified">
                     Individually replace or remove photos, videos & documents, inspect EXIF geotag provenance, and replace the Attendance Registry PDF
                   </p>
                 </div>
@@ -2603,7 +2603,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5">{mediaFeedback.text}</p>
+                        <p className="mt-0.5 content-justified">{mediaFeedback.text}</p>
                       </div>
                     </div>
                     <button
@@ -2778,7 +2778,7 @@ export const ActivityDraftEditorModal: React.FC<ActivityDraftEditorModalProps> =
                                       : 'No GPS on file'}
                                   </span>
                                 </div>
-                                <p className="text-[10px] opacity-90 leading-relaxed">
+                                <p className="text-[10px] opacity-90 leading-relaxed content-justified">
                                   {provenance.validationSummary}
                                 </p>
                                 {(asset.exifDeviceMake ||

@@ -102,11 +102,21 @@ import educationImg from '../../assets/images/pillar_education_learning_17954466
 import healthImg from '../../assets/images/pillar_health_wellness_1795446606506.jpg';
 import skillsAgriImg from '../../assets/images/pillar_skills_agriculture_1795446599881.jpg';
 
+interface PublicPortalFiltersState {
+  selectedPillar: string;
+  districtFilter: string;
+  selectedLgaId: string | null;
+  spotlightPillarCode: string;
+}
+
 interface PublicPortalProps {
   activities: HCDActivity[];
   onViewActivity: (activity: HCDActivity) => void;
   onOpenReportExport: () => void;
   onNavigateToLga: (lgaId: string) => void;
+  onOpenPillarDashboard?: (pillarId: string) => void;
+  persistedFilters?: PublicPortalFiltersState;
+  onPersistedFiltersChange?: (next: PublicPortalFiltersState) => void;
   externalSelectedLgaId?: string | null;
   onClearExternalLga?: () => void;
   externalSearchQuery?: string;
@@ -190,6 +200,9 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   onViewActivity,
   onOpenReportExport,
   onNavigateToLga,
+  onOpenPillarDashboard,
+  persistedFilters,
+  onPersistedFiltersChange,
   externalSelectedLgaId,
   onClearExternalLga,
   externalSearchQuery,
@@ -247,7 +260,9 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   const assuranceDecorY = useTransform(smoothAssuranceScroll, [0, 1], [-28, 28]);
   const assuranceDecorRotate = useTransform(smoothAssuranceScroll, [0, 1], [-5, 5]);
 
-  const [selectedLgaId, setSelectedLgaId] = useState<string | null>(null);
+  const [selectedLgaId, setSelectedLgaId] = useState<string | null>(
+    persistedFilters?.selectedLgaId ?? null
+  );
   const [mapExplorerView, setMapExplorerView] = useState<'explorer' | 'google'>('explorer');
   const [settledMapView, setSettledMapView] = useState<'explorer' | 'google'>('explorer');
   const [hasOpenedGoogleMap, setHasOpenedGoogleMap] = useState<boolean>(false);
@@ -261,17 +276,32 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       setSettledMapView(nextView);
     }
   };
-  const [selectedPillar, setSelectedPillar] = useState<string>('all');
+  const [selectedPillar, setSelectedPillar] = useState<string>(
+    persistedFilters?.selectedPillar ?? 'all'
+  );
   const [isTrendOverlayOpen, setIsTrendOverlayOpen] = useState<boolean>(false);
   const [trendOverlayMetric, setTrendOverlayMetric] = useState<TrendFocusMetric>('activities');
-  const [spotlightPillarCode, setSpotlightPillarCode] = useState<string>('education');
+  const [spotlightPillarCode, setSpotlightPillarCode] = useState<string>(
+    persistedFilters?.spotlightPillarCode ?? 'education'
+  );
   const [internalSearchQuery, setInternalSearchQuery] = useState<string>('');
   const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : internalSearchQuery;
   const setSearchQuery = (next: string) => {
     setInternalSearchQuery(next);
     onExternalSearchQueryChange?.(next);
   };
-  const [districtFilter, setDistrictFilter] = useState<string>('all');
+  const [districtFilter, setDistrictFilter] = useState<string>(
+    persistedFilters?.districtFilter ?? 'all'
+  );
+
+  useEffect(() => {
+    onPersistedFiltersChange?.({
+      selectedPillar,
+      districtFilter,
+      selectedLgaId,
+      spotlightPillarCode,
+    });
+  }, [selectedPillar, districtFilter, selectedLgaId, spotlightPillarCode, onPersistedFiltersChange]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [districtChartMetric, setDistrictChartMetric] = useState<DistrictMetric>('beneficiaries');
 
@@ -658,7 +688,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 ARISE Human Capital Development Implementation Dashboard
               </h1>
 
-              <p className="text-[13px] sm:text-[15px] text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)]">
+              <p className="text-[13px] sm:text-[15px] text-white/95 leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)] text-justified">
                 Track verified grassroots investments in Education, Healthcare, Skills &amp; labour, Cross-Cutting Enablers, HCD settings, and Civic Values—complete with geospatial coordinates, photographic proof, and biometric beneficiary rolls.
               </p>
 
@@ -707,7 +737,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                     <h2 className="font-display text-base sm:text-xl font-bold text-white leading-snug">
                       Live Verified Spotlight
                     </h2>
-                    <p className="text-xs text-emerald-200/85 mt-0.5 leading-snug">
+                    <p className="text-xs text-emerald-200/85 mt-0.5 leading-snug text-justified">
                       Real-time community interventions across Akwa Ibom State.
                     </p>
                   </div>
@@ -800,7 +830,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                       </motion.div>
                     </AnimatePresence>
                   ) : (
-                    <div className="py-4 text-xs text-emerald-100/85 leading-relaxed">
+                    <div className="py-4 text-xs text-emerald-100/85 leading-relaxed text-justified">
                       Published grassroots activities across all 31 Local Government Areas will appear here automatically upon State Executive verification.
                     </div>
                   )}
@@ -910,7 +940,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
         {!isDataLoading && (dataSourceMode === 'offline_cache' || dataSourceMode === 'baseline_snapshot') && (
           <div className="px-4 py-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-950 text-xs flex items-center gap-2.5">
             <Info className="w-4 h-4 text-[#B45309] shrink-0" />
-            <span>
+            <span className="text-justified">
               {dataSourceMode === 'offline_cache'
                 ? 'Offline Cached View: Displaying verified records cached locally while cloud connectivity is unavailable.'
                 : 'Reference Snapshot View: Displaying verified 31-LGA baseline dataset pending live database synchronization.'}
@@ -984,11 +1014,10 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 const color = PILLARS[p.pillar_code]?.color || '#0E6B4D';
 
                 return (
-                  <button
+                  <div
                     key={p.pillar_code}
-                    type="button"
-                    onClick={() => setSpotlightPillarCode(p.pillar_code)}
-                    className={`relative flex-1 text-left p-3 sm:p-4 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 ${
+                    onMouseEnter={() => setSpotlightPillarCode(p.pillar_code)}
+                    className={`relative flex-1 rounded-xl border transition-all duration-200 flex items-center justify-between gap-2 ${
                       isSpotlight
                         ? 'border-[#0E6B4D] bg-white shadow-md shadow-[#093326]/6'
                         : 'border-[#E3E6DF] bg-white/70 hover:bg-white hover:border-slate-300'
@@ -1002,36 +1031,65 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                       />
                     )}
 
-                    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                      <span className="font-mono text-xs font-bold text-slate-400 tabular-nums shrink-0">
-                        0{index + 1}.
-                      </span>
-                      <div
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-white shrink-0"
-                        style={{ backgroundColor: color }}
-                      >
-                        {renderPillarIcon(p.pillar_code, 'w-4 h-4')}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 sm:truncate leading-snug">
-                          {p.display_name}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSpotlightPillarCode(p.pillar_code);
+                        if (onOpenPillarDashboard) {
+                          onOpenPillarDashboard(p.pillar_code);
+                        }
+                      }}
+                      onFocus={() => setSpotlightPillarCode(p.pillar_code)}
+                      className="flex-1 text-left p-3 sm:p-4 cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 min-w-0 group"
+                    >
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-slate-400 tabular-nums shrink-0">
+                          0{index + 1}.
+                        </span>
+                        <div
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-white shrink-0"
+                          style={{ backgroundColor: color }}
+                        >
+                          {renderPillarIcon(p.pillar_code, 'w-4 h-4')}
                         </div>
-                        <div className="text-[11px] sm:text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
-                          <span className="font-mono tabular-nums">{pActs.length} projects</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums font-medium text-slate-700">
-                            {pBen.toLocaleString()} reached
-                          </span>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0E6B4D] line-clamp-2 sm:truncate leading-snug transition-colors">
+                            {p.display_name}
+                          </div>
+                          <div className="text-[11px] sm:text-xs text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                            <span className="font-mono tabular-nums">{pActs.length} projects</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono tabular-nums font-medium text-slate-700">
+                              {pBen.toLocaleString()} reached
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <ChevronRight
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                        isSpotlight ? 'text-[#0E6B4D] translate-x-0.5' : 'text-slate-300'
+                      <ChevronRight
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isSpotlight ? 'text-[#0E6B4D] translate-x-0.5' : 'text-slate-300 group-hover:text-[#0E6B4D]'
+                        }`}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSpotlightPillarCode(p.pillar_code);
+                      }}
+                      aria-label={`Quick preview ${p.display_name}`}
+                      title="Update Spotlight Preview"
+                      className={`mr-2.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer shrink-0 ${
+                        isSpotlight
+                          ? 'bg-emerald-50 border-emerald-200 text-[#0E6B4D]'
+                          : 'bg-[#FAF9F5] border-[#E3E6DF] text-slate-600 hover:text-slate-900'
                       }`}
-                    />
-                  </button>
+                    >
+                      Preview
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -1080,7 +1138,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
 
                     {/* Spotlight Body & Live Metrics */}
                     <div className="p-card-pad space-y-subsection flex-1 flex flex-col justify-between">
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justified">
                         {activeSpotlightPillar.pillar.pillar_code === 'agriculture'
                           ? 'Building Human Capital Development in Homes, Communities, Learning Institutions & Workplaces through modern agricultural empowerment and food security skills.'
                           : activeSpotlightPillar.pillar.description ||
@@ -1148,8 +1206,8 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                         </div>
                       </div>
 
-                      {/* Active Councils + Direct Registry Filter Action */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pt-2">
+                      {/* Active Councils + Direct Pillar Dashboard & Registry Actions */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                         <div className="text-xs text-slate-600 min-w-0">
                           {activeSpotlightPillar.topLgas.length > 0 ? (
                             <>
@@ -1161,18 +1219,32 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                           )}
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedPillar(activeSpotlightPillar.pillar.pillar_code);
-                            setPortalScope('lga');
-                            scrollToSection('registry-section');
-                          }}
-                          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <span>Filter Verified Dossiers</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedPillar(activeSpotlightPillar.pillar.pillar_code);
+                              setPortalScope('lga');
+                              scrollToSection('registry-section');
+                            }}
+                            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#FAF9F5] border border-[#E3E6DF] text-slate-800 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <span>Filter Dossiers</span>
+                          </button>
+
+                          {onOpenPillarDashboard && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenPillarDashboard(activeSpotlightPillar.pillar.pillar_code)
+                              }
+                              className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E6B4D] hover:bg-[#09523A] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <span>Open Pillar Dashboard</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </motion.div>
@@ -1576,7 +1648,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                       <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
                         Akwa Ibom State — Interactive Google Maps View
                       </h3>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-slate-600 text-justified">
                         Explore the geographical location and surrounding areas of Akwa Ibom State through Google Maps.
                       </p>
                     </div>
@@ -2145,7 +2217,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                         </div>
 
                         {act.key_outcomes && (
-                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed bg-[#FAF9F5] p-3 rounded-xl border border-[#ECEEE8]">
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed bg-[#FAF9F5] p-3 rounded-xl border border-[#ECEEE8] content-justified">
                             <strong className="text-slate-800">Outcomes:</strong> {act.key_outcomes}
                           </p>
                         )}

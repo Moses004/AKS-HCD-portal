@@ -24,7 +24,16 @@ import {
   canViewPendingForLga,
   buildLgaComparisonMatrix,
 } from '../src/utils/akwaIbomGis';
-import type { UserSession } from '../src/types';
+import {
+  CANONICAL_PILLAR_IDS,
+  DEFAULT_PILLAR_FILTERS,
+  isValidPillarId,
+  computePillarDashboardStats,
+  buildPillarLgaProfile,
+  rankPillarLgas,
+} from '../src/utils/pillarAnalytics';
+import { buildPillarCsvContent } from '../src/services/pillarReportExportService';
+import type { HCDActivity, HCDLgaTargetPerformance, UserSession } from '../src/types';
 
 console.log('Running offline unit tests...');
 
@@ -258,5 +267,180 @@ const emptyComparison = buildLgaComparisonMatrix({
 assert.equal(emptyComparison.sideA.avgBeneficiariesPerActivity, null, 'Empty LGA must yield null avg reach');
 assert.equal(emptyComparison.sideA.leadPillarCode, null, 'Empty LGA must yield null lead pillar');
 assert.equal(emptyComparison.sideA.canSeePending, false, 'Public visitor must not see pending');
+
+// 9. Pillar Statistical Intelligence Engine & Export Integrity
+assert.equal(CANONICAL_PILLAR_IDS.length, 6, 'Exactly 6 canonical HCD pillars supported');
+assert.equal(isValidPillarId('education'), true);
+assert.equal(isValidPillarId('values_ethics_social_behaviour'), true);
+assert.equal(isValidPillarId('gender'), false, 'Cross-cutting segment must not masquerade as extra pillar');
+assert.equal(isValidPillarId('invalid_pillar'), false);
+
+const syntheticActivities: HCDActivity[] = [
+  {
+    id: 'act-edu-pub-1',
+    lgaId: 'uyo',
+    lgaName: 'Uyo',
+    title: 'Uyo Primary STEM Lab',
+    pillar: 'education',
+    projectDescription: 'STEM equipment delivery',
+    community: 'Ibiaku',
+    beneficiariesTotal: 1000,
+    beneficiariesMale: 450,
+    beneficiariesFemale: 550,
+    youthBeneficiaries: 800,
+    budgetNgn: 15_000_000,
+    startDate: '2026-02-01',
+    completionDate: '2026-02-20',
+    leadOfficer: 'Officer A',
+    officerContact: '08000000001',
+    status: 'PUBLISHED',
+    mediaAssets: [],
+    createdAt: '2026-02-20T00:00:00Z',
+    updatedAt: '2026-02-21T00:00:00Z',
+  },
+  {
+    id: 'act-edu-draft-2',
+    lgaId: 'eket',
+    lgaName: 'Eket',
+    title: 'Eket Scholarship Draft',
+    pillar: 'education',
+    projectDescription: 'Pending approval bursary',
+    community: 'Afaha Eket',
+    beneficiariesTotal: 500,
+    beneficiariesMale: 250,
+    beneficiariesFemale: 250,
+    youthBeneficiaries: 500,
+    budgetNgn: 5_000_000,
+    startDate: '2026-03-01',
+    completionDate: '2026-03-15',
+    leadOfficer: 'Officer B',
+    officerContact: '08000000002',
+    status: 'PENDING_APPROVAL',
+    mediaAssets: [],
+    createdAt: '2026-03-15T00:00:00Z',
+    updatedAt: '2026-03-16T00:00:00Z',
+  },
+  {
+    id: 'act-hlt-pub-3',
+    lgaId: 'uyo',
+    lgaName: 'Uyo',
+    title: 'Maternal Immunization Drive',
+    pillar: 'health',
+    projectDescription: 'Clinic outreach',
+    community: 'Nwaniba',
+    beneficiariesTotal: 900,
+    beneficiariesMale: 300,
+    beneficiariesFemale: 600,
+    youthBeneficiaries: 200,
+    budgetNgn: 9_000_000,
+    startDate: '2026-02-10',
+    completionDate: '2026-02-12',
+    leadOfficer: 'Officer C',
+    officerContact: '08000000003',
+    status: 'PUBLISHED',
+    mediaAssets: [],
+    createdAt: '2026-02-12T00:00:00Z',
+    updatedAt: '2026-02-13T00:00:00Z',
+  },
+  {
+    id: 'act-invalid-pillar',
+    lgaId: 'abak',
+    lgaName: 'Abak',
+    title: '=CMD|calc Unassigned Record',
+    pillar: 'unmapped_code' as any,
+    projectDescription: 'Malformed pillar code',
+    community: 'Abak Urban',
+    beneficiariesTotal: 400,
+    beneficiariesMale: 200,
+    beneficiariesFemale: 200,
+    youthBeneficiaries: 150,
+    budgetNgn: 2_000_000,
+    startDate: '2026-02-10',
+    completionDate: '2026-02-12',
+    leadOfficer: 'Officer D',
+    officerContact: '08000000004',
+    status: 'PUBLISHED',
+    mediaAssets: [],
+    createdAt: '2026-02-12T00:00:00Z',
+    updatedAt: '2026-02-13T00:00:00Z',
+  },
+];
+
+const syntheticTargets: HCDLgaTargetPerformance[] = [
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'EDU-01',
+    indicator_name: 'Out-of-school enrolment',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 2000,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    measurement_unit: 'learners',
+    actual_value: 1000,
+    achievement_rate: 50,
+  },
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'HLT-01',
+    indicator_name: 'Clinic births',
+    pillar: 'health',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 5000,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    measurement_unit: 'births',
+    actual_value: 4500,
+    achievement_rate: 90,
+  },
+];
+
+const eduPublicStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: syntheticTargets,
+  currentUser: publicUser,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+
+assert.equal(eduPublicStats.all31LgaRows.length, 31, 'Pillar comparison must include all 31 LGAs');
+assert.equal(eduPublicStats.publishedActivitiesCount, 1, 'Public education view isolates only published education activity');
+assert.equal(eduPublicStats.totalBeneficiaries, 1000, 'Health & invalid pillar records excluded from education total');
+assert.equal(eduPublicStats.pendingActivitiesCount, null, 'Public view must hide pending counts');
+assert.equal(eduPublicStats.targetSummary.authorized, false, 'Public view must not expose restricted targets');
+assert.equal(eduPublicStats.budgetAnalysis.actualExpenditure, null, 'Actual expenditure must be null when not in schema');
+assert.equal(eduPublicStats.budgetAnalysis.approvedAllocation, null, 'Approved allocation must be null when not in schema');
+assert.equal(eduPublicStats.periodOverPeriodDelta, null, 'Single period cannot produce fabricated prior-period delta');
+assert.equal(eduPublicStats.unassignedPillarActivities.length, 1, 'Unassigned/malformed pillar records flagged cleanly');
+
+const abakZeroRow = eduPublicStats.all31LgaRows.find((r) => r.lgaId === 'abak');
+assert.equal(abakZeroRow?.reportingStatus, 'no_activity', 'Abak has 0 education activities cleanly');
+
+const uyoProfile = buildPillarLgaProfile('uyo', eduPublicStats, []);
+assert.ok(uyoProfile && uyoProfile.lgaRow.beneficiarySharePct === 100);
+assert.equal(rankPillarLgas(eduPublicStats.all31LgaRows, 'lowest_reporting').length, 1);
+
+const eduStateAdminStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: syntheticTargets,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(eduStateAdminStats.registeredActivitiesCount, 2, 'State admin sees both published and pending education records');
+assert.equal(eduStateAdminStats.pendingActivitiesCount, 1);
+assert.equal(eduStateAdminStats.targetSummary.authorized, true);
+assert.equal(eduStateAdminStats.targetSummary.rows.length, 1, 'Only education targets included (HLT-01 excluded)');
+assert.equal(eduStateAdminStats.targetSummary.achievementRate, 50);
+
+const csvOutput = buildPillarCsvContent(eduPublicStats, DEFAULT_PILLAR_FILTERS);
+assert.ok(!csvOutput.includes('Pending Review'), 'Public CSV must omit privileged pending column');
+assert.ok(csvOutput.split('\r\n').length === 32, 'CSV header + 31 LGA rows');
 
 console.log('All offline unit tests passed.');

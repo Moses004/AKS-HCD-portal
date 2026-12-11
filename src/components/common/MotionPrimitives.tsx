@@ -534,7 +534,7 @@ export const KineticSectionHeader: React.FC<KineticSectionHeaderProps> = ({
                   willChange: 'transform, opacity',
                 }
           }
-          className={`text-xs sm:text-sm leading-relaxed break-words ${descColor}`}
+          className={`text-xs sm:text-sm leading-relaxed break-words text-justified ${descColor}`}
         >
           {description}
         </motion.p>

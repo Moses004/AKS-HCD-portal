@@ -878,7 +878,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                 ))}
               </select>
               {isLgaAdmin && (
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[10px] text-slate-500 mt-1 text-justified">
                   Locked to your authorized LGA assignment ({currentUser.assignedLgaName}).
                 </p>
               )}
@@ -1205,7 +1205,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
             <strong className="block text-blue-950 font-semibold">
               Indicator Target Architecture Notice:
             </strong>
-            <p className="text-[11px] text-blue-800 leading-relaxed">
+            <p className="text-[11px] text-blue-800 leading-relaxed text-justified">
               The live database table <code className="bg-blue-100 px-1 py-0.2 rounded font-mono">public.hcd_reporting_indicators</code> defines official metric requirements, collection methods, and disaggregation dimensions. Formal quantitative targets require a dedicated schema table keyed by indicator code, LGA identifier, and reporting cycle.
             </p>
           </div>
@@ -1219,7 +1219,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                 <BarChart3 className="w-4 h-4 text-emerald-700" />
                 <span>Official Indicator Reporting Table ({joinedRows.length} Indicators In Scope)</span>
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5 text-justified">
                 Every catalogue indicator is preserved regardless of whether data has been submitted. Missing values are never displayed as zero.
               </p>
             </div>
@@ -1354,7 +1354,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                                     <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">
                                       Official Definition
                                     </span>
-                                    <p className="text-slate-800 leading-relaxed text-[11px]">
+                                    <p className="text-slate-800 leading-relaxed text-[11px] content-justified">
                                       {ind.definition}
                                     </p>
                                   </div>
@@ -1367,7 +1367,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                                     <p className="text-slate-800 text-[11px] font-mono leading-tight bg-white p-2 rounded border border-slate-200">
                                       {ind.calculation_method}
                                     </p>
-                                    <p className="text-[10px] text-slate-600 mt-1">
+                                    <p className="text-[10px] text-slate-600 mt-1 text-justified">
                                       Collection: {ind.collection_method}
                                     </p>
                                   </div>
@@ -1377,7 +1377,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                                     <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">
                                       Source & Frequency
                                     </span>
-                                    <p className="text-slate-800 text-[11px]">
+                                    <p className="text-slate-800 text-[11px] text-justified">
                                       {ind.recommended_source}
                                     </p>
                                     <span className="inline-block mt-1 bg-slate-200 text-slate-800 text-[10px] px-2 py-0.5 rounded font-semibold">
@@ -1504,7 +1504,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               <span className="font-bold text-sm text-emerald-900">
                 {isExporting && exportType === 'excel' ? 'Generating...' : 'Excel Workbook (.xlsx)'}
               </span>
-              <span className="text-[11px] text-emerald-800/80 mt-1">
+              <span className="text-[11px] text-emerald-800/80 mt-1 text-justified block w-full">
                 Comprehensive workbook including dedicated Indicator Catalogue with all 34 indicators.
               </span>
             </button>
@@ -1526,7 +1526,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               <span className="font-bold text-sm text-slate-900">
                 {isExporting && exportType === 'pdf' ? 'Formatting...' : 'Official PDF Report'}
               </span>
-              <span className="text-[11px] text-slate-500 mt-1">
+              <span className="text-[11px] text-slate-500 mt-1 text-justified block w-full">
                 Executive briefing with complete category coverage, KPI cards & explicit no-data entries.
               </span>
             </button>
@@ -1548,7 +1548,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               <span className="font-bold text-sm text-slate-900">
                 {isExporting && exportType === 'csv_act' ? 'Exporting...' : 'Activities CSV'}
               </span>
-              <span className="text-[11px] text-slate-500 mt-1">
+              <span className="text-[11px] text-slate-500 mt-1 text-justified block w-full">
                 Tabular CSV with formula injection mitigation for external spreadsheet analysis.
               </span>
             </button>
@@ -1570,7 +1570,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               <span className="font-bold text-sm text-slate-900">
                 {isExporting && exportType === 'csv_meas' ? 'Exporting...' : 'Measurements CSV'}
               </span>
-              <span className="text-[11px] text-slate-500 mt-1">
+              <span className="text-[11px] text-slate-500 mt-1 text-justified block w-full">
                 Quantitative measurement dataset with indicator codes, values and reporting periods.
               </span>
             </button>

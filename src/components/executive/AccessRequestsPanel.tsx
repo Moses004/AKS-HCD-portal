@@ -273,7 +273,7 @@ export const AccessRequestsPanel: React.FC = () => {
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             Personnel Access Requests & Vetting
           </h2>
-          <p className="text-xs text-emerald-100/90 max-w-2xl mt-1 leading-relaxed">
+          <p className="text-xs text-emerald-100/90 max-w-2xl mt-1 leading-relaxed text-justified">
             Review registration submissions from Local Government Area Desk Officers and State Executives. Authorizations strictly execute through the authenticated backend RPC <code className="bg-emerald-900/60 px-1 py-0.5 rounded font-mono text-[10px]">review_hcd_access_request</code>.
           </p>
         </div>
@@ -877,14 +877,14 @@ export const AccessRequestsPanel: React.FC = () => {
                           </option>
                         ))}
                       </select>
-                      <p className="text-[11px] text-emerald-800 mt-1">
+                      <p className="text-[11px] text-emerald-800 mt-1 text-justified">
                         Desk Worker will only be permitted to document and modify activities within this council.
                       </p>
                     </div>
                   )}
 
                   {assignedRole === 'state_admin' && (
-                    <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900">
+                    <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900 text-justified">
                       <strong>Statewide Authority:</strong> This approval grants full executive review and PTR telemetry oversight across all 31 Local Government Areas.
                     </div>
                   )}

@@ -156,7 +156,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                 </h1>
               </div>
             </div>
-            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed">
+            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed text-justified">
               Official registration for Local Government Area Desk Officers and State Executive Directorate personnel. All submissions undergo executive verification before workspace activation.
             </p>
           </div>
@@ -190,10 +190,10 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                 </div>
 
                 {/* Status Explanation Card */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs space-y-2.5">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2.5">
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <div className="text-slate-700">
+                    <div className="text-slate-700 text-justified">
                       <strong>Security Policy:</strong> Operational workspace capabilities remain disabled until your staff credentials and assigned role are confirmed by the State Super-Administrator.
                     </div>
                   </div>
@@ -201,7 +201,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                   {requiresEmailConfirmation && (
                     <div className="flex items-start gap-2.5 border-t border-slate-200/80 pt-2.5">
                       <Mail className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
-                      <div className="text-slate-700 min-w-0">
+                      <div className="text-slate-700 min-w-0 text-justified">
                         <strong>Email Verification:</strong> A confirmation dispatch was transmitted to{' '}
                         <span className="font-mono text-slate-900 font-semibold break-all">{submittedEmail}</span>. Please click the link enclosed in the email to verify account ownership.
                       </div>
@@ -342,7 +342,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                       <option value="lga_admin">LGA Desk Worker</option>
                       <option value="state_admin">State Executive</option>
                     </select>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 mt-1 text-justified">
                       {requestedRole === 'lga_admin'
                         ? 'Enables field activity documentation and milestone logging for your assigned Local Council.'
                         : 'Enables statewide verification, quality assurance, report generation, and PTR oversight.'}
@@ -372,7 +372,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({ onNavigate }) => {
                           ))}
                         </select>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-1">
+                      <p className="text-[11px] text-slate-500 mt-1 text-justified">
                         Select the council where you serve as designated Human Capital Development officer.
                       </p>
                     </div>

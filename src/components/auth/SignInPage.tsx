@@ -102,7 +102,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
                 </h1>
               </div>
             </div>
-            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed">
+            <p className="text-xs text-emerald-100/90 mt-2 leading-relaxed text-justified">
               Access the official Akwa Ibom State Human Capital Development operational management console.
             </p>
           </div>

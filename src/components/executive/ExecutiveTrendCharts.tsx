@@ -550,7 +550,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight mt-1 break-words">
               Monthly Capacity Building Activity Growth Across the 31 LGAs
             </h3>
-            <p className="text-xs text-slate-500 max-w-2xl mt-0.5">
+            <p className="text-xs text-slate-500 max-w-2xl mt-0.5 text-justified">
               Empirical chronological trajectory derived strictly from verified projects logged in the cloud database.
             </p>
           </div>
@@ -696,7 +696,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
           <div className="p-3 bg-amber-50/80 border border-amber-200/90 rounded-xl text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-start sm:items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-              <span>
+              <span className="text-justified block">
                 <strong>Statistical Forecast Engaged:</strong> Dashed green curve and upcoming months are OLS linear regression mathematical models ({forecastAnalysis.equation}) extrapolated from historical trends. Solid lines represent verified database records.
               </span>
             </div>
@@ -739,7 +739,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
                           Data-Driven Projection
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5 text-justified">
                         Empirical participant growth trajectory modeled using Ordinary Least Squares regression over {historicalMonthly.length} recorded calendar intervals
                       </p>
                     </div>
@@ -810,7 +810,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             {historicalMonthly.length === 1 && (
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-center gap-2">
                 <Info className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>
+                <span className="text-justified block">
                   Single calendar interval currently recorded in database ({historicalMonthly[0].month}). Linear regression forecasting will activate automatically once activities span 2 or more distinct calendar months.
                 </span>
               </div>
@@ -1000,7 +1000,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight mt-1 break-words">
               Year-over-Year (YoY) Human Capital Development Progress Across the 31 LGAs
             </h3>
-            <p className="text-xs text-slate-500 max-w-2xl mt-0.5">
+            <p className="text-xs text-slate-500 max-w-2xl mt-0.5 text-justified">
               Longitudinal analysis tracking four-pillar capacity outcomes derived exclusively from authenticated database entries.
             </p>
           </div>
@@ -1079,7 +1079,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
             {yoyDataByPillars.length === 1 && (
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-center gap-2">
                 <Info className="w-4 h-4 text-blue-600 shrink-0" />
-                <span>
+                <span className="text-justified block">
                   Single calendar year ({yoyDataByPillars[0]?.year}) currently logged in database. Multi-year comparative trajectory will dynamically expand as longitudinal records accumulate.
                 </span>
               </div>
@@ -1373,7 +1373,7 @@ export const ExecutiveTrendCharts: React.FC<ExecutiveTrendChartsProps> = ({ acti
         <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs text-slate-600">
           <div className="flex items-start gap-2">
             <Layers className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
-            <span>
+            <span className="text-justified block">
               <strong>Real-Time Data Ledger Integrity:</strong> All metrics, percentages, and regressions reflect verified entries in the cloud database. Synthetic extrapolations are strictly disengaged to preserve official audit compliance.
             </span>
           </div>

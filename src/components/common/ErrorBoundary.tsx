@@ -89,7 +89,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {/* Informative Description */}
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justified">
                 An unexpected interface anomaly was intercepted by the system. All offline queued records, local biometric registries, and government session credentials remain securely preserved.
               </p>
 

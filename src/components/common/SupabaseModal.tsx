@@ -294,7 +294,7 @@ export const SupabaseModal: React.FC<SupabaseModalProps> = ({ isOpen, onClose })
                   <Lock className="w-4 h-4 text-emerald-700" />
                   Executive Baseline Ingestion
                 </span>
-                <p className="text-[11px] text-emerald-800">
+                <p className="text-[11px] text-emerald-800 text-justified">
                   As an authenticated State Super-Admin, you can import verified historical 31-LGA activities.
                 </p>
               </div>

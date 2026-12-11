@@ -765,7 +765,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     <option value="climate_change">Climate change (climate_change)</option>
                     <option value="demography_youth_investment">Demography / Youth investment (demography_youth_investment)</option>
                   </select>
-                  <p className="text-[10px] text-cyan-800 leading-tight">
+                  <p className="text-[10px] text-cyan-800 leading-tight text-justified">
                     Transversal state development initiative must be assigned to one of the 4 approved cross-cutting priority segments.
                   </p>
                 </div>
@@ -786,7 +786,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-emerald-900 leading-relaxed">
+                  <p className="text-[11px] text-emerald-900 leading-relaxed text-justified">
                     Select the single frontline delivery setting for this initiative. Selecting a setting automatically maps to the authoritative indicator and prevents double-counting across multiple settings.
                   </p>
 
@@ -850,7 +850,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                         Aggregation: sum
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-normal">
+                    <p className="text-[11px] text-slate-600 leading-normal content-justified">
                       {HCD_SETTINGS_MAP[selectedSetting]?.label}
                     </p>
                   </div>
@@ -1159,7 +1159,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
           {/* STEP 2: QUANTITATIVE IMPACT METRICS & DEMOGRAPHIC CHECK */}
           {step === 2 && (
             <div className="space-y-4">
-              <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 text-xs text-emerald-950">
+              <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 text-xs text-emerald-950 text-justified">
                 <strong className="mb-1 flex items-center gap-1.5 font-bold">
                   <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   Mandatory Mathematical Demographics Check:
@@ -1458,7 +1458,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                 <label className="text-xs font-bold text-slate-800 block mb-1">
                   Field Photo Verification & EXIF Pipeline
                 </label>
-                <p className="text-xs text-slate-500 mb-2">
+                <p className="text-xs text-slate-500 mb-2 text-justified">
                   Ingestion ceiling: 50MB max payload per activity. EXIF tags confirm assets match {lgaObj.name} LGA territory.
                 </p>
 
@@ -1693,7 +1693,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
                     ✓ Stored in private vault: {attendanceStoragePath}
                   </p>
                 )}
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[10px] text-slate-500 text-justified">
                   Required by State Super-Admin to approve publication to the open citizen portal.
                 </p>
               </div>
@@ -1884,7 +1884,7 @@ export const ReportingWizardModal: React.FC<ReportingWizardModalProps> = ({
               {!isOnline && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2.5 text-xs text-amber-900">
                   <WifiOff className="w-4 h-4 text-amber-700 shrink-0" />
-                  <span>
+                  <span className="block text-justified">
                     <strong>Offline Queue Mode:</strong> This record will be cached locally on your device and automatically synced once an internet connection is established.
                   </span>
                 </div>

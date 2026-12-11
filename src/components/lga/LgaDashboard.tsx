@@ -162,7 +162,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
             {currentLga.name} Local Government Council
           </h2>
 
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl text-justified">
             Autonomous tenancy desk for documenting grassroots human capital development, uploading verified attendance registries, and monitoring approval queues.
           </p>
         </div>
@@ -223,7 +223,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs text-amber-900">
           <div className="flex items-start gap-2.5 min-w-0">
             <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-            <div className="min-w-0">
+            <div className="min-w-0 text-justified">
               <strong className="block text-amber-950 font-bold">
                 Read-Only Sandbox View (Tenant Isolation Active):
               </strong>
@@ -269,7 +269,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                     ? 'Offline Field Capture Mode Active'
                     : `Offline Sync Queue (${pendingOperations.length} Pending)`}
                 </h3>
-                <p className="text-amber-900/80 mt-0.5">
+                <p className="text-amber-900/80 mt-0.5 text-justified">
                   {!isOnline
                     ? 'Edits and new field drafts are securely preserved in browser storage and will sync automatically once connectivity returns.'
                     : 'These local council changes are queued for synchronization with the central registry.'}
@@ -601,7 +601,7 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                         <span className="font-bold text-[10px] uppercase text-red-800 block">
                           State Cabinet Review Feedback:
                         </span>
-                        <p className="text-[11px] leading-relaxed">
+                        <p className="text-[11px] leading-relaxed content-justified">
                           "{activity.rejectionReason}"
                         </p>
                       </div>

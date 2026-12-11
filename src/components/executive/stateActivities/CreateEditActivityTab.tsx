@@ -283,7 +283,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
           <h2 className="text-lg sm:text-xl font-black text-slate-900 break-words">
             {isEditing ? 'Edit State-Level Activity' : 'Record New State-Level Activity'}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5 text-justified">
             Document strategic executive engagements, M&E assessments, council resolutions, and evidence files.
           </p>
         </div>
@@ -355,7 +355,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-slate-500 mt-1">
+            <p className="text-[10px] text-slate-500 mt-1 content-justified">
               {STATE_ACTIVITY_CATEGORIES.find((c) => c.value === category)?.description}
             </p>
           </div>
@@ -484,7 +484,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
           </button>
         </div>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 text-justified">
           Record institutions, development partners, CSOs, or private sector organisations participating in this activity. Note: Do not collect personal phone numbers or sensitive personal details.
         </p>
 
@@ -649,7 +649,7 @@ export const CreateEditActivityTab: React.FC<CreateEditActivityTabProps> = ({
           </h3>
         </div>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 text-justified">
           Upload activity reports, minutes, communique, signed attendance registers, or mission photos to the secure vault (<span className="font-mono text-emerald-700">hcd-evidence-vault</span>). Maximum 25MB per file.
         </p>
 

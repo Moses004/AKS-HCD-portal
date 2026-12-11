@@ -683,7 +683,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight break-words">
                 Sensitive Data Change & Executive Audit Trail
               </h3>
-              <p className="text-xs text-slate-600 max-w-3xl leading-relaxed">
+              <p className="text-xs text-slate-600 max-w-3xl leading-relaxed text-justified">
                 Tracks every sensitive data mutation across all 31 Local Government Areas and the State Secretariat — including project approvals, budget & beneficiary modifications, immutability unlocks, annual target changes, and officer RBAC credentials.
               </p>
             </div>
@@ -1077,7 +1077,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                       {log.activityTitle || 'State Executive Governance Operation'}
                     </div>
                     {log.notes && (
-                      <p className="text-slate-600 text-[11px] leading-relaxed mt-1 line-clamp-2">
+                      <p className="text-slate-600 text-[11px] leading-relaxed mt-1 line-clamp-2 content-justified">
                         {log.notes}
                       </p>
                     )}
@@ -1217,7 +1217,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                           {log.activityTitle || 'State Executive Governance Operation'}
                         </div>
                         {log.notes && (
-                          <p className="text-slate-600 text-[11px] leading-relaxed mt-0.5 line-clamp-2">
+                          <p className="text-slate-600 text-[11px] leading-relaxed mt-0.5 line-clamp-2 content-justified">
                             {log.notes}
                           </p>
                         )}
@@ -1405,7 +1405,7 @@ export const AuditLogPanel: React.FC<AuditLogPanelProps> = ({ onViewActivity }) 
                       Record Reference ID: {selectedLog.activityId}
                     </div>
                   )}
-                  <div className="pt-2 border-t border-slate-100 text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  <div className="pt-2 border-t border-slate-100 text-slate-700 leading-relaxed whitespace-pre-wrap content-justified">
                     {selectedLog.notes || 'No supplementary change notes recorded.'}
                   </div>
                 </div>

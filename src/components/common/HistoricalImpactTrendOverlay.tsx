@@ -401,7 +401,7 @@ export const HistoricalImpactTrendOverlay: React.FC<HistoricalImpactTrendOverlay
                 >
                   Month-over-Month Capacity Building Growth
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
+                <p className="text-xs sm:text-sm text-slate-600 text-justified">
                   Track verified capacity building cadence, cumulative citizen reach, and council expansion across reporting periods.
                 </p>
               </div>
