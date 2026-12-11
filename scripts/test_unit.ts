@@ -439,6 +439,34 @@ assert.equal(eduStateAdminStats.targetSummary.authorized, true);
 assert.equal(eduStateAdminStats.targetSummary.rows.length, 1, 'Only education targets included (HLT-01 excluded)');
 assert.equal(eduStateAdminStats.targetSummary.achievementRate, 50);
 
+// Mixed indicator units/definitions must not be added or averaged into one target KPI.
+const mixedIndicatorTargets: HCDLgaTargetPerformance[] = [
+  ...syntheticTargets,
+  {
+    ...syntheticTargets[0],
+    indicator_code: 'EDU-02',
+    indicator_name: 'Teacher training sessions',
+    target_value: 4000,
+    actual_value: 1000,
+    achievement_rate: 25,
+  },
+];
+const mixedTargetStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: mixedIndicatorTargets,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(mixedTargetStats.targetSummary.totalTargetValue, null, 'Different indicator values must not be summed');
+assert.equal(mixedTargetStats.targetSummary.totalActualValue, null, 'Different indicator actuals must not be summed');
+assert.equal(mixedTargetStats.targetSummary.achievementRate, null, 'Different indicator achievement rates must not be averaged');
+assert.equal(
+  eduStateAdminStats.all31LgaRows.find((row) => row.lgaId === 'eket')?.reportingStatus,
+  'pending_only',
+  'Pending approval must not be classified as a published report'
+);
+
 const csvOutput = buildPillarCsvContent(eduPublicStats, DEFAULT_PILLAR_FILTERS);
 assert.ok(!csvOutput.includes('Pending Review'), 'Public CSV must omit privileged pending column');
 assert.ok(csvOutput.split('\r\n').length === 32, 'CSV header + 31 LGA rows');
