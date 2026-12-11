@@ -67,7 +67,7 @@ export interface PillarLgaRow {
   headquarters: string;
   senatorialDistrict: SenatorialDistrict;
   populationEstimate: number;
-  reportingStatus: 'reported' | 'pending_only' | 'no_activity';
+  reportingStatus: 'reported' | 'pending_only' | 'draft_only' | 'rejected_only' | 'no_activity';
   authorizedActivityCount: number;
   publishedCount: number;
   pendingCount: number;
@@ -117,7 +117,7 @@ export interface PillarPeriodDelta {
 
 export interface PillarTargetSummary {
   authorized: boolean;
-  status: 'available' | 'no_targets_set' | 'auth_required';
+  status: 'available' | 'no_targets_set' | 'auth_required' | 'load_error';
   message: string;
   totalTargetValue: number | null;
   totalActualValue: number | null;
@@ -568,21 +568,19 @@ export const computePillarDashboardStats = (params: {
       rows: [],
     };
   } else {
+    // Different indicators can use different units; aggregate only one indicator at a time.
     const countTargets = scopedTargets.filter((t) => t.target_metric_type === 'count');
-    const hasCountTargets = countTargets.length > 0;
-    const sumTarget = hasCountTargets
+    const countIndicatorCodes = new Set(countTargets.map((t) => t.indicator_code));
+    const hasComparableCountTargets = countTargets.length > 0 && countIndicatorCodes.size === 1;
+    const sumTarget = hasComparableCountTargets
       ? countTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
       : null;
-    const sumActual = hasCountTargets
+    const sumActual = hasComparableCountTargets
       ? countTargets.reduce((s, t) => s + Number(t.actual_value || 0), 0)
       : null;
-
-    const validRates = scopedTargets
-      .map((t) => t.achievement_rate)
-      .filter((r): r is number => r !== null && r !== undefined && Number.isFinite(r));
     const avgRate =
-      validRates.length > 0
-        ? Number((validRates.reduce((s, r) => s + r, 0) / validRates.length).toFixed(1))
+      hasComparableCountTargets && sumTarget !== null && sumTarget > 0 && sumActual !== null
+        ? Number(((sumActual / sumTarget) * 100).toFixed(1))
         : null;
 
     targetSummary = {
@@ -627,9 +625,10 @@ export const computePillarDashboardStats = (params: {
 
   const approvedAllocation = hasApprovedAllocationData ? sumApprovedAllocation : null;
   const actualExpenditure = hasActualExpenditureData ? sumActualExpenditure : null;
+  // Reported activity budgets are not the denominator for financial utilization.
   const utilizationRatePct =
-    actualExpenditure !== null && totalReportedBudget > 0
-      ? Number(((actualExpenditure / totalReportedBudget) * 100).toFixed(1))
+    actualExpenditure !== null && approvedAllocation !== null && approvedAllocation > 0
+      ? Number(((actualExpenditure / approvedAllocation) * 100).toFixed(1))
       : null;
 
   // 8. All 31 LGAs Comparison Matrix (Strict Pillar Isolation + Missing vs Zero Distinction)
@@ -663,29 +662,26 @@ export const computePillarDashboardStats = (params: {
         : null;
 
     const lgaTargets = scopedTargets.filter((t) => t.lga_id === lga.id);
-    const lgaRates = lgaTargets
-      .map((t) => t.achievement_rate)
-      .filter((r): r is number => r !== null && r !== undefined && Number.isFinite(r));
-    const lgaAchievementRate =
-      lgaRates.length > 0
-        ? Number((lgaRates.reduce((s, r) => s + r, 0) / lgaRates.length).toFixed(1))
-        : null;
     const lgaCountTargets = lgaTargets.filter((t) => t.target_metric_type === 'count');
-    const lgaTargetValue =
-      lgaCountTargets.length > 0
-        ? lgaCountTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
-        : null;
-    const lgaTargetActualValue =
-      lgaCountTargets.length > 0
-        ? lgaCountTargets.reduce((s, t) => s + Number(t.actual_value || 0), 0)
+    const lgaCountIndicatorCodes = new Set(lgaCountTargets.map((t) => t.indicator_code));
+    const hasComparableLgaTargets = lgaCountTargets.length > 0 && lgaCountIndicatorCodes.size === 1;
+    const lgaTargetValue = hasComparableLgaTargets
+      ? lgaCountTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
+      : null;
+    const lgaTargetActualValue = hasComparableLgaTargets
+      ? lgaCountTargets.reduce((s, t) => s + Number(t.actual_value || 0), 0)
+      : null;
+    const lgaAchievementRate =
+      lgaTargetValue !== null && lgaTargetValue > 0 && lgaTargetActualValue !== null
+        ? Number(((lgaTargetActualValue / lgaTargetValue) * 100).toFixed(1))
         : null;
 
+    // Reporting status reflects publication state, not just officer visibility.
     let reportingStatus: PillarLgaRow['reportingStatus'] = 'no_activity';
-    if (lgaMetricActs.length > 0) {
-      reportingStatus = 'reported';
-    } else if (isAuthorizedOfficer && lgaAllFiltered.length > 0) {
-      reportingStatus = 'pending_only';
-    }
+    if (pubCount > 0) reportingStatus = 'reported';
+    else if (pendCount > 0) reportingStatus = 'pending_only';
+    else if (drftCount > 0) reportingStatus = 'draft_only';
+    else if (rejCount > 0) reportingStatus = 'rejected_only';
 
     const dates = lgaAllFiltered
       .map((a) => resolveActivityDateInfo(a).isoDate)
@@ -786,7 +782,7 @@ export const computePillarDashboardStats = (params: {
     financialAvailabilityNote:
       approvedAllocation === null && actualExpenditure === null
         ? 'Approved budget allocations and actual expenditure drawdowns are not tracked as separate columns on the grassroots activity schema; reported project budgets reflect approved activity submission estimates.'
-        : 'Actual financial figures are sourced exclusively from verified indicator financial disaggregation records.',
+        : 'Actual financial figures are sourced exclusively from verified indicator financial disaggregation records. Utilization = actual expenditure ÷ approved allocation; unavailable if either value is missing or allocation is zero.',
     perLgaBudgetBreakdown,
   };
 
@@ -891,7 +887,7 @@ export const computePillarDashboardStats = (params: {
   const pillarColor = meta?.color || '#0E6B4D';
   const subCategories = meta?.subCategories || [];
 
-  const nonReportingLgas = all31LgaRows.filter((r) => r.reportingStatus === 'no_activity');
+  const nonReportingLgas = all31LgaRows.filter((r) => r.reportingStatus !== 'reported');
   const topReportingLgas = all31LgaRows
     .filter((r) => r.beneficiariesTotal > 0)
     .slice(0, 3);
