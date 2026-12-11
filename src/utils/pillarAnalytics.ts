@@ -117,7 +117,7 @@ export interface PillarPeriodDelta {
 
 export interface PillarTargetSummary {
   authorized: boolean;
-  status: 'available' | 'no_targets_set' | 'auth_required';
+  status: 'available' | 'no_targets_set' | 'auth_required' | 'load_error';
   message: string;
   totalTargetValue: number | null;
   totalActualValue: number | null;
@@ -369,6 +369,7 @@ export const computePillarDashboardStats = (params: {
   indicators?: HCDReportingIndicator[];
   measurements?: ActivityMeasurement[];
   targetPerformanceRows?: HCDLgaTargetPerformance[];
+  targetLoadError?: string | null;
   currentUser?: UserSession | null;
   filters?: PillarDashboardFilters;
   lastDatabaseSyncTime?: string | null;
@@ -380,6 +381,7 @@ export const computePillarDashboardStats = (params: {
     indicators = [],
     measurements = [],
     targetPerformanceRows = [],
+    targetLoadError = null,
     currentUser,
     filters = DEFAULT_PILLAR_FILTERS,
     lastDatabaseSyncTime = null,
@@ -548,6 +550,18 @@ export const computePillarDashboardStats = (params: {
       status: 'auth_required',
       message:
         'Official LGA numerical targets are restricted to signed-in LGA Desk Officers and State Executives under database access controls.',
+      totalTargetValue: null,
+      totalActualValue: null,
+      achievementRate: null,
+      indicatorCount: linkedIndicators.length,
+      lgasWithTargetsCount: 0,
+      rows: [],
+    };
+  } else if (targetLoadError) {
+    targetSummary = {
+      authorized: true,
+      status: 'load_error',
+      message: `Target performance data could not be loaded: ${targetLoadError}`,
       totalTargetValue: null,
       totalActualValue: null,
       achievementRate: null,
