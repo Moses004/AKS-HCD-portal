@@ -369,8 +369,12 @@ export const PillarLgaComparisonAndRanking: React.FC<
                         {row.reportingStatus === 'reported'
                           ? `${row.publishedCount} published`
                           : row.reportingStatus === 'pending_only'
-                          ? 'Pending review only'
-                          : '0 recorded'}
+                          ? 'Pending approval'
+                          : row.reportingStatus === 'draft_only'
+                          ? 'Draft only'
+                          : row.reportingStatus === 'rejected_only'
+                          ? 'Rejected only'
+                          : 'No activity'}
                       </div>
                     </div>
                   </div>
