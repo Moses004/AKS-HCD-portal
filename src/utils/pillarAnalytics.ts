@@ -117,7 +117,7 @@ export interface PillarPeriodDelta {
 
 export interface PillarTargetSummary {
   authorized: boolean;
-  status: 'available' | 'no_targets_set' | 'auth_required' | 'load_error';
+  status: 'available' | 'no_targets_set' | 'auth_required';
   message: string;
   totalTargetValue: number | null;
   totalActualValue: number | null;
