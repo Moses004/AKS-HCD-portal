@@ -723,11 +723,14 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
                       </span>
                     )}
 
-                    {(isDraft || isRejected) && isAssignedTenant && (
+                    {/* Database RLS currently reserves activity deletion for State Admins.
+                        Do not expose a delete action to LGA Desk Workers. */}
+                    {currentUser.role === 'state_admin' && (isDraft || isRejected) && isAssignedTenant && (
                       <button
                         onClick={() => handleDelete(activity.id)}
                         className="h-9 w-9 sm:h-auto sm:w-auto sm:p-1 flex items-center justify-center text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
-                        title="Delete Record"
+                        title="Delete Record (State Executive only)"
+                        aria-label={`Delete activity ${activity.title}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
