@@ -83,8 +83,12 @@ export const buildPillarCsvContent = (
         row.reportingStatus === 'reported'
           ? 'Reported'
           : row.reportingStatus === 'pending_only'
-          ? 'Draft / Pending Only'
-          : 'Zero Recorded Activity'
+          ? 'Pending Approval'
+          : row.reportingStatus === 'draft_only'
+          ? 'Draft Only'
+          : row.reportingStatus === 'rejected_only'
+          ? 'Rejected Only'
+          : 'No Activity'
       ),
       row.publishedCount,
       ...(analytics.isAuthorizedOfficer
