@@ -584,7 +584,7 @@ export const computePillarDashboardStats = (params: {
   } else {
     // Different indicators can use different units; aggregate only one indicator at a time.
     const countTargets = scopedTargets.filter((t) => t.target_metric_type === 'count');
-    const countIndicatorCodes = new Set(countTargets.map((t) => t.indicator_code));
+    const countIndicatorCodes = new Set(countTargets.map((t) => [t.indicator_code, t.reporting_year, t.period_start, t.period_end].join('|')));
     const hasComparableCountTargets = countTargets.length > 0 && countIndicatorCodes.size === 1;
     const sumTarget = hasComparableCountTargets
       ? countTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
@@ -677,7 +677,7 @@ export const computePillarDashboardStats = (params: {
 
     const lgaTargets = scopedTargets.filter((t) => t.lga_id === lga.id);
     const lgaCountTargets = lgaTargets.filter((t) => t.target_metric_type === 'count');
-    const lgaCountIndicatorCodes = new Set(lgaCountTargets.map((t) => t.indicator_code));
+    const lgaCountIndicatorCodes = new Set(lgaCountTargets.map((t) => [t.indicator_code, t.reporting_year, t.period_start, t.period_end].join('|')));
     const hasComparableLgaTargets = lgaCountTargets.length > 0 && lgaCountIndicatorCodes.size === 1;
     const lgaTargetValue = hasComparableLgaTargets
       ? lgaCountTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
