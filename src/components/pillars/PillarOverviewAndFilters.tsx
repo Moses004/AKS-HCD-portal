@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Database,
   Layers,
+  RefreshCw,
 } from 'lucide-react';
 import {
   ActivityStatus,
@@ -43,6 +44,8 @@ interface PillarOverviewAndFiltersProps {
   onExportExcel: () => void;
   onExportCsv: () => void;
   isExportingPdf?: boolean;
+  isLoadingTargets?: boolean;
+  onRetryTargets?: () => void;
 }
 
 const SENATORIAL_DISTRICTS: SenatorialDistrict[] = [
@@ -69,6 +72,8 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
   onExportExcel,
   onExportCsv,
   isExportingPdf = false,
+  isLoadingTargets = false,
+  onRetryTargets,
 }) => {
   const hasActiveFilters =
     filters.year !== 'ALL' ||
@@ -124,6 +129,7 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
     : 'Awaiting live sync timestamp';
 
   const formatBudgetM = (val: number) => {
+    if (val >= 1_000_000_000) return `₦${(val / 1_000_000_000).toFixed(2)}B`;
     if (val >= 1_000_000) return `₦${(val / 1_000_000).toFixed(2)}M`;
     if (val > 0) return `₦${val.toLocaleString()}`;
     return '₦0';
@@ -268,7 +274,7 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
         </div>
       </section>
 
-      {/* Data Quality & Unassigned Pillar Warnings (only shown if triggered) */}
+      {/* Data Quality & Unassigned Pillar Warnings */}
       {analytics.dataQualityWarnings.length > 0 && (
         <div
           role="status"
@@ -286,7 +292,7 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
         </div>
       )}
 
-      {/* Global Interactive Filters Bar (§6) */}
+      {/* Global Interactive Filters Bar */}
       <section
         aria-label="Global pillar dashboard filters"
         className="bg-white rounded-2xl border border-[#E3E6DF] p-4 sm:p-5 shadow-xs space-y-3.5"
@@ -559,9 +565,9 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
           <div className="text-[11px] text-slate-600">
             {analytics.isAuthorizedOfficer ? (
               <span>
-                {analytics.registeredActivitiesCount} total authorized ·{' '}
+                {analytics.registeredActivitiesCount} authorized ·{' '}
                 {analytics.pendingActivitiesCount || 0} pending ·{' '}
-                {analytics.draftActivitiesCount || 0} drafts
+                {(analytics.draftActivitiesCount || 0) + (analytics.rejectedActivitiesCount || 0)} draft/returned
               </span>
             ) : (
               <span>Public view displays verified published records</span>
@@ -583,44 +589,32 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
             </span>
           </div>
           <div className="text-[11px] text-slate-600">
-            Councils with ≥1 qualifying record in {analytics.pillarName}
+            Councils with ≥1 published report in {analytics.pillarName}
           </div>
         </div>
 
-        {/* Card 4: Official Targets & Achievement */}
+        {/* Card 4: Official Targets & Achievement (4 Backend States + Loading + Retry) */}
         <div className="bg-white rounded-2xl border border-[#E3E6DF] p-4 shadow-xs flex flex-col justify-between space-y-2">
           <div className="text-xs font-semibold text-slate-500 flex items-center justify-between gap-1">
             <span>Target Achievement</span>
-            {!analytics.targetSummary.authorized && (
+            {analytics.targetSummary.status === 'auth_required' ? (
               <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-            )}
+            ) : analytics.targetSummary.status === 'load_error' ? (
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-700 shrink-0" />
+            ) : null}
           </div>
 
-          {analytics.targetSummary.authorized ? (
-            analytics.targetSummary.status === 'available' ? (
-              <>
-                <div className="text-2xl font-bold text-[#0E6B4D] font-mono tabular-nums">
-                  {analytics.targetSummary.achievementRate !== null
-                    ? `${analytics.targetSummary.achievementRate}%`
-                    : 'Not rated'}
-                </div>
-                <div className="text-[11px] text-slate-600">
-                  {analytics.targetSummary.totalTargetValue !== null
-                    ? `Target sum: ${analytics.targetSummary.totalTargetValue.toLocaleString()} (${analytics.targetSummary.lgasWithTargetsCount} LGAs)`
-                    : analytics.targetSummary.message}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="text-sm font-bold text-slate-700 pt-1">
-                  No Approved Targets Set
-                </div>
-                <div className="text-[11px] text-slate-500 leading-snug">
-                  Configure approved targets under Executive Targets to benchmark rate.
-                </div>
-              </>
-            )
-          ) : (
+          {isLoadingTargets && analytics.isAuthorizedOfficer ? (
+            <div className="space-y-1.5 py-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E6B4D]">
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Loading targets…</span>
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Querying approved target view
+              </div>
+            </div>
+          ) : analytics.targetSummary.status === 'auth_required' ? (
             <>
               <div className="text-sm font-bold text-amber-900 pt-1">
                 Sign-In Required
@@ -629,10 +623,57 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
                 Official LGA target tables require authenticated officer credentials.
               </div>
             </>
+          ) : analytics.targetSummary.status === 'load_error' ? (
+            <>
+              <div className="text-sm font-bold text-rose-800 pt-1">
+                Target Load Failed
+              </div>
+              <div className="text-[11px] text-rose-700 leading-snug">
+                {analytics.targetSummary.errorMessage || 'Could not load target performance.'}
+              </div>
+              {onRetryTargets && (
+                <button
+                  type="button"
+                  onClick={onRetryTargets}
+                  className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Retry</span>
+                </button>
+              )}
+            </>
+          ) : analytics.targetSummary.status === 'available' ? (
+            <>
+              <div className="text-2xl font-bold text-[#0E6B4D] font-mono tabular-nums">
+                {analytics.targetSummary.achievementRate !== null
+                  ? `${analytics.targetSummary.achievementRate}%`
+                  : analytics.targetSummary.compatible
+                  ? 'Not Rated'
+                  : 'Per-Indicator'}
+              </div>
+              <div className="text-[11px] text-slate-600 leading-snug">
+                {analytics.targetSummary.compatible && analytics.targetSummary.totalTargetValue !== null
+                  ? `Target sum: ${analytics.targetSummary.totalTargetValue.toLocaleString()}${
+                      analytics.targetSummary.targetUnit ? ` ${analytics.targetSummary.targetUnit}` : ''
+                    } (${analytics.targetSummary.lgasWithTargetsCount} LGAs)`
+                  : !analytics.targetSummary.compatible
+                  ? `${analytics.targetSummary.indicatorCount} indicators (${analytics.targetSummary.lgasWithTargetsCount} LGAs) — non-comparable aggregate omitted`
+                  : analytics.targetSummary.message}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-sm font-bold text-slate-700 pt-1">
+                No Approved Targets Set
+              </div>
+              <div className="text-[11px] text-slate-500 leading-snug">
+                No target configured for the active pillar filters.
+              </div>
+            </>
           )}
         </div>
 
-        {/* Card 5: Budget vs Expenditure Honesty */}
+        {/* Card 5: Budget vs Financial Utilization */}
         <div className="bg-white rounded-2xl border border-[#E3E6DF] p-4 shadow-xs flex flex-col justify-between space-y-2">
           <div className="text-xs font-semibold text-slate-500 flex items-center justify-between gap-1">
             <span>Reported Project Budget</span>
@@ -645,12 +686,14 @@ export const PillarOverviewAndFilters: React.FC<PillarOverviewAndFiltersProps> =
             <div>
               {analytics.budgetAnalysis.budgetPerBeneficiary !== null
                 ? `₦${analytics.budgetAnalysis.budgetPerBeneficiary.toLocaleString()} / beneficiary`
-                : 'Cost / beneficiary unavailable'}
+                : 'Cost / beneficiary: Not Available'}
             </div>
             <div className="text-slate-500">
-              {analytics.budgetAnalysis.actualExpenditure !== null
-                ? `Actual spend: ${formatBudgetM(analytics.budgetAnalysis.actualExpenditure)}`
-                : 'Actual expenditure: Not in schema'}
+              {analytics.budgetAnalysis.utilizationRatePct !== null
+                ? `Utilization: ${analytics.budgetAnalysis.utilizationRatePct}% (Actual / Approved)`
+                : analytics.budgetAnalysis.actualExpenditure !== null
+                ? `Actual spend: ${formatBudgetM(analytics.budgetAnalysis.actualExpenditure)} · Utilization: Not Available`
+                : 'Approved / Actual: Not Available'}
             </div>
           </div>
         </div>

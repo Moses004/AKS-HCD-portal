@@ -284,6 +284,29 @@ export type TargetDirection = 'higher_is_better' | 'lower_is_better' | 'maintain
 export type TargetMetricType = 'count' | 'percentage' | 'rate' | 'currency' | 'score' | 'other';
 export type TargetStatus = 'draft' | 'approved' | 'retired';
 
+export type LgaReportingStatus =
+  | 'reported'
+  | 'pending_only'
+  | 'draft_only'
+  | 'rejected_only'
+  | 'no_activity';
+
+export type TargetSummaryStatus =
+  | 'available'
+  | 'no_targets_set'
+  | 'auth_required'
+  | 'load_error';
+
+export type TargetAchievementStatus =
+  | 'achieved'
+  | 'on_track'
+  | 'lagging'
+  | 'critical'
+  | 'no_data'
+  | 'compare_to_target'
+  | 'target_zero_review'
+  | 'calculated';
+
 export interface HCDIndicatorTarget {
   id?: string;
   lga_id: string;
@@ -326,11 +349,15 @@ export interface HCDLgaTargetPerformance {
   target_value: number;
   target_direction: TargetDirection;
   target_metric_type: TargetMetricType;
-  measurement_unit: string;
+  target_unit?: string;
+  catalogue_unit?: string;
+  measurement_unit?: string;
+  aggregation_method?: 'sum' | 'weighted_rate' | 'average' | 'latest' | 'manual' | string;
+  has_numerator_denominator?: boolean;
   target_status?: TargetStatus;
   actual_value?: number | null;
   achievement_rate?: number | null;
-  achievement_status?: 'achieved' | 'on_track' | 'lagging' | 'critical' | 'no_data' | 'compare_to_target' | 'target_zero_review' | string;
+  achievement_status?: TargetAchievementStatus | string;
   activity_count?: number;
   measurement_count?: number;
   target_notes?: string | null;

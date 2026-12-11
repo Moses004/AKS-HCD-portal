@@ -385,7 +385,7 @@ export const PillarDemographicAndBudgetCharts: React.FC<
               <span>Section I · Budget &amp; Financial Disclosure</span>
             </div>
             <h2 className="font-display text-lg font-bold text-slate-950">
-              Reported Capital vs Schema Availability
+              Reported Budget, Allocation &amp; Utilization
             </h2>
           </div>
 
@@ -405,28 +405,50 @@ export const PillarDemographicAndBudgetCharts: React.FC<
               <span className="text-lg font-bold font-mono tabular-nums text-slate-950">
                 {budgetAnalysis.budgetPerBeneficiary !== null
                   ? `₦${budgetAnalysis.budgetPerBeneficiary.toLocaleString()}`
-                  : 'Not available'}
+                  : 'Not Available'}
               </span>
               <span className="text-[10.5px] text-slate-500 block mt-0.5">
-                Reported budget / participant reach
+                Reported budget ÷ participant reach
               </span>
             </div>
 
             <div className="rounded-xl bg-[#FAF9F5] border border-[#ECEEE8] p-3.5">
               <span className="text-[11px] text-slate-500 block">Approved Allocation</span>
-              <span className="text-xs font-bold text-slate-700 block mt-1">
+              <span className="text-sm font-bold font-mono tabular-nums text-slate-900 block mt-1">
                 {budgetAnalysis.approvedAllocation !== null
                   ? formatNaira(budgetAnalysis.approvedAllocation)
-                  : 'Not available in current schema'}
+                  : 'Not Available'}
+              </span>
+              <span className="text-[10px] text-slate-500 block mt-0.5">
+                Verified budget ceiling
               </span>
             </div>
 
             <div className="rounded-xl bg-[#FAF9F5] border border-[#ECEEE8] p-3.5">
               <span className="text-[11px] text-slate-500 block">Actual Expenditure</span>
-              <span className="text-xs font-bold text-slate-700 block mt-1">
+              <span className="text-sm font-bold font-mono tabular-nums text-slate-900 block mt-1">
                 {budgetAnalysis.actualExpenditure !== null
                   ? formatNaira(budgetAnalysis.actualExpenditure)
-                  : 'Not available in current schema'}
+                  : 'Not Available'}
+              </span>
+              <span className="text-[10px] text-slate-500 block mt-0.5">
+                Verified drawdown spend
+              </span>
+            </div>
+
+            <div className="sm:col-span-2 rounded-xl bg-emerald-50/60 border border-emerald-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-semibold text-emerald-950 block">
+                  Financial Utilization Rate (Actual ÷ Approved)
+                </span>
+                <span className="text-[10px] text-emerald-800/80 block">
+                  Calculated strictly as Actual Expenditure / Approved Allocation × 100
+                </span>
+              </div>
+              <span className="text-lg font-bold font-mono tabular-nums text-[#0E6B4D]">
+                {budgetAnalysis.utilizationRatePct !== null
+                  ? `${budgetAnalysis.utilizationRatePct}%`
+                  : 'Not Available'}
               </span>
             </div>
           </div>

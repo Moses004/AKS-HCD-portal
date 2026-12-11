@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   Compass,
   Eye,
+  Info,
   Lightbulb,
+  RefreshCw,
   Search,
   Target,
 } from 'lucide-react';
@@ -14,25 +17,50 @@ import { HCDActivity } from '../../types';
 import {
   getCrossCuttingSegmentLabel,
   PillarDashboardAnalytics,
+  resolveTargetAchievementTier,
+  resolveTargetUnit,
 } from '../../utils/pillarAnalytics';
 
 interface PillarActivityAndInsightsProps {
   analytics: PillarDashboardAnalytics;
   onViewActivity: (activity: HCDActivity) => void;
+  isLoadingTargets?: boolean;
+  onRetryTargets?: () => void;
 }
 
 type ActSortKey = 'date' | 'beneficiaries' | 'budget' | 'title' | 'lga';
 
 const PAGE_SIZE = 10;
+const TARGET_PAGE_SIZE = 15;
+
+const ACTIVITY_STATUS_LABELS: Record<string, string> = {
+  PUBLISHED: 'Published',
+  PENDING_APPROVAL: 'Pending Approval',
+  DRAFT: 'Draft',
+  REJECTED_DRAFT: 'Rejected',
+};
+
+const TARGET_TIER_STYLES: Record<string, { label: string; cls: string }> = {
+  achieved: { label: 'Achieved', cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+  on_track: { label: 'On Track', cls: 'bg-sky-50 text-sky-900 border-sky-200' },
+  lagging: { label: 'Lagging', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
+  critical: { label: 'Critical', cls: 'bg-rose-50 text-rose-900 border-rose-200' },
+  no_data: { label: 'No Data', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
+  compare_to_target: { label: 'Maintain Target', cls: 'bg-purple-50 text-purple-900 border-purple-200' },
+  target_zero_review: { label: 'Target Zero Review', cls: 'bg-amber-50 text-amber-900 border-amber-300' },
+};
 
 export const PillarActivityAndInsights: React.FC<PillarActivityAndInsightsProps> = ({
   analytics,
   onViewActivity,
+  isLoadingTargets = false,
+  onRetryTargets,
 }) => {
   const [localSearch, setLocalSearch] = useState('');
   const [sortKey, setSortKey] = useState<ActSortKey>('date');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
+  const [targetPage, setTargetPage] = useState<number>(1);
 
   const sortedActivities = useMemo(() => {
     const q = localSearch.trim().toLowerCase();
@@ -68,6 +96,13 @@ export const PillarActivityAndInsights: React.FC<PillarActivityAndInsightsProps>
   const totalPages = Math.max(1, Math.ceil(sortedActivities.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageItems = sortedActivities.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const targetTotalPages = Math.max(1, Math.ceil(analytics.targetSummary.rows.length / TARGET_PAGE_SIZE));
+  const safeTargetPage = Math.min(targetPage, targetTotalPages);
+  const targetPageRows = analytics.targetSummary.rows.slice(
+    (safeTargetPage - 1) * TARGET_PAGE_SIZE,
+    safeTargetPage * TARGET_PAGE_SIZE
+  );
 
   const toggleSort = (nextKey: ActSortKey) => {
     setPage(1);
@@ -210,17 +245,19 @@ export const PillarActivityAndInsights: React.FC<PillarActivityAndInsightsProps>
                       <td className="py-3 pr-3 text-right font-mono tabular-nums whitespace-nowrap">
                         {act.budgetNgn > 0 ? `₦${act.budgetNgn.toLocaleString()}` : '₦0'}
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pr-3 whitespace-nowrap">
                         <span
                           className={`text-[11px] font-semibold ${
                             act.status === 'PUBLISHED'
                               ? 'text-emerald-800'
                               : act.status === 'PENDING_APPROVAL'
                               ? 'text-amber-800'
+                              : act.status === 'REJECTED_DRAFT'
+                              ? 'text-rose-700'
                               : 'text-slate-600'
                           }`}
                         >
-                          {act.status}
+                          {ACTIVITY_STATUS_LABELS[act.status] || act.status}
                         </span>
                       </td>
                       <td className="py-3 text-right">
@@ -274,10 +311,13 @@ export const PillarActivityAndInsights: React.FC<PillarActivityAndInsightsProps>
         )}
       </section>
 
-      {/* Authorized Official Target vs Actual Performance Rows */}
-      {analytics.isAuthorizedOfficer && analytics.targetSummary.rows.length > 0 && (
-        <section className="bg-white rounded-2xl border border-[#E3E6DF] p-5 sm:p-6 shadow-sm space-y-3">
-          <div className="flex items-center justify-between gap-2 border-b border-[#ECEEE8] pb-3">
+      {/* Authorized Official Target vs Actual Performance Section (Handles loading, load_error, no_targets_set, available) */}
+      {analytics.isAuthorizedOfficer && (
+        <section
+          id="pillar-target-matrix"
+          className="bg-white rounded-2xl border border-[#E3E6DF] p-5 sm:p-6 shadow-sm space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEE8] pb-3">
             <div className="space-y-0.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#0E6B4D] flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
@@ -287,49 +327,200 @@ export const PillarActivityAndInsights: React.FC<PillarActivityAndInsightsProps>
                 Approved LGA Targets vs Measured Actuals ({analytics.targetSummary.rows.length})
               </h2>
             </div>
+
+            {onRetryTargets && (
+              <button
+                type="button"
+                onClick={onRetryTargets}
+                disabled={isLoadingTargets}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-emerald-50 text-xs font-semibold text-slate-800 disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingTargets ? 'animate-spin text-[#0E6B4D]' : ''}`} />
+                <span>{isLoadingTargets ? 'Refreshing…' : 'Refresh Targets'}</span>
+              </button>
+            )}
           </div>
 
-          <div className="overflow-x-auto -mx-2 px-2">
-            <table className="w-full min-w-[680px] text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E3E6DF] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="py-2 pr-3">LGA</th>
-                  <th className="py-2 pr-3">Indicator</th>
-                  <th className="py-2 pr-3">Year</th>
-                  <th className="py-2 pr-3 text-right">Target</th>
-                  <th className="py-2 pr-3 text-right">Measured Actual</th>
-                  <th className="py-2 text-right">Achievement</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ECEEE8]">
-                {analytics.targetSummary.rows.slice(0, 15).map((row, i) => (
-                  <tr key={`${row.lga_id}-${row.indicator_code}-${i}`} className="text-slate-800">
-                    <td className="py-2.5 pr-3 font-semibold">{row.lga_name}</td>
-                    <td className="py-2.5 pr-3">
-                      <span className="font-mono text-[11px] font-bold text-[#0E6B4D]">
-                        {row.indicator_code}
-                      </span>{' '}
-                      <span className="text-slate-600">{row.indicator_name || ''}</span>
-                    </td>
-                    <td className="py-2.5 pr-3 font-mono">{row.reporting_year}</td>
-                    <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
-                      {Number(row.target_value).toLocaleString()} {row.measurement_unit}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
-                      {row.actual_value !== null && row.actual_value !== undefined
-                        ? `${Number(row.actual_value).toLocaleString()} ${row.measurement_unit}`
-                        : 'No measured data'}
-                    </td>
-                    <td className="py-2.5 text-right font-mono tabular-nums font-bold text-[#0E6B4D]">
-                      {row.achievement_rate !== null && row.achievement_rate !== undefined
-                        ? `${Number(row.achievement_rate).toFixed(1)}%`
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {isLoadingTargets ? (
+            <div className="rounded-xl border border-[#ECEEE8] bg-[#FAF9F5] p-6 text-center text-xs text-slate-600 flex items-center justify-center gap-2">
+              <RefreshCw className="w-4 h-4 animate-spin text-[#0E6B4D]" />
+              <span>Loading approved indicator target performance from Supabase…</span>
+            </div>
+          ) : analytics.targetSummary.status === 'load_error' ? (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-950">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-bold">Target Performance Request Failed</div>
+                  <p className="text-rose-800 mt-0.5">
+                    {analytics.targetSummary.errorMessage || 'Unable to query public.hcd_lga_target_performance.'}
+                  </p>
+                </div>
+              </div>
+              {onRetryTargets && (
+                <button
+                  type="button"
+                  onClick={onRetryTargets}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+              )}
+            </div>
+          ) : analytics.targetSummary.status === 'no_targets_set' ? (
+            <div className="rounded-xl border border-dashed border-[#CBD5D1] bg-[#FAF9F5] p-6 text-center text-xs text-slate-600">
+              No approved numerical targets are currently configured for {analytics.pillarName} under the active filters.
+            </div>
+          ) : (
+            <>
+              {/* Non-Comparability Explanation + Per-Indicator Breakdown */}
+              {!analytics.targetSummary.compatible && analytics.targetSummary.nonComparabilityReason && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 flex items-start gap-2.5">
+                  <Info className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="font-bold">Per-Indicator Target Reporting (Non-Comparable Aggregate Omitted)</div>
+                    <p className="text-justified leading-relaxed">{analytics.targetSummary.nonComparabilityReason}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Per-Indicator Summary Cards */}
+              {analytics.targetSummary.indicatorSummaries.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {analytics.targetSummary.indicatorSummaries.map((ind) => (
+                    <div
+                      key={`${ind.indicatorCode}-${ind.reportingYear}`}
+                      className="rounded-xl border border-[#ECEEE8] bg-[#FAF9F5] p-3.5 space-y-1.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-[#0E6B4D]">
+                          {ind.indicatorCode} · {ind.reportingYear}
+                        </span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {ind.achievementRate !== null ? `${ind.achievementRate}%` : 'Not rated'}
+                        </span>
+                      </div>
+                      <div className="font-semibold text-slate-900 leading-snug">
+                        {ind.indicatorName}
+                      </div>
+                      <div className="text-[11px] text-slate-600 font-mono">
+                        {ind.totalTargetValue !== null
+                          ? `Target: ${ind.totalTargetValue.toLocaleString()} ${ind.unit}`
+                          : `Metric: ${ind.targetMetricType} (${ind.unit})`}
+                        {ind.totalActualValue !== null
+                          ? ` · Actual: ${ind.totalActualValue.toLocaleString()} ${ind.unit}`
+                          : ind.lgasWithActualCount === 0
+                          ? ' · Actual: No data'
+                          : ''}
+                      </div>
+                      <div className="text-[10.5px] text-slate-500">
+                        {ind.lgaCount} LGA target(s) · {ind.lgasWithActualCount} with measured actuals
+                        {ind.aggregationMethod ? ` · Method: ${ind.aggregationMethod}` : ''}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[780px] text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E3E6DF] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="py-2 pr-3">LGA</th>
+                      <th className="py-2 pr-3">Indicator &amp; Method</th>
+                      <th className="py-2 pr-3">Year</th>
+                      <th className="py-2 pr-3 text-right">Target</th>
+                      <th className="py-2 pr-3 text-right">Measured Actual</th>
+                      <th className="py-2 pr-3 text-right">Achievement</th>
+                      <th className="py-2 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEEE8]">
+                    {targetPageRows.map((row, i) => {
+                      const unit = resolveTargetUnit(row);
+                      const tier = resolveTargetAchievementTier(row);
+                      const tierStyle = TARGET_TIER_STYLES[tier] || {
+                        label: tier.replace(/_/g, ' '),
+                        cls: 'bg-slate-100 text-slate-700 border-slate-200',
+                      };
+                      return (
+                        <tr key={`${row.lga_id}-${row.indicator_code}-${row.reporting_year}-${i}`} className="text-slate-800">
+                          <td className="py-2.5 pr-3 font-semibold">{row.lga_name}</td>
+                          <td className="py-2.5 pr-3">
+                            <div>
+                              <span className="font-mono text-[11px] font-bold text-[#0E6B4D]">
+                                {row.indicator_code}
+                              </span>{' '}
+                              <span className="text-slate-700">{row.indicator_name || ''}</span>
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-mono">
+                              {row.target_metric_type} · {row.target_direction.replace(/_/g, ' ')}
+                              {row.aggregation_method ? ` · ${row.aggregation_method}` : ''}
+                              {row.target_metric_type === 'percentage' || row.target_metric_type === 'rate'
+                                ? row.has_numerator_denominator
+                                  ? ' · weighted ratio'
+                                  : ' · unweighted avg fallback'
+                                : ''}
+                            </div>
+                          </td>
+                          <td className="py-2.5 pr-3 font-mono">{row.reporting_year}</td>
+                          <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
+                            {Number(row.target_value).toLocaleString()} {unit}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
+                            {row.actual_value !== null && row.actual_value !== undefined
+                              ? `${Number(row.actual_value).toLocaleString()} ${unit}`
+                              : 'No measured data'}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right font-mono tabular-nums font-bold text-[#0E6B4D]">
+                            {row.achievement_rate !== null && row.achievement_rate !== undefined
+                              ? `${Number(row.achievement_rate).toFixed(1)}%`
+                              : '—'}
+                          </td>
+                          <td className="py-2.5 text-right whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${tierStyle.cls}`}
+                            >
+                              {tierStyle.label}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {targetTotalPages > 1 && (
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#ECEEE8] text-xs">
+                  <span className="text-slate-600 font-mono tabular-nums">
+                    Page {safeTargetPage} of {targetTotalPages} ({analytics.targetSummary.rows.length} target records)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={safeTargetPage <= 1}
+                      onClick={() => setTargetPage((p) => Math.max(1, p - 1))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E3E6DF] bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Prev</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={safeTargetPage >= targetTotalPages}
+                      onClick={() => setTargetPage((p) => Math.min(targetTotalPages, p + 1))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E3E6DF] bg-white disabled:opacity-40 font-semibold cursor-pointer"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </section>
       )}
 

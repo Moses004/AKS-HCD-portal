@@ -1631,10 +1631,47 @@ export const supabaseService = {
     reportingYear?: number;
     status?: TargetStatus;
     userSession?: UserSession;
-  }): Promise<{ success: boolean; data: HCDIndicatorTarget[]; error?: string; code?: string }> {
+  }): Promise<{
+    success: boolean;
+    data: HCDIndicatorTarget[];
+    error?: string;
+    code?: string;
+    permissionDenied?: boolean;
+    networkError?: boolean;
+  }> {
+    if (
+      params?.userSession &&
+      (!params.userSession.isAuthenticated ||
+        !params.userSession.isPrivileged ||
+        params.userSession.role === 'public')
+    ) {
+      return {
+        success: false,
+        data: [],
+        error: 'Official LGA indicator targets require an approved officer session.',
+        code: '42501',
+        permissionDenied: true,
+      };
+    }
+
+    if (isSupabaseUnreachable()) {
+      return {
+        success: false,
+        data: [],
+        error: 'Cloud database endpoint is currently unreachable.',
+        code: 'NETWORK_UNREACHABLE',
+        networkError: true,
+      };
+    }
+
     const client = getSupabaseClient();
     if (!client) {
-      return { success: false, data: [], error: 'Supabase client not initialized' };
+      return {
+        success: false,
+        data: [],
+        error: 'Supabase client not initialized',
+        networkError: true,
+      };
     }
 
     try {
@@ -1644,7 +1681,13 @@ export const supabaseService = {
       if (params?.userSession?.role === 'lga_admin') {
         const assignedLga = params.userSession.assignedLgaId;
         if (!assignedLga) {
-          return { success: false, data: [], error: 'LGA Desk Officer has no assigned territory' };
+          return {
+            success: false,
+            data: [],
+            error: 'LGA Desk Officer has no assigned territory',
+            code: '42501',
+            permissionDenied: true,
+          };
         }
         query = query.eq('lga_id', assignedLga).eq('target_status', 'approved');
       } else {
@@ -1673,6 +1716,8 @@ export const supabaseService = {
           data: [],
           error: error.message,
           code: error.code,
+          permissionDenied: isPermissionDeniedError(error),
+          networkError: isNetworkFetchError(error),
         };
       }
 
@@ -1682,6 +1727,9 @@ export const supabaseService = {
         success: false,
         data: [],
         error: err.message || 'Failed to fetch indicator targets',
+        code: err.code,
+        permissionDenied: isPermissionDeniedError(err),
+        networkError: isNetworkFetchError(err),
       };
     }
   },
@@ -1694,10 +1742,47 @@ export const supabaseService = {
     reportingYear?: number;
     indicatorCode?: string;
     userSession?: UserSession;
-  }): Promise<{ success: boolean; data: HCDLgaTargetPerformance[]; error?: string; code?: string }> {
+  }): Promise<{
+    success: boolean;
+    data: HCDLgaTargetPerformance[];
+    error?: string;
+    code?: string;
+    permissionDenied?: boolean;
+    networkError?: boolean;
+  }> {
+    if (
+      params?.userSession &&
+      (!params.userSession.isAuthenticated ||
+        !params.userSession.isPrivileged ||
+        params.userSession.role === 'public')
+    ) {
+      return {
+        success: false,
+        data: [],
+        error: 'Target performance analytics require an approved officer session.',
+        code: '42501',
+        permissionDenied: true,
+      };
+    }
+
+    if (isSupabaseUnreachable()) {
+      return {
+        success: false,
+        data: [],
+        error: 'Cloud database endpoint is currently unreachable.',
+        code: 'NETWORK_UNREACHABLE',
+        networkError: true,
+      };
+    }
+
     const client = getSupabaseClient();
     if (!client) {
-      return { success: false, data: [], error: 'Supabase client not initialized' };
+      return {
+        success: false,
+        data: [],
+        error: 'Supabase client not initialized',
+        networkError: true,
+      };
     }
 
     try {
@@ -1706,9 +1791,15 @@ export const supabaseService = {
       if (params?.userSession?.role === 'lga_admin') {
         const assignedLga = params.userSession.assignedLgaId;
         if (!assignedLga) {
-          return { success: false, data: [], error: 'LGA Desk Officer has no assigned territory' };
+          return {
+            success: false,
+            data: [],
+            error: 'LGA Desk Officer has no assigned territory',
+            code: '42501',
+            permissionDenied: true,
+          };
         }
-        query = query.eq('lga_id', assignedLga);
+        query = query.eq('lga_id', assignedLga).eq('target_status', 'approved');
       } else if (params?.lgaId && params.lgaId !== 'all') {
         query = query.eq('lga_id', params.lgaId);
       }
@@ -1730,6 +1821,8 @@ export const supabaseService = {
           data: [],
           error: error.message,
           code: error.code,
+          permissionDenied: isPermissionDeniedError(error),
+          networkError: isNetworkFetchError(error),
         };
       }
 
@@ -1739,6 +1832,9 @@ export const supabaseService = {
         success: false,
         data: [],
         error: err.message || 'Failed to fetch target performance records',
+        code: err.code,
+        permissionDenied: isPermissionDeniedError(err),
+        networkError: isNetworkFetchError(err),
       };
     }
   },

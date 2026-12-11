@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 import {
   HCDActivity,
@@ -14,6 +14,7 @@ import {
   DEFAULT_PILLAR_FILTERS,
   isValidPillarId,
   PillarDashboardFilters,
+  TargetFetchState,
 } from '../../utils/pillarAnalytics';
 import {
   exportPillarCsv,
@@ -52,6 +53,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
   const [selectedProfileLgaId, setSelectedProfileLgaId] = useState<string | null>(null);
   const [selectedMapLgaId, setSelectedMapLgaId] = useState<string | null>(null);
   const [targetRows, setTargetRows] = useState<HCDLgaTargetPerformance[]>([]);
+  const [targetFetchState, setTargetFetchState] = useState<TargetFetchState>('idle');
+  const [targetFetchError, setTargetFetchError] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
 
   const validPillar = isValidPillarId(pillarId, pillars);
@@ -63,38 +66,50 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
     setSelectedMapLgaId(null);
   }, [canonicalPillarId]);
 
-  // Fetch official LGA targets strictly when user is an authenticated, privileged officer
-  useEffect(() => {
-    let active = true;
-    const isOfficer = Boolean(
-      currentUser.isAuthenticated &&
-        currentUser.isPrivileged &&
-        (currentUser.role === 'state_admin' || currentUser.role === 'lga_admin')
-    );
+  const isOfficer = Boolean(
+    currentUser.isAuthenticated &&
+      currentUser.isPrivileged &&
+      (currentUser.role === 'state_admin' || currentUser.role === 'lga_admin')
+  );
 
+  // Fetch official LGA targets strictly when user is an authenticated, privileged officer,
+  // distinguishing permission denial ('auth_required') from transient errors ('error').
+  const loadTargets = useCallback(async () => {
     if (!isOfficer) {
       setTargetRows([]);
+      setTargetFetchState('auth_required');
+      setTargetFetchError(null);
       return;
     }
 
-    supabaseService
-      .fetchTargetPerformance({ userSession: currentUser })
-      .then((res) => {
-        if (!active) return;
-        if (res.success && Array.isArray(res.data)) {
-          setTargetRows(res.data);
-        } else {
-          setTargetRows([]);
-        }
-      })
-      .catch(() => {
-        if (active) setTargetRows([]);
-      });
+    setTargetFetchState('loading');
+    setTargetFetchError(null);
 
-    return () => {
-      active = false;
-    };
-  }, [currentUser]);
+    try {
+      const res = await supabaseService.fetchTargetPerformance({ userSession: currentUser });
+      if (res.success && Array.isArray(res.data)) {
+        setTargetRows(res.data);
+        setTargetFetchState('loaded');
+        setTargetFetchError(null);
+      } else if (res.permissionDenied) {
+        setTargetRows([]);
+        setTargetFetchState('auth_required');
+        setTargetFetchError(res.error || 'Officer authorization required to read target records.');
+      } else {
+        setTargetRows([]);
+        setTargetFetchState('error');
+        setTargetFetchError(res.error || 'Failed to retrieve target performance data from Supabase.');
+      }
+    } catch (err: any) {
+      setTargetRows([]);
+      setTargetFetchState('error');
+      setTargetFetchError(err?.message || 'Unexpected error retrieving target performance data.');
+    }
+  }, [isOfficer, currentUser]);
+
+  useEffect(() => {
+    void loadTargets();
+  }, [loadTargets]);
 
   const analytics = useMemo(() => {
     if (!canonicalPillarId) return null;
@@ -105,6 +120,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
       indicators,
       measurements,
       targetPerformanceRows: targetRows,
+      targetFetchStatus: targetFetchState,
+      targetFetchError,
       currentUser,
       filters,
       lastDatabaseSyncTime,
@@ -116,6 +133,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
     indicators,
     measurements,
     targetRows,
+    targetFetchState,
+    targetFetchError,
     currentUser,
     filters,
     lastDatabaseSyncTime,
@@ -203,6 +222,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
         onExportExcel={() => exportPillarExcelWorkbook(analytics, filters)}
         onExportCsv={() => exportPillarCsv(analytics, filters)}
         isExportingPdf={isExportingPdf}
+        isLoadingTargets={targetFetchState === 'loading'}
+        onRetryTargets={loadTargets}
       />
 
       <PillarLgaComparisonAndRanking
@@ -223,6 +244,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
       <PillarActivityAndInsights
         analytics={analytics}
         onViewActivity={onViewActivity}
+        isLoadingTargets={targetFetchState === 'loading'}
+        onRetryTargets={loadTargets}
       />
     </div>
   );

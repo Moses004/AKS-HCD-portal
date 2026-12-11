@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowUpDown,
   ArrowUpRight,
@@ -7,19 +8,24 @@ import {
   CheckCircle2,
   Clock,
   Eye,
+  FileEdit,
   MapPin,
   Search,
   Table2,
   Users,
+  XCircle,
 } from 'lucide-react';
-import { HCDActivity, SenatorialDistrict } from '../../types';
+import { HCDActivity, LgaReportingStatus, SenatorialDistrict } from '../../types';
 import { AkwaIbomStateMap } from '../map/AkwaIbomStateMap';
 import {
+  LGA_REPORTING_STATUS_LABELS,
   PillarDashboardAnalytics,
   PillarLgaProfile,
   PillarLgaRow,
   PillarRankingMetric,
   rankPillarLgas,
+  resolveTargetAchievementTier,
+  resolveTargetUnit,
 } from '../../utils/pillarAnalytics';
 
 interface PillarLgaComparisonAndRankingProps {
@@ -55,9 +61,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
 }) => {
   const [tableSearch, setTableSearch] = useState('');
   const [tableDistrict, setTableDistrict] = useState<'ALL' | SenatorialDistrict>('ALL');
-  const [tableReportingFilter, setTableReportingFilter] = useState<
-    'ALL' | 'reported' | 'no_activity' | 'pending_only'
-  >('ALL');
+  const [tableReportingFilter, setTableReportingFilter] = useState<'ALL' | LgaReportingStatus>('ALL');
   const [sortField, setSortField] = useState<TableSortField>('beneficiariesTotal');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [rankingMetric, setRankingMetric] = useState<PillarRankingMetric>('beneficiaries');
@@ -118,20 +122,76 @@ export const PillarLgaComparisonAndRanking: React.FC<
     }
   };
 
+  const formatTargetCellLabel = (row: PillarLgaRow): string => {
+    if (analytics.targetSummary.status === 'auth_required') return 'Restricted';
+    if (analytics.targetSummary.status === 'load_error') return 'Load error';
+    if (row.targetIndicatorCount === 0) return 'No target';
+    if (!row.targetCompatible) return 'Multi-indicator';
+    if (row.achievementRate !== null) return `${row.achievementRate}%`;
+    return 'Not rated';
+  };
+
   const renderRankingMetricValue = (row: PillarLgaRow): string => {
     if (rankingMetric === 'activities') return `${row.authorizedActivityCount} acts`;
     if (rankingMetric === 'budget') return `₦${(row.budgetNgn / 1_000_000).toFixed(2)}M`;
     if (rankingMetric === 'female') return `${row.beneficiariesFemale.toLocaleString()} female`;
     if (rankingMetric === 'youth') return `${row.youthBeneficiaries.toLocaleString()} youth`;
     if (rankingMetric === 'achievement_rate') {
-      return row.achievementRate !== null ? `${row.achievementRate}%` : 'No target';
+      return formatTargetCellLabel(row);
     }
     return `${row.beneficiariesTotal.toLocaleString()} (${row.beneficiarySharePct}%)`;
   };
 
+  const renderStatusBadge = (row: PillarLgaRow) => {
+    const label = LGA_REPORTING_STATUS_LABELS[row.reportingStatus];
+    switch (row.reportingStatus) {
+      case 'reported':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+            <span>{label}</span>
+          </span>
+        );
+      case 'pending_only':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
+            <Clock className="w-3 h-3 shrink-0" />
+            <span>
+              {label} ({row.pendingCount})
+            </span>
+          </span>
+        );
+      case 'draft_only':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
+            <FileEdit className="w-3 h-3 shrink-0 text-slate-500" />
+            <span>
+              {label} ({row.draftCount})
+            </span>
+          </span>
+        );
+      case 'rejected_only':
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
+            <XCircle className="w-3 h-3 shrink-0" />
+            <span>
+              {label} ({row.rejectedCount})
+            </span>
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+            <MapPin className="w-3 h-3 shrink-0" />
+            <span>{label}</span>
+          </span>
+        );
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* INDIVIDUAL LGA PILLAR PROFILE PANEL (§5) */}
+      {/* INDIVIDUAL LGA PILLAR PROFILE PANEL */}
       {selectedLgaProfile && (
         <section
           id="pillar-lga-profile-panel"
@@ -141,14 +201,15 @@ export const PillarLgaComparisonAndRanking: React.FC<
           <div className="bg-[#093326] text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="text-[11px] font-mono uppercase tracking-wider text-[#F59E0B]">
-                Individual LGA Pillar Profile · {selectedLgaProfile.pillarName}
+                Individual LGA Pillar Profile · {selectedLgaProfile.pillarName} ·{' '}
+                {LGA_REPORTING_STATUS_LABELS[selectedLgaProfile.lgaRow.reportingStatus]}
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-bold">
                 {selectedLgaProfile.lgaRow.lgaName} Local Government Area
               </h2>
               <p className="text-xs text-emerald-100">
                 HQ: {selectedLgaProfile.lgaRow.headquarters} ·{' '}
-                {selectedLgaProfile.lgaRow.senatorialDistrict} · District Reporting:{' '}
+                {selectedLgaProfile.lgaRow.senatorialDistrict} · District Published:{' '}
                 {selectedLgaProfile.districtPeerReportingCount} of{' '}
                 {selectedLgaProfile.districtPeerCount} LGAs
               </p>
@@ -177,9 +238,19 @@ export const PillarLgaComparisonAndRanking: React.FC<
                   {selectedLgaProfile.lgaRow.publishedCount}
                 </strong>
                 {analytics.isAuthorizedOfficer &&
-                  selectedLgaProfile.lgaRow.pendingCount > 0 && (
+                  (selectedLgaProfile.lgaRow.pendingCount > 0 ||
+                    selectedLgaProfile.lgaRow.draftCount > 0 ||
+                    selectedLgaProfile.lgaRow.rejectedCount > 0) && (
                     <span className="text-[10px] text-amber-800 block">
-                      +{selectedLgaProfile.lgaRow.pendingCount} pending
+                      {selectedLgaProfile.lgaRow.pendingCount > 0
+                        ? `+${selectedLgaProfile.lgaRow.pendingCount} pending `
+                        : ''}
+                      {selectedLgaProfile.lgaRow.draftCount > 0
+                        ? `+${selectedLgaProfile.lgaRow.draftCount} draft `
+                        : ''}
+                      {selectedLgaProfile.lgaRow.rejectedCount > 0
+                        ? `+${selectedLgaProfile.lgaRow.rejectedCount} rejected`
+                        : ''}
                     </span>
                   )}
               </div>
@@ -224,14 +295,69 @@ export const PillarLgaComparisonAndRanking: React.FC<
               <div className="rounded-xl bg-[#FAF9F5] border border-[#ECEEE8] p-3">
                 <span className="text-[11px] text-slate-500 block">Target Achievement</span>
                 <strong className="text-sm font-mono font-bold text-slate-900 block mt-0.5">
-                  {analytics.isAuthorizedOfficer
-                    ? selectedLgaProfile.lgaRow.achievementRate !== null
-                      ? `${selectedLgaProfile.lgaRow.achievementRate}%`
-                      : 'No target set'
-                    : 'Sign-in Required'}
+                  {formatTargetCellLabel(selectedLgaProfile.lgaRow)}
                 </strong>
+                {analytics.isAuthorizedOfficer &&
+                  !selectedLgaProfile.lgaRow.targetCompatible &&
+                  selectedLgaProfile.lgaRow.targetIndicatorCount > 1 && (
+                    <span className="text-[10px] text-slate-500 block">
+                      {selectedLgaProfile.lgaRow.targetIndicatorCount} distinct indicators below
+                    </span>
+                  )}
               </div>
             </div>
+
+            {/* Per-indicator LGA target breakdown when authorized */}
+            {analytics.isAuthorizedOfficer && selectedLgaProfile.targetRows.length > 0 && (
+              <div className="rounded-xl border border-[#ECEEE8] bg-[#FAF9F5] p-3.5 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#0E6B4D]">
+                  Approved Indicator Targets for {selectedLgaProfile.lgaRow.lgaName} ({selectedLgaProfile.targetRows.length})
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {selectedLgaProfile.targetRows.map((t, idx) => {
+                    const unit = resolveTargetUnit(t);
+                    const tier = resolveTargetAchievementTier(t);
+                    return (
+                      <div
+                        key={`${t.indicator_code}-${t.reporting_year}-${idx}`}
+                        className="bg-white rounded-lg border border-[#E3E6DF] p-2.5 text-xs space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-[#0E6B4D]">
+                            {t.indicator_code} ({t.reporting_year})
+                          </span>
+                          <span className="font-mono font-bold text-slate-900">
+                            {t.achievement_rate !== null && t.achievement_rate !== undefined
+                              ? `${Number(t.achievement_rate).toFixed(1)}%`
+                              : tier === 'compare_to_target'
+                              ? 'Maintain'
+                              : tier === 'target_zero_review'
+                              ? 'Zero Target'
+                              : 'No data'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600 truncate" title={t.indicator_name}>
+                          {t.indicator_name || t.indicator_code}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-700">
+                          Target: {Number(t.target_value).toLocaleString()} {unit} · Actual:{' '}
+                          {t.actual_value !== null && t.actual_value !== undefined
+                            ? `${Number(t.actual_value).toLocaleString()} ${unit}`
+                            : 'No data'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {analytics.isAuthorizedOfficer && analytics.targetSummary.status === 'load_error' && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+                <span>Target performance records failed to load for this LGA profile.</span>
+              </div>
+            )}
 
             {/* Scoped LGA Activities */}
             <div className="space-y-2.5">
@@ -337,7 +463,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
               <option value="budget">Total Reported Budget (NGN)</option>
               <option value="female">Female Participation Count</option>
               <option value="youth">Youth Participation Count</option>
-              <option value="lowest_reporting">Lowest Reach (Among Reporting LGAs)</option>
+              <option value="lowest_reporting">Lowest Reach (Among Published Councils)</option>
             </select>
           </div>
 
@@ -368,9 +494,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
                         {row.senatorialDistrict.split(' ')[0]} ·{' '}
                         {row.reportingStatus === 'reported'
                           ? `${row.publishedCount} published`
-                          : row.reportingStatus === 'pending_only'
-                          ? 'Pending review only'
-                          : '0 recorded'}
+                          : LGA_REPORTING_STATUS_LABELS[row.reportingStatus]}
                       </div>
                     </div>
                   </div>
@@ -435,24 +559,26 @@ export const PillarLgaComparisonAndRanking: React.FC<
                 aria-label="Filter 31 LGA table by reporting status"
                 value={tableReportingFilter}
                 onChange={(e) =>
-                  setTableReportingFilter(
-                    e.target.value as 'ALL' | 'reported' | 'no_activity' | 'pending_only'
-                  )
+                  setTableReportingFilter(e.target.value as 'ALL' | LgaReportingStatus)
                 }
                 className="text-xs px-2.5 py-1.5 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] text-slate-700 font-medium"
               >
                 <option value="ALL">All Reporting States</option>
-                <option value="reported">With Qualifying Activity</option>
-                <option value="no_activity">Zero Recorded Activity</option>
+                <option value="reported">Published Report</option>
                 {analytics.isAuthorizedOfficer && (
-                  <option value="pending_only">Draft / Pending Only</option>
+                  <>
+                    <option value="pending_only">Pending Approval</option>
+                    <option value="draft_only">Draft Only</option>
+                    <option value="rejected_only">Rejected Only</option>
+                  </>
                 )}
+                <option value="no_activity">No Activity</option>
               </select>
             </div>
           </div>
 
           <div className="overflow-x-auto -mx-2 px-2">
-            <table className="w-full min-w-[760px] text-left border-collapse text-xs">
+            <table className="w-full min-w-[780px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[#E3E6DF] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-2.5 pr-3">Rank</th>
@@ -466,7 +592,7 @@ export const PillarLgaComparisonAndRanking: React.FC<
                       <ArrowUpDown className="w-3 h-3" />
                     </button>
                   </th>
-                  <th className="py-2.5 pr-3">Status</th>
+                  <th className="py-2.5 pr-3">Reporting Status</th>
                   <th className="py-2.5 pr-3 text-right">
                     <button
                       type="button"
@@ -551,23 +677,8 @@ export const PillarLgaComparisonAndRanking: React.FC<
                           {row.senatorialDistrict.split(' ')[0]} District
                         </div>
                       </td>
-                      <td className="py-2.5 pr-3">
-                        {row.reportingStatus === 'reported' ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
-                            <CheckCircle2 className="w-3 h-3 shrink-0" />
-                            <span>Reported</span>
-                          </span>
-                        ) : row.reportingStatus === 'pending_only' ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
-                            <Clock className="w-3 h-3 shrink-0" />
-                            <span>Pending ({row.authorizedActivityCount})</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                            <MapPin className="w-3 h-3 shrink-0" />
-                            <span>0 activity</span>
-                          </span>
-                        )}
+                      <td className="py-2.5 pr-3 whitespace-nowrap">
+                        {renderStatusBadge(row)}
                       </td>
                       <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
                         {row.publishedCount}
@@ -587,8 +698,11 @@ export const PillarLgaComparisonAndRanking: React.FC<
                         {row.budgetNgn > 0 ? `₦${(row.budgetNgn / 1_000_000).toFixed(2)}M` : '₦0'}
                       </td>
                       {analytics.isAuthorizedOfficer && (
-                        <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
-                          {row.achievementRate !== null ? `${row.achievementRate}%` : 'No target'}
+                        <td
+                          className="py-2.5 pr-3 text-right font-mono tabular-nums"
+                          title={row.targetNonComparabilityReason || undefined}
+                        >
+                          {formatTargetCellLabel(row)}
                         </td>
                       )}
                       <td className="py-2.5 text-right">

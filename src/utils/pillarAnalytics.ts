@@ -6,9 +6,13 @@ import {
   HCDLgaTargetPerformance,
   HCDPillar,
   HCDReportingIndicator,
+  LgaReportingStatus,
   PillarId,
   PillarSegment,
   SenatorialDistrict,
+  TargetDirection,
+  TargetMetricType,
+  TargetSummaryStatus,
   UserSession,
 } from '../types';
 import {
@@ -27,6 +31,23 @@ export const CANONICAL_PILLAR_IDS: readonly PillarId[] = [
   'cross_cutting_enablers',
   'values_ethics_social_behaviour',
 ] as const;
+
+export const LGA_REPORTING_STATUS_LABELS: Record<LgaReportingStatus, string> = {
+  reported: 'Published Report',
+  pending_only: 'Pending Approval',
+  draft_only: 'Draft Only',
+  rejected_only: 'Rejected Only',
+  no_activity: 'No Activity',
+};
+
+export const TARGET_SUMMARY_STATUS_LABELS: Record<TargetSummaryStatus, string> = {
+  available: 'Available',
+  no_targets_set: 'No Targets Set',
+  auth_required: 'Sign-In Required',
+  load_error: 'Target Load Error',
+};
+
+export type TargetFetchState = 'idle' | 'loading' | 'loaded' | 'auth_required' | 'error';
 
 export type DemographicFocus = 'all' | 'female' | 'youth' | 'male';
 
@@ -61,13 +82,227 @@ export const DEFAULT_PILLAR_FILTERS: PillarDashboardFilters = {
   searchQuery: '',
 };
 
+/**
+ * Resolves the effective measurement unit from backend view `hcd_lga_target_performance`
+ * (`target_unit`, `catalogue_unit`) or fallback `measurement_unit`.
+ */
+export const resolveTargetUnit = (row: Partial<HCDLgaTargetPerformance>): string => {
+  return (row.target_unit || row.measurement_unit || row.catalogue_unit || '').trim();
+};
+
+/**
+ * Resolves a display achievement tier from backend `achievement_status`
+ * (`calculated`, `no_data`, `compare_to_target`, `target_zero_review`, etc.).
+ */
+export const resolveTargetAchievementTier = (row: HCDLgaTargetPerformance): string => {
+  const status = row.achievement_status || '';
+  if (
+    status === 'no_data' ||
+    status === 'compare_to_target' ||
+    status === 'target_zero_review' ||
+    status === 'achieved' ||
+    status === 'on_track' ||
+    status === 'lagging' ||
+    status === 'critical'
+  ) {
+    return status;
+  }
+  if (row.actual_value === null || row.actual_value === undefined) {
+    return 'no_data';
+  }
+  if (row.target_direction === 'maintain') {
+    return 'compare_to_target';
+  }
+  if (row.target_direction === 'higher_is_better' && Number(row.target_value) === 0) {
+    return 'target_zero_review';
+  }
+  if (
+    row.achievement_rate !== null &&
+    row.achievement_rate !== undefined &&
+    Number.isFinite(Number(row.achievement_rate))
+  ) {
+    const rate = Number(row.achievement_rate);
+    if (rate >= 100) return 'achieved';
+    if (rate >= 75) return 'on_track';
+    if (rate >= 50) return 'lagging';
+    return 'critical';
+  }
+  return status || 'no_data';
+};
+
+export interface TargetAggregationOutcome {
+  compatible: boolean;
+  nonComparabilityReason: string | null;
+  totalTargetValue: number | null;
+  totalActualValue: number | null;
+  achievementRate: number | null;
+  unit: string | null;
+}
+
+/**
+ * Safely aggregates target performance rows ONLY when all rows share the same
+ * indicator, unit, metric type, direction, and reporting year.
+ * Never coerces missing `actual_value === null` to 0, and never sums or averages
+ * heterogeneous indicators, units, or periods.
+ */
+export const aggregateCompatibleTargets = (
+  groupRows: HCDLgaTargetPerformance[]
+): TargetAggregationOutcome => {
+  if (groupRows.length === 0) {
+    return {
+      compatible: true,
+      nonComparabilityReason: null,
+      totalTargetValue: null,
+      totalActualValue: null,
+      achievementRate: null,
+      unit: null,
+    };
+  }
+
+  if (groupRows.length === 1) {
+    const single = groupRows[0];
+    const unit = resolveTargetUnit(single) || null;
+    const hasActual = single.actual_value !== null && single.actual_value !== undefined && Number.isFinite(Number(single.actual_value));
+    const hasRate = single.achievement_rate !== null && single.achievement_rate !== undefined && Number.isFinite(Number(single.achievement_rate));
+    const isMaintainOrZero =
+      single.target_direction === 'maintain' ||
+      single.achievement_status === 'compare_to_target' ||
+      single.achievement_status === 'target_zero_review' ||
+      (single.target_direction === 'higher_is_better' && Number(single.target_value) === 0);
+
+    return {
+      compatible: true,
+      nonComparabilityReason: null,
+      totalTargetValue: Number.isFinite(Number(single.target_value)) ? Number(single.target_value) : null,
+      totalActualValue: hasActual ? Number(single.actual_value) : null,
+      achievementRate: !isMaintainOrZero && hasActual && hasRate ? Number(Number(single.achievement_rate).toFixed(1)) : null,
+      unit,
+    };
+  }
+
+  const indicatorCodes = new Set(groupRows.map((r) => r.indicator_code));
+  const units = new Set(groupRows.map((r) => resolveTargetUnit(r).toLowerCase()).filter(Boolean));
+  const metricTypes = new Set(groupRows.map((r) => r.target_metric_type));
+  const directions = new Set(groupRows.map((r) => r.target_direction));
+  const years = new Set(groupRows.map((r) => r.reporting_year));
+
+  const reasons: string[] = [];
+  if (indicatorCodes.size > 1) {
+    reasons.push(`${indicatorCodes.size} distinct indicators`);
+  }
+  if (units.size > 1) {
+    reasons.push(`${units.size} distinct measurement units`);
+  }
+  if (metricTypes.size > 1) {
+    reasons.push(`${metricTypes.size} distinct metric types`);
+  }
+  if (directions.size > 1) {
+    reasons.push(`${directions.size} distinct target directions`);
+  }
+  if (years.size > 1) {
+    reasons.push(`${years.size} distinct reporting years`);
+  }
+
+  if (reasons.length > 0) {
+    return {
+      compatible: false,
+      nonComparabilityReason: `Non-comparable target scope (${reasons.join(', ')}): aggregate totals and rates are suppressed to prevent cross-indicator or cross-period distortion.`,
+      totalTargetValue: null,
+      totalActualValue: null,
+      achievementRate: null,
+      unit: null,
+    };
+  }
+
+  const sample = groupRows[0];
+  const resolvedUnit = resolveTargetUnit(sample) || null;
+  const metricType = sample.target_metric_type;
+  const direction = sample.target_direction;
+  const isAdditive = metricType === 'count' || metricType === 'currency';
+
+  const actualRows = groupRows.filter(
+    (r) => r.actual_value !== null && r.actual_value !== undefined && Number.isFinite(Number(r.actual_value))
+  );
+
+  let totalTargetValue: number | null = null;
+  let totalActualValue: number | null = null;
+
+  if (isAdditive) {
+    totalTargetValue = groupRows.reduce((s, r) => s + Number(r.target_value || 0), 0);
+    totalActualValue =
+      actualRows.length > 0
+        ? actualRows.reduce((s, r) => s + Number(r.actual_value), 0)
+        : null;
+  }
+
+  let achievementRate: number | null = null;
+  if (direction === 'maintain') {
+    achievementRate = null;
+  } else if (isAdditive) {
+    if (actualRows.length === 0 || totalActualValue === null || totalTargetValue === null) {
+      achievementRate = null;
+    } else if (direction === 'higher_is_better') {
+      achievementRate =
+        totalTargetValue > 0
+          ? Number(((totalActualValue / totalTargetValue) * 100).toFixed(1))
+          : null;
+    } else if (direction === 'lower_is_better') {
+      achievementRate =
+        totalActualValue > 0
+          ? Number(((totalTargetValue / totalActualValue) * 100).toFixed(1))
+          : 100;
+    }
+  } else {
+    // Non-additive homogeneous single-indicator/single-year rates or percentages:
+    // average only valid backend rates when no row is target_zero_review/maintain
+    const hasSpecialStatus = groupRows.some(
+      (r) =>
+        r.achievement_status === 'compare_to_target' ||
+        r.achievement_status === 'target_zero_review'
+    );
+    const validRates = groupRows
+      .map((r) => r.achievement_rate)
+      .filter((r): r is number => r !== null && r !== undefined && Number.isFinite(Number(r)));
+    if (!hasSpecialStatus && validRates.length > 0) {
+      achievementRate = Number(
+        (validRates.reduce((s, r) => s + Number(r), 0) / validRates.length).toFixed(1)
+      );
+    }
+  }
+
+  return {
+    compatible: true,
+    nonComparabilityReason: null,
+    totalTargetValue,
+    totalActualValue,
+    achievementRate,
+    unit: resolvedUnit,
+  };
+};
+
+export interface PillarIndicatorTargetAggregate {
+  indicatorCode: string;
+  indicatorName: string;
+  reportingYear: number;
+  unit: string;
+  targetMetricType: TargetMetricType;
+  targetDirection: TargetDirection;
+  aggregationMethod: string | null;
+  lgaCount: number;
+  lgasWithActualCount: number;
+  totalTargetValue: number | null;
+  totalActualValue: number | null;
+  achievementRate: number | null;
+  rows: HCDLgaTargetPerformance[];
+}
+
 export interface PillarLgaRow {
   lgaId: string;
   lgaName: string;
   headquarters: string;
   senatorialDistrict: SenatorialDistrict;
   populationEstimate: number;
-  reportingStatus: 'reported' | 'pending_only' | 'no_activity';
+  reportingStatus: LgaReportingStatus;
   authorizedActivityCount: number;
   publishedCount: number;
   pendingCount: number;
@@ -86,6 +321,8 @@ export interface PillarLgaRow {
   targetValue: number | null;
   targetActualValue: number | null;
   achievementRate: number | null;
+  targetCompatible: boolean;
+  targetNonComparabilityReason: string | null;
   targetIndicatorCount: number;
   latestActivityDate: string | null;
   lastUpdatedAt: string | null;
@@ -117,13 +354,18 @@ export interface PillarPeriodDelta {
 
 export interface PillarTargetSummary {
   authorized: boolean;
-  status: 'available' | 'no_targets_set' | 'auth_required';
+  status: TargetSummaryStatus;
   message: string;
+  errorMessage: string | null;
+  compatible: boolean;
+  nonComparabilityReason: string | null;
   totalTargetValue: number | null;
   totalActualValue: number | null;
   achievementRate: number | null;
+  targetUnit: string | null;
   indicatorCount: number;
   lgasWithTargetsCount: number;
+  indicatorSummaries: PillarIndicatorTargetAggregate[];
   rows: HCDLgaTargetPerformance[];
 }
 
@@ -183,9 +425,11 @@ export interface PillarDashboardAnalytics {
   publishedActivitiesCount: number;
   pendingActivitiesCount: number | null;
   draftActivitiesCount: number | null;
+  rejectedActivitiesCount: number | null;
   reportingLgasCount: number;
   qualifyingLgasCount: number;
   lgaCoveragePct: number;
+  lgaWithoutPublishedCount: number;
   totalBeneficiaries: number;
   demographicSummary: PillarDemographicSummary;
   targetSummary: PillarTargetSummary;
@@ -210,6 +454,7 @@ export interface PillarLgaProfile {
   activities: HCDActivity[];
   measurements: ActivityMeasurement[];
   targetRows: HCDLgaTargetPerformance[];
+  targetSummaryStatus: TargetSummaryStatus;
   shareDescription: string;
   districtPeerCount: number;
   districtPeerReportingCount: number;
@@ -252,7 +497,7 @@ export const findUnassignedPillarActivities = (
 /**
  * Enforces strict RBAC visibility before any aggregation runs.
  * Public / unauthenticated sessions ONLY ever see PUBLISHED activities.
- * LGA Desk Officers see PUBLISHED activities plus drafts/pending for their assigned LGA.
+ * LGA Desk Officers see PUBLISHED activities plus drafts/pending/rejected for their assigned LGA.
  * State Executives see all statuses.
  */
 export const filterByRbacVisibility = (
@@ -369,6 +614,8 @@ export const computePillarDashboardStats = (params: {
   indicators?: HCDReportingIndicator[];
   measurements?: ActivityMeasurement[];
   targetPerformanceRows?: HCDLgaTargetPerformance[];
+  targetFetchStatus?: TargetFetchState;
+  targetFetchError?: string | null;
   currentUser?: UserSession | null;
   filters?: PillarDashboardFilters;
   lastDatabaseSyncTime?: string | null;
@@ -380,6 +627,8 @@ export const computePillarDashboardStats = (params: {
     indicators = [],
     measurements = [],
     targetPerformanceRows = [],
+    targetFetchStatus = 'loaded',
+    targetFetchError = null,
     currentUser,
     filters = DEFAULT_PILLAR_FILTERS,
     lastDatabaseSyncTime = null,
@@ -396,7 +645,7 @@ export const computePillarDashboardStats = (params: {
     currentUser?.role === 'state_admin' && isAuthorizedOfficer
       ? 'State Executive Scope (All Authorized Statuses)'
       : currentUser?.role === 'lga_admin' && isAuthorizedOfficer
-      ? `LGA Desk Scope (Published + ${currentUser.assignedLgaName || 'Assigned Council'} Drafts)`
+      ? `LGA Desk Scope (Published + ${currentUser.assignedLgaName || 'Assigned Council'} Submissions)`
       : 'Public Transparency Scope (Published & Cabinet-Verified Only)';
 
   // 1. Data-quality scan for any records outside canonical 6 pillars
@@ -473,18 +722,16 @@ export const computePillarDashboardStats = (params: {
     ? filteredActivities.filter((a) => a.status === 'PENDING_APPROVAL').length
     : null;
   const draftActivitiesCount = isAuthorizedOfficer
-    ? filteredActivities.filter((a) => a.status === 'DRAFT' || a.status === 'REJECTED_DRAFT').length
+    ? filteredActivities.filter((a) => a.status === 'DRAFT').length
+    : null;
+  const rejectedActivitiesCount = isAuthorizedOfficer
+    ? filteredActivities.filter((a) => a.status === 'REJECTED_DRAFT').length
     : null;
 
-  // For aggregate citizen impact metrics: use filteredActivities when executive explicitly filters status,
-  // OR when public/default view is active, published records anchor citizen impact while drafts remain disclosed for officers.
+  // For aggregate citizen impact metrics: use filteredActivities when an authorized officer explicitly
+  // selects a non-ALL workflow status, otherwise anchor on PUBLISHED records so drafts never inflate public totals.
   const metricBaseActivities =
     isAuthorizedOfficer && filters.status !== 'ALL' ? filteredActivities : publishedActivities;
-
-  //Wait: if an authorized officer views 'ALL' statuses, should beneficiaries reflect published only or authorized scope?
-  // Let's keep primary beneficiary KPI anchored on publishedActivities when status === 'ALL' for consistency across public/executive transparency,
-  // OR use filteredActivities when status !== 'ALL' so filtering to PENDING/DRAFT shows their numbers clearly!
-  // Let's document that clearly in demographicSummary.beneficiaryCountsNote.
 
   const totalBeneficiaries = metricBaseActivities.reduce((s, a) => s + (a.beneficiariesTotal || 0), 0);
   const totalMale = metricBaseActivities.reduce((s, a) => s + (a.beneficiariesMale || 0), 0);
@@ -526,79 +773,155 @@ export const computePillarDashboardStats = (params: {
   const linkedMeasurements = measurements.filter((m) => filteredActivityIds.has(m.activity_id));
 
   // 6. Targets & Achievement Rate (Authorized roles only via RLS view hcd_lga_target_performance)
-  const scopedTargets = targetPerformanceRows.filter((t) => {
-    if (t.pillar && t.pillar !== pillarId) return false;
-    if (!t.pillar) {
-      const ind = indicatorByCode.get(t.indicator_code);
-      if (!ind || ind.pillar !== pillarId) return false;
-    }
-    if (filters.year !== 'ALL' && String(t.reporting_year) !== filters.year) return false;
-    if (filters.senatorialDistrict !== 'ALL') {
-      const dist = lgaDistrictMap.get(t.lga_id);
-      if (dist !== filters.senatorialDistrict) return false;
-    }
-    if (filters.lgaId !== 'ALL' && t.lga_id !== filters.lgaId) return false;
-    return true;
-  });
+  const scopedTargets = isAuthorizedOfficer
+    ? targetPerformanceRows.filter((t) => {
+        if (currentUser?.role === 'lga_admin') {
+          if (!currentUser.assignedLgaId || t.lga_id !== currentUser.assignedLgaId) {
+            return false;
+          }
+        }
+        // Official KPI target evaluation uses approved targets (preserve rows without target_status in unit fixtures)
+        if (t.target_status !== undefined && t.target_status !== 'approved') {
+          return false;
+        }
+        if (t.pillar && t.pillar !== pillarId) return false;
+        if (!t.pillar) {
+          const ind = indicatorByCode.get(t.indicator_code);
+          if (!ind || ind.pillar !== pillarId) return false;
+        }
+        if (filters.year !== 'ALL' && String(t.reporting_year) !== filters.year) return false;
+        if (filters.senatorialDistrict !== 'ALL') {
+          const dist = lgaDistrictMap.get(t.lga_id);
+          if (dist !== filters.senatorialDistrict) return false;
+        }
+        if (filters.lgaId !== 'ALL' && t.lga_id !== filters.lgaId) return false;
+        return true;
+      })
+    : [];
 
   let targetSummary: PillarTargetSummary;
-  if (!isAuthorizedOfficer) {
+  if (!isAuthorizedOfficer || targetFetchStatus === 'auth_required') {
     targetSummary = {
       authorized: false,
       status: 'auth_required',
       message:
         'Official LGA numerical targets are restricted to signed-in LGA Desk Officers and State Executives under database access controls.',
+      errorMessage: null,
+      compatible: false,
+      nonComparabilityReason: null,
       totalTargetValue: null,
       totalActualValue: null,
       achievementRate: null,
+      targetUnit: null,
       indicatorCount: linkedIndicators.length,
       lgasWithTargetsCount: 0,
+      indicatorSummaries: [],
+      rows: [],
+    };
+  } else if (targetFetchStatus === 'error') {
+    targetSummary = {
+      authorized: true,
+      status: 'load_error',
+      message:
+        targetFetchError ||
+        'Target performance records could not be loaded from the database. Retry to refresh target-versus-actual metrics.',
+      errorMessage: targetFetchError || 'Failed to retrieve target performance view.',
+      compatible: false,
+      nonComparabilityReason: null,
+      totalTargetValue: null,
+      totalActualValue: null,
+      achievementRate: null,
+      targetUnit: null,
+      indicatorCount: linkedIndicators.length,
+      lgasWithTargetsCount: 0,
+      indicatorSummaries: [],
       rows: [],
     };
   } else if (scopedTargets.length === 0) {
     targetSummary = {
       authorized: true,
       status: 'no_targets_set',
-      message: 'No approved numerical indicator targets are currently configured for the selected pillar filters.',
+      message:
+        'No approved numerical indicator targets are currently configured for the selected pillar filters.',
+      errorMessage: null,
+      compatible: true,
+      nonComparabilityReason: null,
       totalTargetValue: null,
       totalActualValue: null,
       achievementRate: null,
+      targetUnit: null,
       indicatorCount: linkedIndicators.length,
       lgasWithTargetsCount: 0,
+      indicatorSummaries: [],
       rows: [],
     };
   } else {
-    const countTargets = scopedTargets.filter((t) => t.target_metric_type === 'count');
-    const hasCountTargets = countTargets.length > 0;
-    const sumTarget = hasCountTargets
-      ? countTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
-      : null;
-    const sumActual = hasCountTargets
-      ? countTargets.reduce((s, t) => s + Number(t.actual_value || 0), 0)
-      : null;
+    const overallAgg = aggregateCompatibleTargets(scopedTargets);
 
-    const validRates = scopedTargets
-      .map((t) => t.achievement_rate)
-      .filter((r): r is number => r !== null && r !== undefined && Number.isFinite(r));
-    const avgRate =
-      validRates.length > 0
-        ? Number((validRates.reduce((s, r) => s + r, 0) / validRates.length).toFixed(1))
-        : null;
+    // Group per (indicator_code, reporting_year) so heterogeneous targets still display cleanly individually
+    const byIndicatorYear = new Map<string, HCDLgaTargetPerformance[]>();
+    scopedTargets.forEach((row) => {
+      const key = `${row.indicator_code}::${row.reporting_year}`;
+      const list = byIndicatorYear.get(key) || [];
+      list.push(row);
+      byIndicatorYear.set(key, list);
+    });
+
+    const indicatorSummaries: PillarIndicatorTargetAggregate[] = Array.from(byIndicatorYear.entries())
+      .map(([, groupRows]) => {
+        const first = groupRows[0];
+        const agg = aggregateCompatibleTargets(groupRows);
+        const lgasWithActualCount = groupRows.filter(
+          (r) => r.actual_value !== null && r.actual_value !== undefined && Number.isFinite(Number(r.actual_value))
+        ).length;
+        return {
+          indicatorCode: first.indicator_code,
+          indicatorName: first.indicator_name || indicatorByCode.get(first.indicator_code)?.indicator_name || first.indicator_code,
+          reportingYear: first.reporting_year,
+          unit: resolveTargetUnit(first),
+          targetMetricType: first.target_metric_type,
+          targetDirection: first.target_direction,
+          aggregationMethod: first.aggregation_method || null,
+          lgaCount: new Set(groupRows.map((r) => r.lga_id)).size,
+          lgasWithActualCount,
+          totalTargetValue: agg.totalTargetValue,
+          totalActualValue: agg.totalActualValue,
+          achievementRate: agg.achievementRate,
+          rows: groupRows,
+        };
+      })
+      .sort((a, b) => {
+        if (b.reportingYear !== a.reportingYear) return b.reportingYear - a.reportingYear;
+        return a.indicatorCode.localeCompare(b.indicatorCode);
+      });
+
+    const distinctIndicators = new Set(scopedTargets.map((t) => t.indicator_code)).size;
+    const distinctLgas = new Set(scopedTargets.map((t) => t.lga_id)).size;
+
+    const summaryMsg = overallAgg.compatible
+      ? `${scopedTargets.length} approved target-performance record(s) across ${distinctLgas} LGA(s).`
+      : `${scopedTargets.length} approved target-performance record(s) across ${distinctIndicators} indicator(s) and ${distinctLgas} LGA(s). Aggregate target totals/rates are omitted because selected indicators, units, or periods are not comparable.`;
 
     targetSummary = {
       authorized: true,
       status: 'available',
-      message: `${scopedTargets.length} approved target-performance record(s) across ${new Set(scopedTargets.map((t) => t.lga_id)).size} LGA(s).`,
-      totalTargetValue: sumTarget,
-      totalActualValue: sumActual,
-      achievementRate: avgRate,
-      indicatorCount: new Set(scopedTargets.map((t) => t.indicator_code)).size,
-      lgasWithTargetsCount: new Set(scopedTargets.map((t) => t.lga_id)).size,
+      message: summaryMsg,
+      errorMessage: null,
+      compatible: overallAgg.compatible,
+      nonComparabilityReason: overallAgg.nonComparabilityReason,
+      totalTargetValue: overallAgg.totalTargetValue,
+      totalActualValue: overallAgg.totalActualValue,
+      achievementRate: overallAgg.achievementRate,
+      targetUnit: overallAgg.unit,
+      indicatorCount: distinctIndicators,
+      lgasWithTargetsCount: distinctLgas,
+      indicatorSummaries,
       rows: scopedTargets,
     };
   }
 
-  // 7. Budget & Financial Resource Analysis (NEVER fabricate or equate budgetNgn to expenditure)
+  // 7. Budget & Financial Resource Analysis
+  // NEVER equate budgetNgn to approvedAllocation or actualExpenditure, and NEVER divide expenditure by totalReportedBudget.
   const totalReportedBudget = metricBaseActivities.reduce((s, a) => s + (a.budgetNgn || 0), 0);
   const reportedBudgetActivityCount = metricBaseActivities.filter((a) => (a.budgetNgn || 0) > 0).length;
   const zeroBudgetActivityCount = metricBaseActivities.length - reportedBudgetActivityCount;
@@ -607,32 +930,58 @@ export const computePillarDashboardStats = (params: {
       ? Math.round(totalReportedBudget / totalBeneficiaries)
       : null;
 
-  // Check if any measurement carries verified disaggregation financial fields (e.g. CC-DEM-03)
+  const metricActivityIds = new Set(metricBaseActivities.map((a) => a.id));
+  const metricMeasurements = measurements.filter((m) => metricActivityIds.has(m.activity_id));
+
   let sumApprovedAllocation = 0;
   let hasApprovedAllocationData = false;
   let sumActualExpenditure = 0;
   let hasActualExpenditureData = false;
+  const explicitUtilizationRates: number[] = [];
 
-  linkedMeasurements.forEach((m) => {
+  metricMeasurements.forEach((m) => {
     const dis = m.disaggregation || {};
-    if (typeof dis.approved_budget_ngn === 'number' && Number.isFinite(dis.approved_budget_ngn)) {
+    if (
+      typeof dis.approved_budget_ngn === 'number' &&
+      Number.isFinite(dis.approved_budget_ngn) &&
+      dis.approved_budget_ngn >= 0
+    ) {
       sumApprovedAllocation += dis.approved_budget_ngn;
       hasApprovedAllocationData = true;
     }
-    if (typeof dis.actual_expenditure_ngn === 'number' && Number.isFinite(dis.actual_expenditure_ngn)) {
+    if (
+      typeof dis.actual_expenditure_ngn === 'number' &&
+      Number.isFinite(dis.actual_expenditure_ngn) &&
+      dis.actual_expenditure_ngn >= 0
+    ) {
       sumActualExpenditure += dis.actual_expenditure_ngn;
       hasActualExpenditureData = true;
+    }
+    if (
+      typeof dis.utilization_rate_pct === 'number' &&
+      Number.isFinite(dis.utilization_rate_pct) &&
+      dis.utilization_rate_pct >= 0
+    ) {
+      explicitUtilizationRates.push(dis.utilization_rate_pct);
     }
   });
 
   const approvedAllocation = hasApprovedAllocationData ? sumApprovedAllocation : null;
   const actualExpenditure = hasActualExpenditureData ? sumActualExpenditure : null;
-  const utilizationRatePct =
-    actualExpenditure !== null && totalReportedBudget > 0
-      ? Number(((actualExpenditure / totalReportedBudget) * 100).toFixed(1))
-      : null;
 
-  // 8. All 31 LGAs Comparison Matrix (Strict Pillar Isolation + Missing vs Zero Distinction)
+  // Financial utilization rate strictly uses: Actual Expenditure / Approved Allocation * 100
+  let utilizationRatePct: number | null = null;
+  if (approvedAllocation !== null && approvedAllocation > 0 && actualExpenditure !== null) {
+    utilizationRatePct = Number(((actualExpenditure / approvedAllocation) * 100).toFixed(1));
+  } else if (
+    approvedAllocation === null &&
+    actualExpenditure === null &&
+    explicitUtilizationRates.length === 1
+  ) {
+    utilizationRatePct = Number(explicitUtilizationRates[0].toFixed(1));
+  }
+
+  // 8. All 31 LGAs Comparison Matrix (Strict Pillar Isolation + 5 Backend Reporting States)
   const raw31Rows: PillarLgaRow[] = ALL_31_LGAS.map((lga) => {
     const lgaAllFiltered = filteredActivities.filter((a) => a.lgaId === lga.id);
     const lgaMetricActs = metricBaseActivities.filter((a) => a.lgaId === lga.id);
@@ -663,28 +1012,18 @@ export const computePillarDashboardStats = (params: {
         : null;
 
     const lgaTargets = scopedTargets.filter((t) => t.lga_id === lga.id);
-    const lgaRates = lgaTargets
-      .map((t) => t.achievement_rate)
-      .filter((r): r is number => r !== null && r !== undefined && Number.isFinite(r));
-    const lgaAchievementRate =
-      lgaRates.length > 0
-        ? Number((lgaRates.reduce((s, r) => s + r, 0) / lgaRates.length).toFixed(1))
-        : null;
-    const lgaCountTargets = lgaTargets.filter((t) => t.target_metric_type === 'count');
-    const lgaTargetValue =
-      lgaCountTargets.length > 0
-        ? lgaCountTargets.reduce((s, t) => s + Number(t.target_value || 0), 0)
-        : null;
-    const lgaTargetActualValue =
-      lgaCountTargets.length > 0
-        ? lgaCountTargets.reduce((s, t) => s + Number(t.actual_value || 0), 0)
-        : null;
+    const lgaTargetAgg = aggregateCompatibleTargets(lgaTargets);
 
-    let reportingStatus: PillarLgaRow['reportingStatus'] = 'no_activity';
-    if (lgaMetricActs.length > 0) {
+    // Never classify an LGA as 'reported' based merely on visible unpublished drafts/pending/rejected records
+    let reportingStatus: LgaReportingStatus = 'no_activity';
+    if (pubCount > 0) {
       reportingStatus = 'reported';
-    } else if (isAuthorizedOfficer && lgaAllFiltered.length > 0) {
+    } else if (isAuthorizedOfficer && pendCount > 0) {
       reportingStatus = 'pending_only';
+    } else if (isAuthorizedOfficer && drftCount > 0) {
+      reportingStatus = 'draft_only';
+    } else if (isAuthorizedOfficer && rejCount > 0) {
+      reportingStatus = 'rejected_only';
     }
 
     const dates = lgaAllFiltered
@@ -723,9 +1062,11 @@ export const computePillarDashboardStats = (params: {
       youthSharePct:
         lgaBen > 0 ? Number(Math.min(100, (lgaYouth / lgaBen) * 100).toFixed(1)) : 0,
       avgProgressPct,
-      targetValue: lgaTargetValue,
-      targetActualValue: lgaTargetActualValue,
-      achievementRate: lgaAchievementRate,
+      targetValue: lgaTargetAgg.totalTargetValue,
+      targetActualValue: lgaTargetAgg.totalActualValue,
+      achievementRate: lgaTargetAgg.achievementRate,
+      targetCompatible: lgaTargetAgg.compatible,
+      targetNonComparabilityReason: lgaTargetAgg.nonComparabilityReason,
       targetIndicatorCount: lgaTargets.length,
       latestActivityDate: dates[0] || null,
       lastUpdatedAt: updatedDates[0] || null,
@@ -749,6 +1090,9 @@ export const computePillarDashboardStats = (params: {
       if (b.beneficiariesTotal !== a.beneficiariesTotal) {
         return b.beneficiariesTotal - a.beneficiariesTotal;
       }
+      if (b.publishedCount !== a.publishedCount) {
+        return b.publishedCount - a.publishedCount;
+      }
       if (b.authorizedActivityCount !== a.authorizedActivityCount) {
         return b.authorizedActivityCount - a.authorizedActivityCount;
       }
@@ -757,6 +1101,7 @@ export const computePillarDashboardStats = (params: {
 
   const qualifyingLgasCount = all31LgaRows.filter((r) => r.reportingStatus === 'reported').length;
   const reportingLgasCount = all31LgaRows.filter((r) => r.authorizedActivityCount > 0).length;
+  const lgaWithoutPublishedCount = 31 - qualifyingLgasCount;
   const lgaCoveragePct = Number(((qualifyingLgasCount / 31) * 100).toFixed(1));
 
   const perLgaBudgetBreakdown = all31LgaRows
@@ -775,6 +1120,13 @@ export const computePillarDashboardStats = (params: {
           : 0,
     }));
 
+  const financialAvailabilityNote =
+    approvedAllocation === null && actualExpenditure === null
+      ? 'Approved allocation and actual expenditure drawdowns are not populated on grassroots activity rows; Total Reported Budget reflects project submission estimates only, and Financial Utilization Rate (Actual Expenditure / Approved Allocation) is Not Available.'
+      : approvedAllocation !== null && approvedAllocation === 0
+      ? 'Approved allocation is ₦0; Financial Utilization Rate (Actual Expenditure / Approved Allocation) is Not Available to avoid zero-division distortion.'
+      : 'Approved allocation and actual expenditure figures are sourced from verified indicator financial disaggregation records, distinct from project-level reported budget estimates. Utilization Rate = Actual Expenditure / Approved Allocation × 100.';
+
   const budgetAnalysis: PillarBudgetAnalysis = {
     totalReportedBudget,
     reportedBudgetActivityCount,
@@ -783,10 +1135,7 @@ export const computePillarDashboardStats = (params: {
     approvedAllocation,
     actualExpenditure,
     utilizationRatePct,
-    financialAvailabilityNote:
-      approvedAllocation === null && actualExpenditure === null
-        ? 'Approved budget allocations and actual expenditure drawdowns are not tracked as separate columns on the grassroots activity schema; reported project budgets reflect approved activity submission estimates.'
-        : 'Actual financial figures are sourced exclusively from verified indicator financial disaggregation records.',
+    financialAvailabilityNote,
     perLgaBudgetBreakdown,
   };
 
@@ -859,6 +1208,22 @@ export const computePillarDashboardStats = (params: {
 
   // 10. Data-Quality & Completeness Warnings
   const dataQualityWarnings: string[] = [];
+  if (targetSummary.status === 'load_error') {
+    dataQualityWarnings.push(
+      `Target performance data could not be retrieved (${targetSummary.errorMessage || 'load error'}). Use Retry in the Target Achievement panel.`
+    );
+  }
+  if (targetSummary.status === 'available' && !targetSummary.compatible && targetSummary.nonComparabilityReason) {
+    dataQualityWarnings.push(targetSummary.nonComparabilityReason);
+  }
+  const zeroTargetReviewCount = scopedTargets.filter(
+    (t) => resolveTargetAchievementTier(t) === 'target_zero_review'
+  ).length;
+  if (zeroTargetReviewCount > 0) {
+    dataQualityWarnings.push(
+      `${zeroTargetReviewCount} approved target record(s) have target value 0 under higher-is-better direction and require target review (achievement rate omitted).`
+    );
+  }
   if (unassignedPillarActivities.length > 0) {
     dataQualityWarnings.push(
       `${unassignedPillarActivities.length} record(s) outside the 6 canonical pillars were excluded from pillar totals and flagged for administrative pillar assignment review.`
@@ -882,6 +1247,11 @@ export const computePillarDashboardStats = (params: {
       `${missingDateCount} activity record(s) lack start or completion dates and are omitted from monthly time-series charts.`
     );
   }
+  if (lgaWithoutPublishedCount > 0) {
+    dataQualityWarnings.push(
+      `${lgaWithoutPublishedCount} of 31 Local Government Areas currently have no published report under this pillar for the active filter scope.`
+    );
+  }
 
   // 11. Pillar Metadata & Statistical Narrative
   const meta = PILLARS[pillarId];
@@ -899,26 +1269,34 @@ export const computePillarDashboardStats = (params: {
   const narrativeSummary =
     metricBaseActivities.length === 0
       ? `${pillarName} currently has no qualifying activity records matching the active filters across the 31 Local Government Areas.`
-      : `${pillarName} spans ${qualifyingLgasCount} of 31 LGAs (${lgaCoveragePct}% statewide coverage), recording ${totalBeneficiaries.toLocaleString()} participant reach instances across ${metricBaseActivities.length} qualifying activit${metricBaseActivities.length === 1 ? 'y' : 'ies'} and ₦${(totalReportedBudget / 1_000_000).toFixed(2)}M in reported project budgets.${
+      : `${pillarName} spans ${qualifyingLgasCount} of 31 LGAs with published reports (${lgaCoveragePct}% statewide coverage), recording ${totalBeneficiaries.toLocaleString()} participant reach instances across ${metricBaseActivities.length} qualifying activit${metricBaseActivities.length === 1 ? 'y' : 'ies'} and ₦${(totalReportedBudget / 1_000_000).toFixed(2)}M in reported project budgets.${
           topReportingLgas.length > 0
             ? ` Leading contributor: ${topReportingLgas[0].lgaName} LGA (${topReportingLgas[0].beneficiariesTotal.toLocaleString()} beneficiaries, ${topReportingLgas[0].beneficiarySharePct}% of pillar total).`
             : ''
         }`;
 
-  // 12. Deterministic Statistical Insights vs Action Recommendations (Section J)
+  // 12. Deterministic Statistical Insights vs Action Recommendations
   const factualFindings: string[] = [];
   const actionRecommendations: string[] = [];
 
+  const pendingOnlyLgasCount = all31LgaRows.filter((r) => r.reportingStatus === 'pending_only').length;
+  const draftOnlyLgasCount = all31LgaRows.filter((r) => r.reportingStatus === 'draft_only').length;
+  const rejectedOnlyLgasCount = all31LgaRows.filter((r) => r.reportingStatus === 'rejected_only').length;
+
   if (metricBaseActivities.length === 0) {
     factualFindings.push(
-      `No qualifying activity records exist under ${pillarName} for the selected filter combination.`
+      `No qualifying activity records exist under ${pillarName} for the selected filter combination (${qualifyingLgasCount}/31 LGAs with published reports).`
     );
     actionRecommendations.push(
       `Confirm LGA desk submissions and workflow publication status for ${pillarName} before expanding filter boundaries.`
     );
   } else {
     factualFindings.push(
-      `${qualifyingLgasCount} of 31 Local Government Areas (${lgaCoveragePct}%) have qualifying records under ${pillarName}; ${nonReportingLgas.length} LGA(s) currently have zero recorded submissions.`
+      `${qualifyingLgasCount} of 31 Local Government Areas (${lgaCoveragePct}%) have published reports under ${pillarName}; ${nonReportingLgas.length} LGA(s) currently record no activity.${
+        isAuthorizedOfficer && (pendingOnlyLgasCount + draftOnlyLgasCount + rejectedOnlyLgasCount) > 0
+          ? ` Unpublished-only councils: ${pendingOnlyLgasCount} pending approval, ${draftOnlyLgasCount} draft only, ${rejectedOnlyLgasCount} rejected only.`
+          : ''
+      }`
     );
 
     if (topReportingLgas.length > 0) {
@@ -952,7 +1330,6 @@ export const computePillarDashboardStats = (params: {
       );
     }
 
-    // Senatorial district coverage check
     const uyoReporting = all31LgaRows.filter(
       (r) => r.senatorialDistrict.includes('North-East') && r.reportingStatus === 'reported'
     ).length;
@@ -963,7 +1340,7 @@ export const computePillarDashboardStats = (params: {
       (r) => r.senatorialDistrict.includes('South') && r.reportingStatus === 'reported'
     ).length;
     factualFindings.push(
-      `District reach: Uyo NE (${uyoReporting}/9 LGAs), Ikot Ekpene NW (${ikotReporting}/10 LGAs), Eket South (${eketReporting}/12 LGAs).`
+      `Published council reach by senatorial district: Uyo NE (${uyoReporting}/9 LGAs), Ikot Ekpene NW (${ikotReporting}/10 LGAs), Eket South (${eketReporting}/12 LGAs).`
     );
 
     if (nonReportingLgas.length > 0) {
@@ -972,7 +1349,7 @@ export const computePillarDashboardStats = (params: {
         .map((r) => r.lgaName)
         .join(', ');
       actionRecommendations.push(
-        `Follow up with focal desk officers in non-reporting LGAs (${sampleNames}${nonReportingLgas.length > 5 ? `, and ${nonReportingLgas.length - 5} more` : ''}) to confirm whether zero entries reflect inactivity or pending reporting.`
+        `Follow up with focal desk officers in LGAs with no activity (${sampleNames}${nonReportingLgas.length > 5 ? `, and ${nonReportingLgas.length - 5} more` : ''}) to confirm whether zero entries reflect inactivity or pending reporting.`
       );
     }
 
@@ -1013,9 +1390,11 @@ export const computePillarDashboardStats = (params: {
     publishedActivitiesCount,
     pendingActivitiesCount,
     draftActivitiesCount,
+    rejectedActivitiesCount,
     reportingLgasCount,
     qualifyingLgasCount,
     lgaCoveragePct,
+    lgaWithoutPublishedCount,
     totalBeneficiaries,
     demographicSummary,
     targetSummary,
@@ -1115,6 +1494,7 @@ export const buildPillarLgaProfile = (
     activities: lgaActivities,
     measurements: lgaMeasurements,
     targetRows: lgaTargetRows,
+    targetSummaryStatus: analytics.targetSummary.status,
     shareDescription,
     districtPeerCount: districtPeers.length,
     districtPeerReportingCount: districtReporting,
