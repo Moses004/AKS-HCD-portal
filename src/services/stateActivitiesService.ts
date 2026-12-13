@@ -81,7 +81,12 @@ class StateActivitiesService {
     error?: string;
   }> {
     if (isSupabaseUnreachable()) {
-      return { success: true, data: [], count: 0 };
+      return {
+        success: false,
+        data: [],
+        count: 0,
+        error: 'The cloud database is unreachable. State-level activities could not be verified.',
+      };
     }
     const client = getSupabaseClient();
     if (!client) {
@@ -124,15 +129,15 @@ class StateActivitiesService {
       const { data, count, error } = await query;
 
       if (error) {
-        if (
-          isNetworkFetchError(error) ||
-          error.code === '42501' ||
-          error.message?.toLowerCase().includes('permission denied')
-        ) {
-          return { success: true, data: [], count: 0 };
-        }
+        const permissionDenied =
+          error.code === '42501' || error.message?.toLowerCase().includes('permission denied');
+        const message = isNetworkFetchError(error)
+          ? 'The cloud database is unreachable. State-level activities could not be verified.'
+          : permissionDenied
+            ? 'You do not have permission to view state-level activities.'
+            : error.message;
         console.debug('fetchStateActivities notice:', error.message);
-        return { success: false, data: [], count: 0, error: error.message };
+        return { success: false, data: [], count: 0, error: message };
       }
 
       return {
@@ -141,11 +146,15 @@ class StateActivitiesService {
         count: count ?? (data?.length || 0),
       };
     } catch (err: any) {
-      if (isNetworkFetchError(err)) {
-        return { success: true, data: [], count: 0 };
-      }
       console.debug('fetchStateActivities exception:', err);
-      return { success: false, data: [], count: 0, error: err.message || 'Failed to fetch state activities' };
+      return {
+        success: false,
+        data: [],
+        count: 0,
+        error: isNetworkFetchError(err)
+          ? 'The cloud database is unreachable. State-level activities could not be verified.'
+          : err.message || 'Failed to fetch state activities',
+      };
     }
   }
 
@@ -505,10 +514,15 @@ class StateActivitiesService {
 
         const { data, error } = await query;
         if (error) {
-          if (error.code === '42501' || error.message?.includes('permission denied')) {
-            return { success: true, data: [] };
-          }
-          return { success: false, data: [], error: error.message };
+          const permissionDenied =
+            error.code === '42501' || error.message?.toLowerCase().includes('permission denied');
+          return {
+            success: false,
+            data: [],
+            error: permissionDenied
+              ? 'You do not have permission to view published state action items.'
+              : error.message,
+          };
         }
 
         return { success: true, data: (data || []) as StateHCDActivityActionItem[] };
@@ -542,16 +556,19 @@ class StateActivitiesService {
       const { data, error } = await query;
 
       if (error) {
-        if (isNetworkFetchError(error)) {
-          return { success: true, data: [] };
-        }
-        // If RLS prevents access, try public view as fallback
+        // Do not downgrade a privileged query to the public view: that would
+        // silently hide restricted fields and make authorization failures look
+        // like a successful, incomplete result.
         console.debug('state_hcd_activity_action_items read notice:', error.message);
-        const pub = await client.from('state_hcd_public_action_items').select('*');
-        if (!pub.error && pub.data) {
-          return { success: true, data: pub.data as StateHCDActivityActionItem[] };
-        }
-        return { success: false, data: [], error: error.message };
+        return {
+          success: false,
+          data: [],
+          error: isNetworkFetchError(error)
+            ? 'The cloud database is unreachable. State action items could not be verified.'
+            : error.code === '42501' || error.message?.toLowerCase().includes('permission denied')
+              ? 'You do not have permission to view state action items.'
+              : error.message,
+        };
       }
 
       return {
@@ -559,10 +576,13 @@ class StateActivitiesService {
         data: (data || []) as StateHCDActivityActionItem[],
       };
     } catch (err: any) {
-      if (isNetworkFetchError(err)) {
-        return { success: true, data: [] };
-      }
-      return { success: false, data: [], error: err.message };
+      return {
+        success: false,
+        data: [],
+        error: isNetworkFetchError(err)
+          ? 'The cloud database is unreachable. State action items could not be verified.'
+          : err.message || 'Failed to fetch state action items',
+      };
     }
   }
 
