@@ -54,6 +54,7 @@ import {
 import {
   FISCAL_QUARTERS,
   KpiAttainmentStatus,
+  LgaQuarterlyMatrixRow,
   UnifiedQuarterlyMilestoneRow,
   buildDefaultQuarterlyKpiDefinitions,
   buildLgaQuarterlyMatrix,
@@ -63,6 +64,7 @@ import {
   getQuarterDateRange,
   getQuarterFromDate,
 } from '../../utils/quarterlyKpiEngine';
+import { resolveTargetAchievementTier, resolveTargetUnit } from '../../utils/pillarAnalytics';
 
 interface QuarterlyMilestoneKpiTrackerProps {
   activities: HCDActivity[];
@@ -270,11 +272,13 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
   // Live Supabase Target Performance synchronization
   const [supabasePerf, setSupabasePerf] = useState<HCDLgaTargetPerformance[]>([]);
   const [isLoadingPerf, setIsLoadingPerf] = useState<boolean>(false);
+  const [perfLoadError, setPerfLoadError] = useState<string | null>(null);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
 
   // Modals State
   const [kpiModalOpen, setKpiModalOpen] = useState<boolean>(false);
   const [editingKpi, setEditingKpi] = useState<ExecutiveQuarterlyKpiDefinition | null>(null);
+  const [selectedLgaTargetsRow, setSelectedLgaTargetsRow] = useState<LgaQuarterlyMatrixRow | null>(null);
 
   const [milestoneModalOpen, setMilestoneModalOpen] = useState<boolean>(false);
   const [editingMilestoneRow, setEditingMilestoneRow] =
@@ -361,6 +365,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
   // Fetch authoritative target performance from Supabase
   const loadTargetPerformance = useCallback(async () => {
     setIsLoadingPerf(true);
+    setPerfLoadError(null);
     try {
       const res = await supabaseService.fetchTargetPerformance({
         reportingYear: selectedYear,
@@ -368,11 +373,16 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
       });
       if (res.success && Array.isArray(res.data)) {
         setSupabasePerf(res.data);
+        setPerfLoadError(null);
       } else {
         setSupabasePerf([]);
+        if (!res.permissionDenied) {
+          setPerfLoadError(res.error || 'Target sync failed');
+        }
       }
-    } catch {
+    } catch (err: any) {
       setSupabasePerf([]);
+      setPerfLoadError(err?.message || 'Target sync failed');
     } finally {
       setIsLoadingPerf(false);
     }
@@ -388,13 +398,14 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
       if (e.key === 'Escape') {
         if (kpiModalOpen) setKpiModalOpen(false);
         if (milestoneModalOpen) setMilestoneModalOpen(false);
+        if (selectedLgaTargetsRow) setSelectedLgaTargetsRow(null);
       }
     };
-    if (kpiModalOpen || milestoneModalOpen) {
+    if (kpiModalOpen || milestoneModalOpen || selectedLgaTargetsRow) {
       window.addEventListener('keydown', handleKey);
     }
     return () => window.removeEventListener('keydown', handleKey);
-  }, [kpiModalOpen, milestoneModalOpen]);
+  }, [kpiModalOpen, milestoneModalOpen, selectedLgaTargetsRow]);
 
   // Dynamic available years
   const availableYears = useMemo(() => {
@@ -1222,7 +1233,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
       <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-card-gap">
         <div className="bg-white rounded-2xl border border-[#E3E6DF] p-card-pad space-y-2">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-semibold">KPI Target Attainment</span>
+            <span className="font-semibold">Planning Benchmarks (Local)</span>
             <Target className="w-4 h-4 text-[#0E6B4D]" />
           </div>
           <div className="text-2xl font-black text-[#093326] font-mono tabular-nums">
@@ -1231,7 +1242,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
           <div className="text-xs text-slate-600 flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
             <span className="text-[#0E6B4D] font-semibold">{scorecardStats.achievedCount} achieved</span>
             <span aria-hidden="true">·</span>
-            <span>{scorecardStats.totalKpis} active KPIs</span>
+            <span>{scorecardStats.totalKpis} council KPIs (local)</span>
           </div>
         </div>
 
@@ -1278,7 +1289,18 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
             {scorecardStats.activeLgas} / 31 LGAs
           </div>
           <div className="text-xs text-slate-600 flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
-            <span>{scorecardStats.approvedSupabaseTargets} approved targets</span>
+            {perfLoadError ? (
+              <button
+                type="button"
+                onClick={loadTargetPerformance}
+                className="text-rose-700 hover:text-rose-900 font-semibold underline flex items-center gap-1 cursor-pointer"
+                title={perfLoadError}
+              >
+                <span>Target sync failed · Retry</span>
+              </button>
+            ) : (
+              <span>{scorecardStats.approvedSupabaseTargets} approved targets</span>
+            )}
             {isLoadingPerf && (
               <>
                 <span aria-hidden="true">·</span>
@@ -2359,13 +2381,34 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                       )}
                     </span>
                     <span>
-                      Catalogue KPIs:{' '}
-                      {lga.supabaseAvgAttainment !== null ? (
-                        <strong className="font-mono text-[#093326]">
-                          {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
-                        </strong>
-                      ) : (
+                      Authoritative Targets:{' '}
+                      {lga.supabaseTargetsCount === 0 ? (
                         '—'
+                      ) : !lga.supabaseTargetsCompatible ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLgaTargetsRow(lga)}
+                          className="font-mono font-bold text-[#0E6B4D] underline cursor-pointer"
+                          title={lga.supabaseTargetsReason || 'Inspect individual indicator targets'}
+                        >
+                          Multi-indicator ({lga.supabaseTargetsCount})
+                        </button>
+                      ) : lga.supabaseAvgAttainment !== null ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLgaTargetsRow(lga)}
+                          className="font-mono font-bold text-[#093326] hover:underline cursor-pointer"
+                        >
+                          {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLgaTargetsRow(lga)}
+                          className="font-mono font-semibold text-slate-600 hover:underline cursor-pointer"
+                        >
+                          Not rated ({lga.supabaseTargetsCount})
+                        </button>
                       )}
                     </span>
                   </div>
@@ -2384,7 +2427,7 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                     <th className="py-3 px-3 text-right">Beneficiaries</th>
                     <th className="py-3 px-3 text-right">Capital</th>
                     <th className="py-3 px-3 text-right">Milestones</th>
-                    <th className="py-3 px-3 text-right">Catalogue KPIs</th>
+                    <th className="py-3 px-3 text-right">Authoritative Targets</th>
                     <th className="py-3 px-4 text-right">Drilldown</th>
                   </tr>
                 </thead>
@@ -2417,12 +2460,33 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono tabular-nums">
-                        {lga.supabaseAvgAttainment !== null ? (
-                          <span className="font-bold text-[#093326]">
-                            {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
-                          </span>
-                        ) : (
+                        {lga.supabaseTargetsCount === 0 ? (
                           <span className="text-slate-400">—</span>
+                        ) : !lga.supabaseTargetsCompatible ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLgaTargetsRow(lga)}
+                            className="font-semibold text-[#0E6B4D] underline cursor-pointer"
+                            title={lga.supabaseTargetsReason || 'Inspect individual indicator targets'}
+                          >
+                            Multi-indicator ({lga.supabaseTargetsCount})
+                          </button>
+                        ) : lga.supabaseAvgAttainment !== null ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLgaTargetsRow(lga)}
+                            className="font-bold text-[#093326] hover:underline cursor-pointer"
+                          >
+                            {lga.supabaseAvgAttainment}% ({lga.supabaseTargetsCount})
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLgaTargetsRow(lga)}
+                            className="text-slate-600 hover:underline cursor-pointer"
+                          >
+                            Not rated ({lga.supabaseTargetsCount})
+                          </button>
                         )}
                       </td>
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -2801,6 +2865,92 @@ export const QuarterlyMilestoneKpiTracker: React.FC<QuarterlyMilestoneKpiTracker
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Modal 3: Authoritative Per-Indicator Target Breakdown for Selected LGA */}
+      {selectedLgaTargetsRow && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lga-targets-modal-title"
+        >
+          <div className="bg-white rounded-2xl border border-[#E3E6DF] shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="bg-gradient-to-r from-[#093326] via-[#0E6B4D] to-[#09523A] text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+              <div>
+                <h3 id="lga-targets-modal-title" className="text-base font-bold text-white">
+                  {selectedLgaTargetsRow.lgaName} — Authoritative Indicator Targets (FY {selectedYear})
+                </h3>
+                <p className="text-xs text-emerald-100/90 mt-0.5">
+                  Sourced from public.hcd_lga_target_performance; incompatible indicator types are shown individually.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedLgaTargetsRow(null)}
+                className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+                aria-label="Close LGA indicator targets modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 overflow-y-auto text-xs">
+              {selectedLgaTargetsRow.supabaseTargetsReason && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] text-justified">
+                  {selectedLgaTargetsRow.supabaseTargetsReason}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {selectedLgaTargetsRow.supabaseTargetRows.map((row, idx) => {
+                  const unit = resolveTargetUnit(row);
+                  const tier = resolveTargetAchievementTier(row);
+                  return (
+                    <div
+                      key={`${row.indicator_code}-${row.reporting_year}-${idx}`}
+                      className="p-3 rounded-xl border border-[#E3E6DF] bg-[#FAF9F5] flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-bold text-[#0E6B4D]">{row.indicator_code}</span>
+                          <span className="font-semibold text-slate-900">
+                            {row.indicator_name || row.indicator_code}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600 font-mono">
+                          Target: {Number(row.target_value).toLocaleString()} {unit} · Actual:{' '}
+                          {row.actual_value !== null && row.actual_value !== undefined
+                            ? `${Number(row.actual_value).toLocaleString()} ${unit}`
+                            : 'No data'}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 space-y-0.5">
+                        <div className="font-mono font-bold text-sm text-[#093326]">
+                          {row.achievement_rate !== null && row.achievement_rate !== undefined
+                            ? `${Number(row.achievement_rate).toFixed(1)}%`
+                            : '—'}
+                        </div>
+                        <div className="text-[10px] uppercase font-semibold text-slate-500">
+                          {tier.replace(/_/g, ' ')}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2 border-t border-[#ECEEE8] flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedLgaTargetsRow(null)}
+                  className="px-4 py-2 rounded-xl bg-[#093326] text-white font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

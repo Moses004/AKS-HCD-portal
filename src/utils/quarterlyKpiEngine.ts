@@ -10,6 +10,7 @@ import {
   TargetDirection,
 } from '../types';
 import { ALL_31_LGAS, PILLARS, getLgaById } from '../data/lgas';
+import { aggregateCompatibleTargets } from './pillarAnalytics';
 
 export const FISCAL_QUARTERS: {
   id: FiscalQuarter;
@@ -748,6 +749,9 @@ export interface LgaQuarterlyMatrixRow {
   budgetMillions: number;
   supabaseTargetsCount: number;
   supabaseAvgAttainment: number | null;
+  supabaseTargetsCompatible: boolean;
+  supabaseTargetsReason: string | null;
+  supabaseTargetRows: HCDLgaTargetPerformance[];
 }
 
 export function buildLgaQuarterlyMatrix(
@@ -786,9 +790,7 @@ export function buildLgaQuarterlyMatrix(
           (pillarFilter === 'all' || !p.pillar || p.pillar === pillarFilter)
       );
 
-      const perfRates = lgaPerf
-        .map((p) => p.achievement_rate)
-        .filter((r): r is number => r !== null && r !== undefined && !isNaN(r));
+      const agg = aggregateCompatibleTargets(lgaPerf);
 
       const completed = lgaMs.filter((m) => m.status === 'COMPLETED').length;
       const overdue = lgaMs.filter((m) => m.isOverdue).length;
@@ -807,10 +809,10 @@ export function buildLgaQuarterlyMatrix(
         budgetMillions:
           Math.round((lgaActs.reduce((s, a) => s + (a.budgetNgn || 0), 0) / 1_000_000) * 100) / 100,
         supabaseTargetsCount: lgaPerf.length,
-        supabaseAvgAttainment:
-          perfRates.length > 0
-            ? Math.round((perfRates.reduce((a, b) => a + b, 0) / perfRates.length) * 10) / 10
-            : null,
+        supabaseAvgAttainment: agg.compatible ? agg.achievementRate : null,
+        supabaseTargetsCompatible: agg.compatible,
+        supabaseTargetsReason: agg.nonComparabilityReason,
+        supabaseTargetRows: lgaPerf,
       };
     }
   );

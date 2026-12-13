@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sanitizeCsvCell, escapeCsvRow } from '../src/services/stateActivitiesService';
+import { sanitizeCsvCell, escapeCsvRow, stateActivitiesService } from '../src/services/stateActivitiesService';
 import { ALL_31_LGAS, PILLARS, getLgaById } from '../src/data/lgas';
 import {
   getQuarterFromDate,
@@ -7,6 +7,7 @@ import {
   buildDefaultQuarterlyKpiDefinitions,
   evaluateQuarterlyKpis,
   flattenQuarterlyMilestones,
+  buildLgaQuarterlyMatrix,
 } from '../src/utils/quarterlyKpiEngine';
 import { INITIAL_ACTIVITIES } from '../src/data/initialActivities';
 import { sanitizeSafeUrl } from '../src/lib/mediaResolver';
@@ -31,9 +32,20 @@ import {
   computePillarDashboardStats,
   buildPillarLgaProfile,
   rankPillarLgas,
+  resolveTargetUnit,
+  resolveTargetAchievementTier,
 } from '../src/utils/pillarAnalytics';
 import { buildPillarCsvContent } from '../src/services/pillarReportExportService';
-import type { HCDActivity, HCDLgaTargetPerformance, UserSession } from '../src/types';
+import {
+  STATE_CATEGORY_LABELS,
+  STATE_STATUS_LABELS,
+  ACTION_ITEM_STATUS_LABELS,
+  type ActivityMeasurement,
+  type HCDActivity,
+  type HCDLgaTargetPerformance,
+  type StateHCDActivity,
+  type UserSession,
+} from '../src/types';
 
 console.log('Running offline unit tests...');
 
@@ -442,5 +454,364 @@ assert.equal(eduStateAdminStats.targetSummary.achievementRate, 50);
 const csvOutput = buildPillarCsvContent(eduPublicStats, DEFAULT_PILLAR_FILTERS);
 assert.ok(!csvOutput.includes('Pending Review'), 'Public CSV must omit privileged pending column');
 assert.ok(csvOutput.split('\r\n').length === 32, 'CSV header + 31 LGA rows');
+
+// 10. Backend Remediation Alignment Tests
+// 10a. Financial utilization = Actual Expenditure / Approved Allocation * 100 (never totalReportedBudget)
+const financialMeasurements: ActivityMeasurement[] = [
+  {
+    id: 'meas-fin-1',
+    activity_id: 'act-edu-pub-1', // budgetNgn is 15,000,000
+    indicator_code: 'CC-DEM-03',
+    reporting_period_start: '2026-01-01',
+    reporting_period_end: '2026-03-31',
+    disaggregation: {
+      approved_budget_ngn: 10_000_000,
+      actual_expenditure_ngn: 7_500_000,
+    },
+  },
+];
+const eduFinancialStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  measurements: financialMeasurements,
+  targetPerformanceRows: syntheticTargets,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(eduFinancialStats.budgetAnalysis.totalReportedBudget, 15_000_000);
+assert.equal(eduFinancialStats.budgetAnalysis.approvedAllocation, 10_000_000);
+assert.equal(eduFinancialStats.budgetAnalysis.actualExpenditure, 7_500_000);
+assert.equal(
+  eduFinancialStats.budgetAnalysis.utilizationRatePct,
+  75,
+  'Utilization rate must equal Actual / Approved * 100 (75%), never Actual / TotalReportedBudget (50%)'
+);
+
+// Approved allocation = 0 -> zero-division guard yields null utilization
+const zeroApprovedMeasurements: ActivityMeasurement[] = [
+  {
+    id: 'meas-fin-zero',
+    activity_id: 'act-edu-pub-1',
+    indicator_code: 'CC-DEM-03',
+    reporting_period_start: '2026-01-01',
+    reporting_period_end: '2026-03-31',
+    disaggregation: {
+      approved_budget_ngn: 0,
+      actual_expenditure_ngn: 500_000,
+    },
+  },
+];
+const eduZeroApprovedStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  measurements: zeroApprovedMeasurements,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(eduZeroApprovedStats.budgetAnalysis.utilizationRatePct, null, 'Zero approved allocation must yield null utilization rate');
+
+// 10b. Backend view columns (`target_unit`, `catalogue_unit`, `achievement_status === 'calculated'`)
+const backendViewTargets: HCDLgaTargetPerformance[] = [
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'EDU-01',
+    indicator_name: 'Literacy centres upgraded',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 20,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    target_unit: 'centres',
+    catalogue_unit: 'facilities',
+    aggregation_method: 'sum',
+    has_numerator_denominator: false,
+    target_status: 'approved',
+    actual_value: 16,
+    achievement_rate: 80,
+    achievement_status: 'calculated',
+  },
+  {
+    lga_id: 'eket',
+    lga_name: 'Eket',
+    indicator_code: 'EDU-02',
+    indicator_name: 'Primary completion rate',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 90,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'percentage',
+    target_unit: 'percent',
+    aggregation_method: 'weighted_rate',
+    has_numerator_denominator: true,
+    target_status: 'approved',
+    actual_value: 85,
+    achievement_rate: 94.4,
+    achievement_status: 'calculated',
+  },
+];
+
+assert.equal(resolveTargetUnit(backendViewTargets[0]), 'centres');
+assert.equal(resolveTargetAchievementTier(backendViewTargets[0]), 'on_track');
+
+// Multi-indicator targets across count + percentage must suppress aggregate totals/rate
+const nonComparableStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: backendViewTargets,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(nonComparableStats.targetSummary.status, 'available');
+assert.equal(nonComparableStats.targetSummary.compatible, false, 'Mixed count + percentage indicators must be marked non-comparable');
+assert.equal(nonComparableStats.targetSummary.totalTargetValue, null);
+assert.equal(nonComparableStats.targetSummary.totalActualValue, null);
+assert.equal(nonComparableStats.targetSummary.achievementRate, null);
+assert.equal(nonComparableStats.targetSummary.indicatorSummaries.length, 2, 'Per-indicator summaries preserved individually');
+
+// Null actual_value must never coerce to 0
+const missingActualTargets: HCDLgaTargetPerformance[] = [
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'EDU-01',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 100,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    target_unit: 'learners',
+    target_status: 'approved',
+    actual_value: null,
+    achievement_rate: null,
+    achievement_status: 'no_data',
+  },
+  {
+    lga_id: 'eket',
+    lga_name: 'Eket',
+    indicator_code: 'EDU-01',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 200,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    target_unit: 'learners',
+    target_status: 'approved',
+    actual_value: null,
+    achievement_rate: null,
+    achievement_status: 'no_data',
+  },
+];
+const nullActualStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: missingActualTargets,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(nullActualStats.targetSummary.totalTargetValue, 300);
+assert.equal(nullActualStats.targetSummary.totalActualValue, null, 'All-null actuals must remain null, never 0');
+assert.equal(nullActualStats.targetSummary.achievementRate, null, 'All-null actuals must not yield 0% achievement');
+
+// 10c. Target error recovery: 'error' -> 'load_error' (distinct from 'no_targets_set')
+const errorTargetStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: syntheticActivities,
+  targetPerformanceRows: [],
+  targetFetchStatus: 'error',
+  targetFetchError: 'Connection timed out',
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(errorTargetStats.targetSummary.status, 'load_error', 'Failed target fetch must surface load_error, never no_targets_set');
+
+// 10d. 5 LGA Reporting States + Officer Draft Filter Does Not Mark Unpublished As Published
+const fiveStateActivities: HCDActivity[] = [
+  ...syntheticActivities,
+  {
+    ...syntheticActivities[0],
+    id: 'act-edu-draft-ikono',
+    lgaId: 'ikono',
+    lgaName: 'Ikono',
+    status: 'DRAFT',
+  },
+  {
+    ...syntheticActivities[0],
+    id: 'act-edu-rejected-itu',
+    lgaId: 'itu',
+    lgaName: 'Itu',
+    status: 'REJECTED_DRAFT',
+  },
+];
+const fiveStateStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: fiveStateActivities,
+  currentUser: stateExec,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(fiveStateStats.all31LgaRows.find((r) => r.lgaId === 'uyo')?.reportingStatus, 'reported');
+assert.equal(fiveStateStats.all31LgaRows.find((r) => r.lgaId === 'eket')?.reportingStatus, 'pending_only');
+assert.equal(fiveStateStats.all31LgaRows.find((r) => r.lgaId === 'ikono')?.reportingStatus, 'draft_only');
+assert.equal(fiveStateStats.all31LgaRows.find((r) => r.lgaId === 'itu')?.reportingStatus, 'rejected_only');
+assert.equal(fiveStateStats.all31LgaRows.find((r) => r.lgaId === 'abak')?.reportingStatus, 'no_activity');
+
+// Filtering explicitly to DRAFT must still keep Ikono as 'draft_only' (never 'reported')
+const draftFilterStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: fiveStateActivities,
+  currentUser: stateExec,
+  filters: { ...DEFAULT_PILLAR_FILTERS, status: 'DRAFT' },
+});
+assert.equal(
+  draftFilterStats.all31LgaRows.find((r) => r.lgaId === 'ikono')?.reportingStatus,
+  'draft_only',
+  'Filtering by DRAFT must not promote draft_only council to reported'
+);
+assert.equal(draftFilterStats.qualifyingLgasCount, 0, 'No LGA has a published report under DRAFT filter');
+
+// 10e. LGA Officer Target Isolation
+const lgaScopedTargetsStats = computePillarDashboardStats({
+  pillarId: 'education',
+  activities: fiveStateActivities,
+  targetPerformanceRows: backendViewTargets, // has both 'uyo' and 'eket'
+  currentUser: lgaOfficerUyo,
+  filters: DEFAULT_PILLAR_FILTERS,
+});
+assert.equal(lgaScopedTargetsStats.targetSummary.rows.length, 1);
+assert.equal(lgaScopedTargetsStats.targetSummary.rows[0].lga_id, 'uyo', 'Uyo LGA officer must only see Uyo targets');
+
+// 10f. Authorized CSV reflects all 5 labels + non-comparability wording cleanly
+const execCsv = buildPillarCsvContent(nonComparableStats, DEFAULT_PILLAR_FILTERS);
+assert.ok(execCsv.includes('Published Report'));
+assert.ok(execCsv.includes('Pending Approval'));
+assert.ok(execCsv.includes('No Activity'));
+assert.ok(execCsv.includes('No target configured'));
+
+// 11. Quarterly LGA Matrix Comparability Gating & State-Activity CSV Export Safety
+const compatibleMatrixTargets: HCDLgaTargetPerformance[] = [
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'EDU-01',
+    indicator_name: 'Out-of-school enrolment',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 200,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'count',
+    target_unit: 'learners',
+    catalogue_unit: 'learners',
+    target_status: 'approved',
+    actual_value: 160,
+    achievement_rate: 80,
+    achievement_status: 'calculated',
+  },
+];
+
+const compatibleMatrix = buildLgaQuarterlyMatrix(
+  syntheticActivities,
+  [],
+  compatibleMatrixTargets,
+  2026,
+  'ALL',
+  'all',
+  'all'
+);
+const uyoCompatibleMatrixRow = compatibleMatrix.find((r) => r.lgaId === 'uyo')!;
+assert.equal(uyoCompatibleMatrixRow.supabaseTargetsCount, 1);
+assert.equal(uyoCompatibleMatrixRow.supabaseTargetsCompatible, true);
+assert.equal(uyoCompatibleMatrixRow.supabaseAvgAttainment, 80);
+assert.equal(uyoCompatibleMatrixRow.supabaseTargetsReason, null);
+assert.equal(uyoCompatibleMatrixRow.supabaseTargetRows.length, 1);
+
+const mixedMatrixTargets: HCDLgaTargetPerformance[] = [
+  compatibleMatrixTargets[0],
+  {
+    lga_id: 'uyo',
+    lga_name: 'Uyo',
+    indicator_code: 'EDU-02',
+    indicator_name: 'Primary completion rate',
+    pillar: 'education',
+    reporting_year: 2026,
+    period_start: '2026-01-01',
+    period_end: '2026-12-31',
+    target_value: 90,
+    target_direction: 'higher_is_better',
+    target_metric_type: 'percentage',
+    target_unit: 'percent',
+    catalogue_unit: 'percent',
+    target_status: 'approved',
+    actual_value: 81,
+    achievement_rate: 90,
+    achievement_status: 'calculated',
+  },
+];
+
+const mixedMatrix = buildLgaQuarterlyMatrix(
+  syntheticActivities,
+  [],
+  mixedMatrixTargets,
+  2026,
+  'ALL',
+  'all',
+  'all'
+);
+const uyoMixedMatrixRow = mixedMatrix.find((r) => r.lgaId === 'uyo')!;
+assert.equal(uyoMixedMatrixRow.supabaseTargetsCount, 2);
+assert.equal(
+  uyoMixedMatrixRow.supabaseTargetsCompatible,
+  false,
+  'Mixed count + percentage targets for an LGA must not be averaged together'
+);
+assert.equal(uyoMixedMatrixRow.supabaseAvgAttainment, null);
+assert.ok(uyoMixedMatrixRow.supabaseTargetsReason !== null && uyoMixedMatrixRow.supabaseTargetsReason.length > 0);
+assert.equal(
+  uyoMixedMatrixRow.supabaseTargetRows.length,
+  2,
+  'Individual target rows must be preserved for drilldown modal inspection'
+);
+
+// Pure offline state-activity label dictionaries & CSV formula injection neutralization
+assert.ok(Object.keys(STATE_CATEGORY_LABELS).length >= 5);
+assert.equal(STATE_STATUS_LABELS.published, 'Published');
+assert.equal(ACTION_ITEM_STATUS_LABELS.completed, 'Completed');
+
+const stateActivitiesFixture: StateHCDActivity[] = [
+  {
+    id: 'st-1',
+    activity_code: '=SUM(1+1)',
+    title: '+MaliciousTitle',
+    category: 'state_hcd_council_meetings',
+    activity_date: '2026-03-10',
+    location: '@Uyo Secretariat',
+    lead_institution: '-MinistryOfHealth',
+    participating_stakeholders: [],
+    description: 'State steering review',
+    key_outcomes: '-12345',
+    decisions_resolutions: 'Approved Q2 rollout',
+    status: 'published',
+    evidence_files: [],
+    created_by: '00000000-0000-4000-8000-000000000001',
+    created_at: '2026-03-10T10:00:00Z',
+    published_at: '2026-03-11T10:00:00Z',
+  },
+];
+
+const stateCsv = stateActivitiesService.exportStateActivitiesCsv(stateActivitiesFixture);
+assert.ok(stateCsv.includes("'=SUM(1+1)"), 'Leading = formula trigger must be escaped');
+assert.ok(stateCsv.includes("'+MaliciousTitle"), 'Leading + formula trigger must be escaped');
+assert.ok(stateCsv.includes("'@Uyo Secretariat"), 'Leading @ formula trigger must be escaped');
+assert.ok(stateCsv.includes("'-MinistryOfHealth"), 'Leading - formula string must be escaped');
+assert.ok(stateCsv.includes(',-12345,'), 'Pure negative numeric value must remain unescaped');
 
 console.log('All offline unit tests passed.');

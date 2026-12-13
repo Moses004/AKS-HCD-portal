@@ -24,7 +24,9 @@ import {
   FileCheck,
   Sparkles,
   Info,
+  Lock,
 } from 'lucide-react';
+import { resolveTargetUnit } from '../../utils/pillarAnalytics';
 
 interface HcdSettingsDashboardProps {
   defaultLgaId?: string;
@@ -64,6 +66,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
   const [performanceList, setPerformanceList] = useState<HCDLgaTargetPerformance[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<'auth_required' | 'load_error' | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string>(() => new Date().toISOString());
 
   // Available LGAs based on RBAC
@@ -78,6 +81,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
   const loadPerformanceData = useCallback(async () => {
     setIsLoading(true);
     setErrorNotice(null);
+    setErrorKind(null);
 
     try {
       const effectiveLga = isLgaAdmin && assignedLgaId ? assignedLgaId : selectedLgaId;
@@ -88,7 +92,15 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
       });
 
       if (!res.success) {
-        setErrorNotice(res.error || 'Failed to retrieve authoritative target-performance view.');
+        if (res.permissionDenied) {
+          setErrorKind('auth_required');
+          setErrorNotice(
+            res.error || 'Official HCD Settings target performance requires an authenticated officer session.'
+          );
+        } else {
+          setErrorKind('load_error');
+          setErrorNotice(res.error || 'Failed to retrieve authoritative target-performance view.');
+        }
         setPerformanceList([]);
       } else {
         // Filter strictly to HCDS active indicators (HCDS-01 to HCDS-04)
@@ -103,6 +115,7 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
         setLastRefreshedAt(new Date().toISOString());
       }
     } catch (err: any) {
+      setErrorKind('load_error');
       setErrorNotice(err.message || 'Error communicating with Supabase database view.');
       setPerformanceList([]);
     } finally {
@@ -167,19 +180,34 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
       if (records.length === 1) {
         performanceRecord = records[0];
       } else if (records.length > 1) {
-        // Statewide aggregation: sum actuals, targets, baselines
-        const totalTarget = records.reduce((s, r) => s + (Number(r.target_value) || 0), 0);
-        const totalActual = records.reduce((s, r) => s + (Number(r.actual_value) || 0), 0);
-        const totalBaseline = records.reduce((s, r) => s + (Number(r.baseline_value) || 0), 0);
-        const hasApproved = records.some((r) => r.target_status === 'approved');
+        const approvedRecords = records.filter((r) => r.target_status === 'approved');
+        const aggSource = approvedRecords.length > 0 ? approvedRecords : records;
+        const resolvedUnit = resolveTargetUnit(aggSource[0]) || 'initiatives';
+
+        const totalTarget = aggSource.reduce((s, r) => s + (Number(r.target_value) || 0), 0);
+        const actualRows = aggSource.filter(
+          (r) => r.actual_value !== null && r.actual_value !== undefined && Number.isFinite(Number(r.actual_value))
+        );
+        const totalActual: number | null =
+          actualRows.length > 0
+            ? actualRows.reduce((s, r) => s + Number(r.actual_value), 0)
+            : null;
+        const baselineRows = aggSource.filter(
+          (r) => r.baseline_value !== null && r.baseline_value !== undefined && Number.isFinite(Number(r.baseline_value))
+        );
+        const totalBaseline: number | null =
+          baselineRows.length > 0
+            ? baselineRows.reduce((s, r) => s + Number(r.baseline_value), 0)
+            : null;
+        const hasApproved = approvedRecords.length > 0;
 
         let rate: number | null = null;
         let status = 'no_data';
-        if (totalTarget > 0 && totalActual >= 0) {
+        if (totalTarget === 0) {
+          status = 'target_zero_review';
+        } else if (totalActual !== null && totalTarget > 0) {
           rate = Math.round((totalActual / totalTarget) * 10000) / 100;
           status = rate >= 100 ? 'achieved' : rate >= 75 ? 'on_track' : rate >= 50 ? 'lagging' : 'critical';
-        } else if (totalTarget === 0) {
-          status = 'target_zero_review';
         }
 
         performanceRecord = {
@@ -194,13 +222,14 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
           target_value: totalTarget,
           target_direction: 'higher_is_better',
           target_metric_type: 'count',
-          measurement_unit: 'initiatives',
+          target_unit: resolvedUnit,
+          measurement_unit: resolvedUnit,
           target_status: hasApproved ? 'approved' : 'draft',
           actual_value: totalActual,
           achievement_rate: rate,
           achievement_status: status,
-          activity_count: records.reduce((s, r) => s + (r.activity_count || 0), 0),
-          measurement_count: records.reduce((s, r) => s + (r.measurement_count || 0), 0),
+          activity_count: aggSource.reduce((s, r) => s + (r.activity_count || 0), 0),
+          measurement_count: aggSource.reduce((s, r) => s + (r.measurement_count || 0), 0),
         };
       }
 
@@ -222,12 +251,13 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
     return settingCards.filter((c) => c.setting === selectedSettingFilter);
   }, [settingCards, selectedSettingFilter]);
 
-  // Overall totals across the 4 active HCD Settings
+  // Overall totals across the 4 active HCD Settings (never coerce missing actuals to 0)
   const summaryTotals = useMemo(() => {
     let totalTarget = 0;
     let totalActual = 0;
     let totalActivities = 0;
     let hasAnyTarget = false;
+    let hasAnyActual = false;
 
     settingCards.forEach((c) => {
       if (c.performanceRecord) {
@@ -235,17 +265,31 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
           totalTarget += Number(c.performanceRecord.target_value) || 0;
           hasAnyTarget = true;
         }
-        totalActual += Number(c.performanceRecord.actual_value) || 0;
+        if (
+          c.performanceRecord.actual_value !== null &&
+          c.performanceRecord.actual_value !== undefined &&
+          Number.isFinite(Number(c.performanceRecord.actual_value))
+        ) {
+          totalActual += Number(c.performanceRecord.actual_value);
+          hasAnyActual = true;
+        }
         totalActivities += Number(c.performanceRecord.activity_count) || 0;
       }
     });
 
     const overallRate =
-      hasAnyTarget && totalTarget > 0
+      hasAnyTarget && totalTarget > 0 && hasAnyActual
         ? Math.round((totalActual / totalTarget) * 10000) / 100
         : null;
 
-    return { totalTarget, totalActual, totalActivities, overallRate, hasAnyTarget };
+    return {
+      totalTarget,
+      totalActual: hasAnyActual ? totalActual : null,
+      totalActivities,
+      overallRate,
+      hasAnyTarget,
+      hasAnyActual,
+    };
   }, [settingCards]);
 
   // Safe Achievement Rate Formatter (satisfying all prompt rules)
@@ -377,17 +421,29 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
 
         {/* Notices */}
         {errorNotice && (
-          <div className="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center justify-between gap-3">
+          <div
+            className={`mt-4 p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+              errorKind === 'auth_required'
+                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+          >
             <div className="flex items-center gap-2 font-medium">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              {errorKind === 'auth_required' ? (
+                <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              )}
               <span>{errorNotice}</span>
             </div>
-            <button
-              onClick={loadPerformanceData}
-              className="text-rose-700 underline font-bold hover:text-rose-900 text-xs shrink-0"
-            >
-              Retry
-            </button>
+            {errorKind !== 'auth_required' && (
+              <button
+                onClick={loadPerformanceData}
+                className="text-rose-700 underline font-bold hover:text-rose-900 text-xs shrink-0 cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -493,10 +549,10 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
             Verified Actuals Implemented
           </span>
           <span className="text-2xl font-black text-emerald-800 font-mono mt-1 block">
-            {summaryTotals.totalActual}
+            {summaryTotals.totalActual !== null ? summaryTotals.totalActual : '—'}
           </span>
           <span className="text-[10px] text-emerald-700 mt-0.5 block">
-            Distinct initiatives verified
+            {summaryTotals.hasAnyActual ? 'Distinct initiatives verified' : 'No reported actuals yet'}
           </span>
         </div>
 
@@ -505,10 +561,14 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
             Aggregate Achievement Rate
           </span>
           <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">
-            {summaryTotals.overallRate !== null ? `${summaryTotals.overallRate}%` : 'Not calculable'}
+            {summaryTotals.overallRate !== null ? `${summaryTotals.overallRate}%` : 'Not Available'}
           </span>
           <span className="text-[10px] text-slate-500 mt-0.5 block">
-            {summaryTotals.hasAnyTarget ? 'Against approved targets' : 'Pending target approvals'}
+            {!summaryTotals.hasAnyTarget
+              ? 'Pending target approvals'
+              : summaryTotals.hasAnyActual
+              ? 'Against approved targets'
+              : 'Awaiting reported actuals'}
           </span>
         </div>
 
@@ -566,48 +626,53 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
               </div>
 
               {/* Key Metrics Grid */}
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs rounded-xl p-3 border border-slate-200/80">
-                {/* Approved Baseline */}
-                <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Baseline
-                  </span>
-                  <span className="text-sm sm:text-base font-black text-slate-800 font-mono mt-0.5 block">
-                    {rec?.baseline_value !== null && rec?.baseline_value !== undefined
-                      ? `${rec.baseline_value} init.`
-                      : '—'}
-                  </span>
-                  <span className="text-[9px] text-slate-400 block truncate">
-                    {rec?.baseline_year ? `Year ${rec.baseline_year}` : 'Not set'}
-                  </span>
-                </div>
+              {(() => {
+                const unitLabel = rec ? resolveTargetUnit(rec) || 'init.' : 'init.';
+                return (
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2.5 bg-white/85 backdrop-blur-xs rounded-xl p-3 border border-slate-200/80">
+                    {/* Approved Baseline */}
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Baseline
+                      </span>
+                      <span className="text-sm sm:text-base font-black text-slate-800 font-mono mt-0.5 block">
+                        {rec?.baseline_value !== null && rec?.baseline_value !== undefined
+                          ? `${rec.baseline_value} ${unitLabel}`
+                          : '—'}
+                      </span>
+                      <span className="text-[9px] text-slate-400 block truncate">
+                        {rec?.baseline_year ? `Year ${rec.baseline_year}` : 'Not set'}
+                      </span>
+                    </div>
 
-                {/* Approved Annual Target */}
-                <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Annual Target
-                  </span>
-                  <span className="text-sm sm:text-base font-black text-slate-900 font-mono mt-0.5 block">
-                    {hasTarget ? `${rec!.target_value} init.` : '—'}
-                  </span>
-                  <span className="text-[9px] text-slate-500 block truncate">
-                    {hasTarget ? 'Approved & active' : 'Target not approved'}
-                  </span>
-                </div>
+                    {/* Approved Annual Target */}
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Annual Target
+                      </span>
+                      <span className="text-sm sm:text-base font-black text-slate-900 font-mono mt-0.5 block">
+                        {hasTarget ? `${rec!.target_value} ${unitLabel}` : '—'}
+                      </span>
+                      <span className="text-[9px] text-slate-500 block truncate">
+                        {hasTarget ? 'Approved & active' : 'Target not approved'}
+                      </span>
+                    </div>
 
-                {/* Actual Initiatives Implemented */}
-                <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                    Actual Implemented
-                  </span>
-                  <span className="text-sm sm:text-base font-black text-emerald-800 font-mono mt-0.5 block">
-                    {hasActual ? `${rec!.actual_value} init.` : '—'}
-                  </span>
-                  <span className="text-[9px] text-emerald-700 block truncate">
-                    {hasActual ? 'Verified count (sum)' : 'No reported actual'}
-                  </span>
-                </div>
-              </div>
+                    {/* Actual Initiatives Implemented */}
+                    <div>
+                      <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+                        Actual Implemented
+                      </span>
+                      <span className="text-sm sm:text-base font-black text-emerald-800 font-mono mt-0.5 block">
+                        {hasActual ? `${rec!.actual_value} ${unitLabel}` : '—'}
+                      </span>
+                      <span className="text-[9px] text-emerald-700 block truncate">
+                        {hasActual ? 'Verified count (sum)' : 'No reported actual'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Context Footer & Status Details */}
               <div className="space-y-2 pt-1 border-t border-slate-200/60 text-xs">

@@ -17,6 +17,7 @@ import {
   OFFICIAL_HCD_LOGO_PATH,
   OFFICIAL_ARISE_LOGO_PATH,
 } from '../utils/reportLogoHelper';
+import { resolveTargetAchievementTier, resolveTargetUnit } from '../utils/pillarAnalytics';
 
 export interface ExportFilterOptions {
   lgaId?: string;
@@ -1115,10 +1116,10 @@ export const exportTargetPerformanceCsv = (
     r.target_value,
     `"${String(sanitizeSpreadsheetCell(r.target_direction || '')).replace(/"/g, '""')}"`,
     `"${String(sanitizeSpreadsheetCell(r.target_metric_type || '')).replace(/"/g, '""')}"`,
-    `"${String(sanitizeSpreadsheetCell(r.measurement_unit || '')).replace(/"/g, '""')}"`,
+    `"${String(sanitizeSpreadsheetCell(resolveTargetUnit(r))).replace(/"/g, '""')}"`,
     r.actual_value !== null && r.actual_value !== undefined ? r.actual_value : '',
     r.achievement_rate !== null && r.achievement_rate !== undefined ? r.achievement_rate : '',
-    `"${String(sanitizeSpreadsheetCell(r.achievement_status || '')).replace(/"/g, '""')}"`,
+    `"${String(sanitizeSpreadsheetCell(resolveTargetAchievementTier(r))).replace(/"/g, '""')}"`,
     r.activity_count || 0,
     r.measurement_count || 0,
     `"${String(sanitizeSpreadsheetCell(r.target_status || '')).replace(/"/g, '""')}"`,

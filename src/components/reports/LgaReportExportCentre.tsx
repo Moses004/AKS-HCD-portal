@@ -25,6 +25,10 @@ import {
   TargetStatus,
 } from '../../types';
 import {
+  resolveTargetAchievementTier,
+  resolveTargetUnit,
+} from '../../utils/pillarAnalytics';
+import {
   Download,
   FileSpreadsheet,
   FileText,
@@ -60,6 +64,7 @@ import {
   Plus,
   ShieldAlert,
   Printer,
+  Lock,
 } from 'lucide-react';
 import { HcdLogo, AriseAgendaLogo } from '../common/Logos';
 import { exportTargetPerformancePdfReport } from '../../utils/reportLogoHelper';
@@ -107,6 +112,8 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
   const [selectedTargetStatus, setSelectedTargetStatus] = useState<string>('all');
   const [targetPerformanceList, setTargetPerformanceList] = useState<HCDLgaTargetPerformance[]>([]);
   const [isLoadingTargets, setIsLoadingTargets] = useState<boolean>(false);
+  const [targetFetchError, setTargetFetchError] = useState<string | null>(null);
+  const [targetPermissionDenied, setTargetPermissionDenied] = useState<boolean>(false);
   const [selectedTargetDetail, setSelectedTargetDetail] = useState<HCDLgaTargetPerformance | null>(null);
 
   // UI state for expandable indicator details
@@ -199,9 +206,11 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
       const warnings = evaluateDataCompleteness(actResult.activities, measurementsData);
       setCompletenessWarnings(warnings);
 
-      // 4. Fetch target performance records from public.hcd_lga_target_performance (Section F & G)
+      // 4. Fetch target performance records from public.hcd_lga_target_performance
       if (currentUser.isAuthenticated && currentUser.isPrivileged) {
         setIsLoadingTargets(true);
+        setTargetFetchError(null);
+        setTargetPermissionDenied(false);
         const perfResult = await supabaseService.fetchTargetPerformance({
           lgaId: effectiveLga !== 'all' ? effectiveLga : undefined,
           reportingYear: selectedReportingYear !== 'all' ? Number(selectedReportingYear) : undefined,
@@ -210,8 +219,26 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
         });
         if (perfResult.success) {
           setTargetPerformanceList(perfResult.data);
+          setTargetFetchError(null);
+          setTargetPermissionDenied(false);
+        } else if (perfResult.permissionDenied) {
+          setTargetPerformanceList([]);
+          setTargetPermissionDenied(true);
+          setTargetFetchError(
+            perfResult.error || 'Target performance records require an authenticated officer session.'
+          );
+        } else {
+          setTargetPerformanceList([]);
+          setTargetPermissionDenied(false);
+          setTargetFetchError(
+            perfResult.error || 'Failed to retrieve target performance records from Supabase.'
+          );
         }
         setIsLoadingTargets(false);
+      } else {
+        setTargetPerformanceList([]);
+        setTargetPermissionDenied(true);
+        setTargetFetchError('Sign in as an authorized LGA Desk Officer or State Executive to view target benchmarks.');
       }
 
       const timestamp = new Date().toISOString();
@@ -221,6 +248,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
       console.warn('Error in fetchReportData:', err);
       setErrorNotice(err.message || 'Failed to retrieve report data');
       setProgressText('');
+      setIsLoadingTargets(false);
     } finally {
       setIsLoading(false);
     }
@@ -358,16 +386,17 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
     searchQuery,
   ]);
 
-  // Target Performance KPI Metrics
+  // Target Performance KPI Metrics (supports backend 'calculated' + explicit statuses)
   const performanceKpis = useMemo(() => {
+    const tiers = filteredTargetPerformance.map((t) => resolveTargetAchievementTier(t));
     const total = filteredTargetPerformance.length;
-    const achieved = filteredTargetPerformance.filter((t) => t.achievement_status === 'achieved').length;
-    const onTrack = filteredTargetPerformance.filter((t) => t.achievement_status === 'on_track').length;
-    const lagging = filteredTargetPerformance.filter((t) => t.achievement_status === 'lagging').length;
-    const critical = filteredTargetPerformance.filter((t) => t.achievement_status === 'critical').length;
-    const noData = filteredTargetPerformance.filter((t) => t.achievement_status === 'no_data').length;
-    const compareToTarget = filteredTargetPerformance.filter((t) => t.achievement_status === 'compare_to_target').length;
-    const targetZeroReview = filteredTargetPerformance.filter((t) => t.achievement_status === 'target_zero_review').length;
+    const achieved = tiers.filter((tier) => tier === 'achieved').length;
+    const onTrack = tiers.filter((tier) => tier === 'on_track').length;
+    const lagging = tiers.filter((tier) => tier === 'lagging').length;
+    const critical = tiers.filter((tier) => tier === 'critical').length;
+    const noData = tiers.filter((tier) => tier === 'no_data').length;
+    const compareToTarget = tiers.filter((tier) => tier === 'compare_to_target').length;
+    const targetZeroReview = tiers.filter((tier) => tier === 'target_zero_review').length;
     return { total, achieved, onTrack, lagging, critical, noData, compareToTarget, targetZeroReview };
   }, [filteredTargetPerformance]);
 
@@ -1062,6 +1091,234 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
           </div>
         )}
 
+        {activeReportTab === 'performance' ? (
+          <div className="space-y-5">
+            {/* Target Performance Status Banner (Auth Required / Error / Loading) */}
+            {isLoadingTargets ? (
+              <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-5 flex items-center justify-center gap-2.5 text-xs text-emerald-900">
+                <RefreshCw className="w-4 h-4 animate-spin text-emerald-700" />
+                <span>Querying approved indicator targets from public.hcd_lga_target_performance…</span>
+              </div>
+            ) : targetPermissionDenied ? (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-950">
+                <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <strong className="font-bold block">Authorized Officer Sign-In Required</strong>
+                  <p className="text-amber-800 text-justified">
+                    {targetFetchError ||
+                      'Target benchmarks and LGA target-versus-actual performance records are restricted to authenticated LGA Desk Officers and State Executives.'}
+                  </p>
+                </div>
+              </div>
+            ) : targetFetchError ? (
+              <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-rose-950">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+                  <div>
+                    <strong className="font-bold block">Target Performance Request Failed</strong>
+                    <span className="text-rose-800">{targetFetchError}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchReportData}
+                  className="px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Performance KPI Scorecard */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                      Scoped Targets
+                    </span>
+                    <span className="text-xl font-black text-slate-900 font-mono mt-0.5 block">
+                      {performanceKpis.total}
+                    </span>
+                  </div>
+                  <div className="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+                      Achieved (≥100%)
+                    </span>
+                    <span className="text-xl font-black text-emerald-900 font-mono mt-0.5 block">
+                      {performanceKpis.achieved}
+                    </span>
+                  </div>
+                  <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider block">
+                      On Track (75–99%)
+                    </span>
+                    <span className="text-xl font-black text-blue-900 font-mono mt-0.5 block">
+                      {performanceKpis.onTrack}
+                    </span>
+                  </div>
+                  <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
+                      Lagging (50–74%)
+                    </span>
+                    <span className="text-xl font-black text-amber-900 font-mono mt-0.5 block">
+                      {performanceKpis.lagging}
+                    </span>
+                  </div>
+                  <div className="bg-rose-50/80 border border-rose-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">
+                      Critical (&lt;50%)
+                    </span>
+                    <span className="text-xl font-black text-rose-900 font-mono mt-0.5 block">
+                      {performanceKpis.critical}
+                    </span>
+                  </div>
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">
+                      No Data / Review
+                    </span>
+                    <span className="text-xl font-black text-slate-800 font-mono mt-0.5 block">
+                      {performanceKpis.noData + performanceKpis.compareToTarget + performanceKpis.targetZeroReview}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Target Performance Table */}
+                <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+                  <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <Target className="w-4 h-4 text-emerald-700" />
+                        <span>LGA Target vs. Measured Actual Performance ({filteredTargetPerformance.length})</span>
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5 text-justified">
+                        Rows are retrieved directly from the security-invoker database view; missing actuals are never coerced to zero.
+                      </p>
+                    </div>
+                  </div>
+
+                  {filteredTargetPerformance.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-500">
+                      No target performance records match the current LGA, year, indicator, or status filters.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs text-slate-700 min-w-[820px]">
+                        <thead className="bg-slate-50/70 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                          <tr>
+                            <th className="py-2.5 px-3">Indicator</th>
+                            <th className="py-2.5 px-3">LGA</th>
+                            <th className="py-2.5 px-3">Year</th>
+                            <th className="py-2.5 px-3">Direction / Status</th>
+                            <th className="py-2.5 px-3 text-right">Target</th>
+                            <th className="py-2.5 px-3 text-right">Actual</th>
+                            <th className="py-2.5 px-3 text-right">Achievement Rate</th>
+                            <th className="py-2.5 px-3">Tier</th>
+                            <th className="py-2.5 px-2 text-center">Detail</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredTargetPerformance.map((row, idx) => {
+                            const unit = resolveTargetUnit(row);
+                            const resolvedTier = resolveTargetAchievementTier(row);
+                            return (
+                              <tr
+                                key={`${row.lga_id}-${row.indicator_code}-${row.reporting_year}-${idx}`}
+                                className="hover:bg-slate-50/80 transition-colors"
+                              >
+                                <td className="py-2.5 px-3">
+                                  <span className="font-mono font-bold text-emerald-900 block">
+                                    {row.indicator_code}
+                                  </span>
+                                  <span className="text-[11px] text-slate-600 block max-w-[220px] truncate">
+                                    {row.indicator_name || row.indicator_code}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                                  {row.lga_name || row.lga_id}
+                                </td>
+                                <td className="py-2.5 px-3 font-mono">{row.reporting_year}</td>
+                                <td className="py-2.5 px-3">
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    {renderDirectionBadge(row.target_direction)}
+                                    {renderTargetStatusBadge(row.target_status)}
+                                  </div>
+                                </td>
+                                <td className="py-2.5 px-3 text-right font-mono font-semibold whitespace-nowrap">
+                                  {Number(row.target_value).toLocaleString()} {unit}
+                                </td>
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
+                                  {row.actual_value !== null && row.actual_value !== undefined
+                                    ? `${Number(row.actual_value).toLocaleString()} ${unit}`
+                                    : 'No data'}
+                                </td>
+                                <td className="py-2.5 px-3 text-right">{renderAchievementRate(row)}</td>
+                                <td className="py-2.5 px-3 whitespace-nowrap">
+                                  {renderAchievementStatusBadge(resolvedTier)}
+                                </td>
+                                <td className="py-2.5 px-2 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedTargetDetail(row)}
+                                    className="p-1 rounded hover:bg-slate-200 text-slate-600 cursor-pointer"
+                                    title="Inspect target metadata"
+                                  >
+                                    <Eye className="w-4 h-4" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {selectedTargetDetail && (
+                  <div className="bg-slate-50 border border-emerald-200 rounded-xl p-4 text-xs space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="font-bold text-emerald-950">
+                        {selectedTargetDetail.indicator_code} · {selectedTargetDetail.lga_name || selectedTargetDetail.lga_id} ({selectedTargetDetail.reporting_year})
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTargetDetail(null)}
+                        className="text-slate-500 hover:text-slate-800 font-bold cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-700">
+                      <div>
+                        <span className="font-semibold text-slate-500 block">Unit / Aggregation</span>
+                        <span className="font-mono">
+                          {resolveTargetUnit(selectedTargetDetail) || 'N/A'} · {selectedTargetDetail.aggregation_method || selectedTargetDetail.target_metric_type}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-slate-500 block">Source Reference</span>
+                        <span>{selectedTargetDetail.source_reference || 'Not specified'}</span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-slate-500 block">Activities / Measurements</span>
+                        <span className="font-mono">
+                          {selectedTargetDetail.activity_count ?? 0} activities / {selectedTargetDetail.measurement_count ?? 0} measurements
+                        </span>
+                      </div>
+                    </div>
+                    {selectedTargetDetail.target_notes && (
+                      <p className="text-[11px] text-slate-600 text-justified">
+                        Notes: {selectedTargetDetail.target_notes}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+
         {/* Section B: Indicator KPI Summaries & Category Badges */}
         <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {/* Card 1: Total Indicators in Scope */}
@@ -1203,10 +1460,10 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
           <Info className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <strong className="block text-blue-950 font-semibold">
-              Indicator Target Architecture Notice:
+              Indicator &amp; Target Architecture Notice:
             </strong>
             <p className="text-[11px] text-blue-800 leading-relaxed text-justified">
-              The live database table <code className="bg-blue-100 px-1 py-0.2 rounded font-mono">public.hcd_reporting_indicators</code> defines official metric requirements, collection methods, and disaggregation dimensions. Formal quantitative targets require a dedicated schema table keyed by indicator code, LGA identifier, and reporting cycle.
+              The catalogue <code className="bg-blue-100 px-1 py-0.2 rounded font-mono">public.hcd_reporting_indicators</code> defines official metric requirements, while <code className="bg-blue-100 px-1 py-0.2 rounded font-mono">public.hcd_indicator_targets</code> and <code className="bg-blue-100 px-1 py-0.2 rounded font-mono">public.hcd_lga_target_performance</code> manage LGA quantitative benchmarks exclusively for authenticated officers.
             </p>
           </div>
         </div>
@@ -1478,6 +1735,8 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
             </div>
           ))}
         </div>
+          </>
+        )}
 
         {/* Section D: Download Actions */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">

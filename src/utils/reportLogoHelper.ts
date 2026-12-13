@@ -14,6 +14,7 @@ import {
   ACTION_ITEM_STATUS_LABELS,
 } from '../types';
 import { getPillarDisplayName } from './pillarUtils';
+import { resolveTargetAchievementTier, resolveTargetUnit } from './pillarAnalytics';
 
 export const OFFICIAL_HCD_LOGO_PATH = '/assets/aistudio/IMG-20261013-WA0049_58348b43.jpg';
 export const OFFICIAL_ARISE_LOGO_PATH = '/assets/aistudio/images__2__a39b6d2f.jpeg';
@@ -851,22 +852,26 @@ export async function exportTargetPerformancePdfReport(
     ],
     body:
       performanceRows.length > 0
-        ? performanceRows.map((r) => [
-            r.indicator_code,
-            r.indicator_name || r.indicator_code,
-            r.lga_name || r.lga_id,
-            r.pillar ? getPillarDisplayName(r.pillar, pillars) : '—',
-            String(r.reporting_year),
-            r.baseline_value !== null && r.baseline_value !== undefined ? String(r.baseline_value) : '—',
-            `${r.target_value} ${r.measurement_unit || ''}`.trim(),
-            r.actual_value !== null && r.actual_value !== undefined
-              ? `${r.actual_value} ${r.measurement_unit || ''}`.trim()
-              : 'No data',
-            r.achievement_rate !== null && r.achievement_rate !== undefined
-              ? `${Number(r.achievement_rate).toFixed(1)}%`
-              : '—',
-            (r.achievement_status || 'no_data').replace(/_/g, ' ').toUpperCase(),
-          ])
+        ? performanceRows.map((r) => {
+            const unit = resolveTargetUnit(r);
+            const tier = resolveTargetAchievementTier(r);
+            return [
+              r.indicator_code,
+              r.indicator_name || r.indicator_code,
+              r.lga_name || r.lga_id,
+              r.pillar ? getPillarDisplayName(r.pillar, pillars) : '—',
+              String(r.reporting_year),
+              r.baseline_value !== null && r.baseline_value !== undefined ? String(r.baseline_value) : '—',
+              `${r.target_value} ${unit}`.trim(),
+              r.actual_value !== null && r.actual_value !== undefined
+                ? `${r.actual_value} ${unit}`.trim()
+                : 'No data',
+              r.achievement_rate !== null && r.achievement_rate !== undefined
+                ? `${Number(r.achievement_rate).toFixed(1)}%`
+                : '—',
+              tier.replace(/_/g, ' ').toUpperCase(),
+            ];
+          })
         : [['—', 'No target performance records match current filters', '', '', '', '', '', '', '', '']],
     theme: 'grid',
     headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.5 },

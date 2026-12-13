@@ -8,8 +8,10 @@ import {
 import { sanitizeSpreadsheetCell } from './lgaReportExportService';
 import {
   getCrossCuttingSegmentLabel,
+  LGA_REPORTING_STATUS_LABELS,
   PillarDashboardAnalytics,
   PillarDashboardFilters,
+  resolveTargetUnit,
 } from '../utils/pillarAnalytics';
 
 const formatCsvField = (value: unknown): string => {
@@ -39,6 +41,19 @@ const buildFilterSummaryString = (filters: PillarDashboardFilters): string => {
   return parts.join(' | ');
 };
 
+const formatTargetSummaryValue = (analytics: PillarDashboardAnalytics): string => {
+  const ts = analytics.targetSummary;
+  if (ts.status === 'auth_required') return 'Restricted (Requires Sign-In)';
+  if (ts.status === 'load_error') return `Request failed (${ts.errorMessage || 'Unavailable'})`;
+  if (ts.status === 'no_targets_set') return 'No target configured';
+  if (!ts.compatible) {
+    return `Per-indicator only (${ts.indicatorCount} indicators across ${ts.lgasWithTargetsCount} LGAs; aggregate omitted)`;
+  }
+  return ts.achievementRate !== null
+    ? `${ts.achievementRate}% (${ts.lgasWithTargetsCount} LGAs)`
+    : `Not rated (${ts.lgasWithTargetsCount} LGAs)`;
+};
+
 /**
  * Pure CSV content generator so export output and formula-injection sanitization
  * can also be verified in automated Node unit tests.
@@ -58,7 +73,9 @@ export const buildPillarCsvContent = (
     'Senatorial District',
     'Reporting Status',
     'Published Activities',
-    ...(analytics.isAuthorizedOfficer ? ['Authorized Total Activities', 'Pending Review'] : []),
+    ...(analytics.isAuthorizedOfficer
+      ? ['Authorized Total Activities', 'Pending Approval', 'Draft', 'Rejected']
+      : []),
     'Reported Beneficiaries (Participant Reach)',
     'Male Beneficiaries',
     'Female Beneficiaries',
@@ -66,29 +83,67 @@ export const buildPillarCsvContent = (
     'Share of Pillar Reach (%)',
     'Reported Budget (NGN)',
     'Budget per Beneficiary (NGN)',
-    ...(analytics.isAuthorizedOfficer ? ['Approved Target', 'Achievement Rate (%)'] : []),
+    ...(analytics.isAuthorizedOfficer
+      ? ['Approved Target', 'Target Compatibility / Scope', 'Achievement Rate (%)']
+      : []),
     'Latest Activity Date',
     'Filter Context',
     'Generated At (UTC)',
   ];
 
   const rows = analytics.all31LgaRows.map((row) => {
+    const lgaUnits = Array.from(
+      new Set(
+        analytics.targetSummary.rows
+          .filter((t) => t.lga_id === row.lgaId)
+          .map((t) => resolveTargetUnit(t))
+          .filter(Boolean)
+      )
+    );
+    const unitSuffix = lgaUnits.length === 1 ? ` ${lgaUnits[0]}` : '';
+
+    const authorizedTargetCols: Array<string | number> = (() => {
+      if (!analytics.isAuthorizedOfficer) return [];
+      if (analytics.targetSummary.status === 'load_error') {
+        return [
+          formatCsvField('Request failed'),
+          formatCsvField(analytics.targetSummary.errorMessage || 'Target request failed'),
+          formatCsvField('Request failed'),
+        ];
+      }
+      if (row.targetIndicatorCount === 0) {
+        return [
+          formatCsvField('No target configured'),
+          formatCsvField('No target configured'),
+          formatCsvField('No target configured'),
+        ];
+      }
+      if (!row.targetCompatible) {
+        return [
+          formatCsvField(`Multi-indicator (${row.targetIndicatorCount})`),
+          formatCsvField(row.targetNonComparabilityReason || 'Non-comparable across indicators'),
+          formatCsvField('Non-comparable (multi-indicator)'),
+        ];
+      }
+      return [
+        row.targetValue !== null
+          ? formatCsvField(`${row.targetValue}${unitSuffix}`)
+          : formatCsvField('Not additive'),
+        formatCsvField(`Compatible (${row.targetIndicatorCount} indicator)`),
+        row.achievementRate !== null ? row.achievementRate : formatCsvField('Not rated'),
+      ];
+    })();
+
     const base = [
       formatCsvField(analytics.pillarId),
       formatCsvField(analytics.pillarName),
       formatCsvField(row.lgaId),
       formatCsvField(row.lgaName),
       formatCsvField(row.senatorialDistrict),
-      formatCsvField(
-        row.reportingStatus === 'reported'
-          ? 'Reported'
-          : row.reportingStatus === 'pending_only'
-          ? 'Draft / Pending Only'
-          : 'Zero Recorded Activity'
-      ),
+      formatCsvField(LGA_REPORTING_STATUS_LABELS[row.reportingStatus]),
       row.publishedCount,
       ...(analytics.isAuthorizedOfficer
-        ? [row.authorizedActivityCount, row.pendingCount]
+        ? [row.authorizedActivityCount, row.pendingCount, row.draftCount, row.rejectedCount]
         : []),
       row.beneficiariesTotal,
       row.beneficiariesMale,
@@ -96,13 +151,10 @@ export const buildPillarCsvContent = (
       row.youthBeneficiaries,
       row.beneficiarySharePct,
       row.budgetNgn,
-      row.budgetPerBeneficiary !== null ? row.budgetPerBeneficiary : formatCsvField('Not available'),
-      ...(analytics.isAuthorizedOfficer
-        ? [
-            row.targetValue !== null ? row.targetValue : formatCsvField('No target set'),
-            row.achievementRate !== null ? row.achievementRate : formatCsvField('N/A'),
-          ]
-        : []),
+      row.budgetPerBeneficiary !== null
+        ? row.budgetPerBeneficiary
+        : formatCsvField('Not Available'),
+      ...authorizedTargetCols,
       formatCsvField(row.latestActivityDate || 'No activity date'),
       formatCsvField(filterMeta),
       formatCsvField(generatedAt),
@@ -136,7 +188,7 @@ export const exportPillarCsv = (
 /**
  * Generates and downloads the multi-sheet Excel Intelligence Workbook:
  * Sheet 1: Pillar Summary
- * Sheet 2: KPI Indicators
+ * Sheet 2: KPI Indicators (+ Per-Indicator Target Breakdown when authorized)
  * Sheet 3: 31-LGA Comparison
  * Sheet 4: Demographic Analysis
  * Sheet 5: Activity Register
@@ -161,6 +213,7 @@ export const exportPillarExcelWorkbook = (
     ['Strategic Mandate / Description', sanitizeSpreadsheetCell(analytics.pillarDescription)],
     ['Data Access Scope', sanitizeSpreadsheetCell(analytics.viewerScopeLabel)],
     ['Active Filter Criteria', sanitizeSpreadsheetCell(filterSummary)],
+    ['Participant Reach Methodology', sanitizeSpreadsheetCell(analytics.demographicSummary.beneficiaryCountsNote)],
     ['Data Freshness (Latest Sync / Update)', sanitizeSpreadsheetCell(analytics.latestUpdatedTimestamp || 'Unavailable')],
     ['Report Generated (UTC)', generatedAt],
     [''],
@@ -188,11 +241,11 @@ export const exportPillarExcelWorkbook = (
       'Registered Activities in Authorized Scope',
       analytics.registeredActivitiesCount,
       analytics.isAuthorizedOfficer
-        ? 'Includes authorized Draft / Pending Review / Published records'
+        ? 'Includes authorized Draft / Pending Approval / Rejected / Published records'
         : 'Public scope shows strictly Published records only',
     ],
     [
-      'Qualifying LGAs Covered',
+      'LGAs with Published Reports',
       `${analytics.qualifyingLgasCount} / 31 (${analytics.lgaCoveragePct}%)`,
       'Denominator strictly fixed to all 31 Akwa Ibom Local Government Areas',
     ],
@@ -222,36 +275,86 @@ export const exportPillarExcelWorkbook = (
       'Sum of activity submission budget_ngn estimates',
     ],
     [
-      'Approved Budget Allocation',
+      'Reported Budget per Beneficiary (NGN)',
+      analytics.budgetAnalysis.budgetPerBeneficiary !== null
+        ? analytics.budgetAnalysis.budgetPerBeneficiary
+        : 'Not Available',
+      'Reported project budget divided by participant reach',
+    ],
+    [
+      'Approved Budget Allocation (NGN)',
       analytics.budgetAnalysis.approvedAllocation !== null
         ? analytics.budgetAnalysis.approvedAllocation
-        : 'Not available in current schema',
+        : 'Not Available',
       analytics.budgetAnalysis.financialAvailabilityNote,
     ],
     [
-      'Actual Expenditure',
+      'Actual Expenditure (NGN)',
       analytics.budgetAnalysis.actualExpenditure !== null
         ? analytics.budgetAnalysis.actualExpenditure
-        : 'Not available in current schema',
+        : 'Not Available',
       analytics.budgetAnalysis.financialAvailabilityNote,
+    ],
+    [
+      'Financial Utilization Rate (Actual / Approved)',
+      analytics.budgetAnalysis.utilizationRatePct !== null
+        ? `${analytics.budgetAnalysis.utilizationRatePct}%`
+        : 'Not Available',
+      'Computed strictly as Actual Expenditure / Approved Allocation × 100 (never against reported project estimates)',
     ],
     [
       'Official Target & Achievement Rate',
-      analytics.targetSummary.authorized
-        ? analytics.targetSummary.achievementRate !== null
-          ? `${analytics.targetSummary.achievementRate}%`
-          : 'No approved target set'
-        : 'Restricted (Requires Sign-In)',
+      formatTargetSummaryValue(analytics),
       analytics.targetSummary.message,
     ],
     [
       'Period-over-Period Trend',
       analytics.periodOverPeriodDelta
         ? `${analytics.periodOverPeriodDelta.previousPeriodLabel} (${analytics.periodOverPeriodDelta.previousBeneficiaries}) -> ${analytics.periodOverPeriodDelta.currentPeriodLabel} (${analytics.periodOverPeriodDelta.currentBeneficiaries})`
-        : 'Not available (< 2 distinct periods)',
+        : 'Not Available (< 2 distinct periods)',
       analytics.historicalTrendNote,
     ],
   ];
+
+  if (analytics.isAuthorizedOfficer && analytics.targetSummary.indicatorSummaries.length > 0) {
+    kpiRows.push(['']);
+    kpiRows.push(['PER-INDICATOR TARGET PERFORMANCE BREAKDOWN', '', '']);
+    kpiRows.push([
+      'Indicator Code',
+      'Indicator Name',
+      'Reporting Year',
+      'Unit',
+      'Metric Type',
+      'Direction',
+      'Aggregation Method',
+      'LGAs Targeted',
+      'LGAs with Actuals',
+      'Target Total',
+      'Actual Total',
+      'Achievement Rate (%)',
+    ]);
+    analytics.targetSummary.indicatorSummaries.forEach((ind) => {
+      kpiRows.push([
+        sanitizeSpreadsheetCell(ind.indicatorCode),
+        sanitizeSpreadsheetCell(ind.indicatorName),
+        ind.reportingYear,
+        sanitizeSpreadsheetCell(ind.unit || 'N/A'),
+        sanitizeSpreadsheetCell(ind.targetMetricType),
+        sanitizeSpreadsheetCell(ind.targetDirection),
+        sanitizeSpreadsheetCell(ind.aggregationMethod || 'Standard'),
+        ind.lgaCount,
+        ind.lgasWithActualCount,
+        ind.totalTargetValue !== null ? ind.totalTargetValue : 'Not additive',
+        ind.totalActualValue !== null
+          ? ind.totalActualValue
+          : ind.lgasWithActualCount === 0
+          ? 'No data'
+          : 'Not additive',
+        ind.achievementRate !== null ? `${ind.achievementRate}%` : 'Not rated',
+      ]);
+    });
+  }
+
   const wsKpi = XLSX.utils.aoa_to_sheet(kpiRows);
   XLSX.utils.book_append_sheet(workbook, wsKpi, 'KPI Indicators');
 
@@ -263,7 +366,9 @@ export const exportPillarExcelWorkbook = (
     'Senatorial District',
     'Reporting Status',
     'Published Activities',
-    ...(analytics.isAuthorizedOfficer ? ['Authorized Activities', 'Pending', 'Draft/Returned'] : []),
+    ...(analytics.isAuthorizedOfficer
+      ? ['Authorized Activities', 'Pending Approval', 'Draft', 'Rejected']
+      : []),
     'Total Beneficiaries',
     'Male',
     'Female',
@@ -273,41 +378,58 @@ export const exportPillarExcelWorkbook = (
     'Youth Share (%)',
     'Reported Budget (NGN)',
     'Budget / Beneficiary (NGN)',
-    ...(analytics.isAuthorizedOfficer ? ['Target Value', 'Achievement Rate (%)'] : []),
+    ...(analytics.isAuthorizedOfficer
+      ? ['Approved Target', 'Target Comparability', 'Achievement Rate (%)']
+      : []),
     'Latest Activity Date',
   ];
 
-  const lgaRows = analytics.all31LgaRows.map((row) => [
-    row.rankByBeneficiaries !== null ? `#${row.rankByBeneficiaries}` : 'Unranked',
-    sanitizeSpreadsheetCell(row.lgaName),
-    sanitizeSpreadsheetCell(row.headquarters),
-    sanitizeSpreadsheetCell(row.senatorialDistrict),
-    row.reportingStatus === 'reported'
-      ? 'Reported'
-      : row.reportingStatus === 'pending_only'
-      ? 'Pending/Draft Only'
-      : '0 Recorded Activity',
-    row.publishedCount,
-    ...(analytics.isAuthorizedOfficer
-      ? [row.authorizedActivityCount, row.pendingCount, row.draftCount + row.rejectedCount]
-      : []),
-    row.beneficiariesTotal,
-    row.beneficiariesMale,
-    row.beneficiariesFemale,
-    row.youthBeneficiaries,
-    row.beneficiarySharePct,
-    row.femaleSharePct,
-    row.youthSharePct,
-    row.budgetNgn,
-    row.budgetPerBeneficiary !== null ? row.budgetPerBeneficiary : 'N/A',
-    ...(analytics.isAuthorizedOfficer
-      ? [
-          row.targetValue !== null ? row.targetValue : 'No target set',
-          row.achievementRate !== null ? row.achievementRate : 'N/A',
-        ]
-      : []),
-    sanitizeSpreadsheetCell(row.latestActivityDate || 'None'),
-  ]);
+  const lgaRows = analytics.all31LgaRows.map((row) => {
+    const authTargets = (() => {
+      if (!analytics.isAuthorizedOfficer) return [];
+      if (analytics.targetSummary.status === 'load_error') {
+        return ['Request failed', 'Load error', 'Request failed'];
+      }
+      if (row.targetIndicatorCount === 0) {
+        return ['No target configured', 'No target configured', 'No target configured'];
+      }
+      if (!row.targetCompatible) {
+        return [
+          `Multi-indicator (${row.targetIndicatorCount})`,
+          sanitizeSpreadsheetCell(row.targetNonComparabilityReason || 'Non-comparable'),
+          'Non-comparable',
+        ];
+      }
+      return [
+        row.targetValue !== null ? row.targetValue : 'Not additive',
+        'Compatible',
+        row.achievementRate !== null ? row.achievementRate : 'Not rated',
+      ];
+    })();
+
+    return [
+      row.rankByBeneficiaries !== null ? `#${row.rankByBeneficiaries}` : 'Unranked',
+      sanitizeSpreadsheetCell(row.lgaName),
+      sanitizeSpreadsheetCell(row.headquarters),
+      sanitizeSpreadsheetCell(row.senatorialDistrict),
+      LGA_REPORTING_STATUS_LABELS[row.reportingStatus],
+      row.publishedCount,
+      ...(analytics.isAuthorizedOfficer
+        ? [row.authorizedActivityCount, row.pendingCount, row.draftCount, row.rejectedCount]
+        : []),
+      row.beneficiariesTotal,
+      row.beneficiariesMale,
+      row.beneficiariesFemale,
+      row.youthBeneficiaries,
+      row.beneficiarySharePct,
+      row.femaleSharePct,
+      row.youthSharePct,
+      row.budgetNgn,
+      row.budgetPerBeneficiary !== null ? row.budgetPerBeneficiary : 'Not Available',
+      ...authTargets,
+      sanitizeSpreadsheetCell(row.latestActivityDate || 'None'),
+    ];
+  });
   const wsLgas = XLSX.utils.aoa_to_sheet([lgaHeader, ...lgaRows]);
   XLSX.utils.book_append_sheet(workbook, wsLgas, '31-LGA Comparison');
 
@@ -406,22 +528,29 @@ export const exportPillarExcelWorkbook = (
       'Reported Budget per Beneficiary (NGN)',
       analytics.budgetAnalysis.budgetPerBeneficiary !== null
         ? analytics.budgetAnalysis.budgetPerBeneficiary
-        : 'Not available (zero beneficiaries)',
+        : 'Not Available',
       'Reported budget / reported participant reach',
     ],
     [
-      'Approved Budget Allocation',
+      'Approved Budget Allocation (NGN)',
       analytics.budgetAnalysis.approvedAllocation !== null
         ? analytics.budgetAnalysis.approvedAllocation
-        : 'Not available in current schema',
+        : 'Not Available',
       analytics.budgetAnalysis.financialAvailabilityNote,
     ],
     [
-      'Actual Expenditure',
+      'Actual Expenditure (NGN)',
       analytics.budgetAnalysis.actualExpenditure !== null
         ? analytics.budgetAnalysis.actualExpenditure
-        : 'Not available in current schema',
+        : 'Not Available',
       analytics.budgetAnalysis.financialAvailabilityNote,
+    ],
+    [
+      'Financial Utilization Rate (%)',
+      analytics.budgetAnalysis.utilizationRatePct !== null
+        ? `${analytics.budgetAnalysis.utilizationRatePct}%`
+        : 'Not Available',
+      'Actual Expenditure / Approved Allocation × 100',
     ],
     [''],
     ['LGA Name', 'Senatorial District', 'Reported Budget (NGN)', 'Beneficiaries', 'Budget / Beneficiary (NGN)', 'Share of Pillar Budget (%)'],
@@ -430,7 +559,7 @@ export const exportPillarExcelWorkbook = (
       sanitizeSpreadsheetCell(b.senatorialDistrict),
       b.budgetNgn,
       b.beneficiariesTotal,
-      b.costPerBeneficiary !== null ? b.costPerBeneficiary : 'N/A',
+      b.costPerBeneficiary !== null ? b.costPerBeneficiary : 'Not Available',
       b.shareOfBudgetPct,
     ]),
   ];
@@ -449,31 +578,42 @@ export const exportPillarPdfReport = async (
   filters: PillarDashboardFilters
 ): Promise<void> => {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const generatedDate = new Date().toLocaleDateString('en-NG');
+  const generatedUtc = new Date().toISOString();
+  const generatedDate = generatedUtc.split('T')[0];
   const filterMeta = buildFilterSummaryString(filters);
 
   let yPos = await drawPdfOfficialHeader(doc, {
     documentType: 'AKWA IBOM STATE HCD COUNCIL • PILLAR STATISTICAL INTELLIGENCE BRIEF',
     title: analytics.pillarName,
-    subtitle: `${analytics.qualifyingLgasCount}/31 LGAs Reporting (${analytics.lgaCoveragePct}%)  |  ${analytics.totalBeneficiaries.toLocaleString()} Participant Reach`,
+    subtitle: `${analytics.qualifyingLgasCount}/31 LGAs Published (${analytics.lgaCoveragePct}%)  |  ${analytics.totalBeneficiaries.toLocaleString()} Participant Reach`,
     rightMetaTop: analytics.pillarId.toUpperCase(),
-    rightMetaBottom: `Generated: ${generatedDate}`,
+    rightMetaBottom: `UTC: ${generatedDate}`,
     orientation: 'portrait',
   });
 
-  // Scope & Filter Disclosure
+  // Scope, Filter & Participant-Reach Methodology Disclosure
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
-  const filterLines = doc.splitTextToSize(`Scope: ${analytics.viewerScopeLabel}  |  Filters: ${filterMeta}`, 182);
+  const filterLines = doc.splitTextToSize(
+    `Scope: ${analytics.viewerScopeLabel}  |  Generated (UTC): ${generatedUtc}  |  Filters: ${filterMeta}`,
+    182
+  );
   doc.text(filterLines, 14, yPos);
-  yPos += filterLines.length * 3.8 + 3;
+  yPos += filterLines.length * 3.8 + 1.5;
+
+  const reachNoteLines = doc.splitTextToSize(
+    `Methodology: ${analytics.demographicSummary.beneficiaryCountsNote}`,
+    182
+  );
+  doc.text(reachNoteLines, 14, yPos);
+  yPos += reachNoteLines.length * 3.6 + 3;
 
   // Section 1: KPI Summary
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(14, 107, 77);
-  doc.text('1. PILLAR EXECUTIVE SCORECARD & COVERAGE', 14, yPos);
+  doc.text('1. PILLAR EXECUTIVE SCORECARD & FINANCIAL DISCLOSURE', 14, yPos);
   yPos += 3;
 
   autoTable(doc, {
@@ -482,7 +622,7 @@ export const exportPillarPdfReport = async (
     body: [
       ['Published Activities', String(analytics.publishedActivitiesCount)],
       [
-        'LGAs Covered (Qualifying Activity Reach)',
+        'LGAs Covered (Published Reports)',
         `${analytics.qualifyingLgasCount} of 31 LGAs (${analytics.lgaCoveragePct}%)`,
       ],
       [
@@ -497,33 +637,78 @@ export const exportPillarPdfReport = async (
         'Reported Budget per Beneficiary',
         analytics.budgetAnalysis.budgetPerBeneficiary !== null
           ? `NGN ${analytics.budgetAnalysis.budgetPerBeneficiary.toLocaleString()}`
-          : 'Not available (0 beneficiaries)',
+          : 'Not Available',
+      ],
+      [
+        'Approved Budget Allocation',
+        analytics.budgetAnalysis.approvedAllocation !== null
+          ? `NGN ${analytics.budgetAnalysis.approvedAllocation.toLocaleString()}`
+          : 'Not Available',
       ],
       [
         'Actual Expenditure',
         analytics.budgetAnalysis.actualExpenditure !== null
           ? `NGN ${analytics.budgetAnalysis.actualExpenditure.toLocaleString()}`
-          : 'Not available in current schema',
+          : 'Not Available',
+      ],
+      [
+        'Financial Utilization Rate (Actual / Approved)',
+        analytics.budgetAnalysis.utilizationRatePct !== null
+          ? `${analytics.budgetAnalysis.utilizationRatePct}%`
+          : 'Not Available',
       ],
       [
         'Approved Targets / Achievement Rate',
-        analytics.targetSummary.authorized
-          ? analytics.targetSummary.achievementRate !== null
-            ? `${analytics.targetSummary.achievementRate}% (${analytics.targetSummary.lgasWithTargetsCount} LGAs)`
-            : 'No approved targets configured'
-          : 'Restricted (Requires Sign-In)',
+        formatTargetSummaryValue(analytics),
       ],
     ],
     theme: 'grid',
     headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 8 },
     bodyStyles: { fontSize: 7.5, cellPadding: 2 },
-    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 68 } },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 72 } },
     margin: { left: 14, right: 14 },
   });
 
   yPos = (doc as any).lastAutoTable.finalY + 7;
 
+  // Optional Section 1B: Per-Indicator Target Breakdown for Authorized Officers
+  if (analytics.isAuthorizedOfficer && analytics.targetSummary.indicatorSummaries.length > 0) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(14, 107, 77);
+    doc.text('1B. PER-INDICATOR TARGET PERFORMANCE BREAKDOWN', 14, yPos);
+    yPos += 3;
+
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Code', 'Indicator', 'Year', 'Unit', 'Target', 'Actual', 'Rate %']],
+      body: analytics.targetSummary.indicatorSummaries.map((ind) => [
+        ind.indicatorCode,
+        ind.indicatorName,
+        String(ind.reportingYear),
+        ind.unit || '—',
+        ind.totalTargetValue !== null ? ind.totalTargetValue.toLocaleString() : 'Not additive',
+        ind.totalActualValue !== null
+          ? ind.totalActualValue.toLocaleString()
+          : ind.lgasWithActualCount === 0
+          ? 'No data'
+          : 'Not additive',
+        ind.achievementRate !== null ? `${ind.achievementRate}%` : 'Not rated',
+      ]),
+      theme: 'striped',
+      headStyles: { fillColor: [14, 107, 77], textColor: 255, fontSize: 7.2 },
+      bodyStyles: { fontSize: 6.8, cellPadding: 1.7 },
+      margin: { left: 14, right: 14 },
+    });
+
+    yPos = (doc as any).lastAutoTable.finalY + 7;
+  }
+
   // Section 2: 31-LGA Comparison
+  if (yPos > 230) {
+    doc.addPage();
+    yPos = 20;
+  }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(14, 107, 77);
@@ -532,16 +717,12 @@ export const exportPillarPdfReport = async (
 
   autoTable(doc, {
     startY: yPos,
-    head: [['Rank', 'LGA', 'District', 'Status', 'Published', 'Beneficiaries', 'Share %', 'Budget (NGN)']],
+    head: [['Rank', 'LGA', 'District', 'Reporting Status', 'Published', 'Beneficiaries', 'Share %', 'Budget (NGN)']],
     body: analytics.all31LgaRows.map((row) => [
       row.rankByBeneficiaries !== null ? `#${row.rankByBeneficiaries}` : '—',
       row.lgaName,
       row.senatorialDistrict.split(' ')[0],
-      row.reportingStatus === 'reported'
-        ? 'Reported'
-        : row.reportingStatus === 'pending_only'
-        ? 'Pending'
-        : '0 Activity',
+      LGA_REPORTING_STATUS_LABELS[row.reportingStatus],
       String(row.publishedCount),
       row.beneficiariesTotal.toLocaleString(),
       `${row.beneficiarySharePct}%`,
@@ -585,6 +766,5 @@ export const exportPillarPdfReport = async (
     `AKS-HCD Pillar Intelligence Report • ${analytics.pillarName}`
   );
 
-  const dateStr = new Date().toISOString().split('T')[0];
-  doc.save(`AKS_HCD_Pillar_${analytics.pillarId}_Report_${dateStr}.pdf`);
+  doc.save(`AKS_HCD_Pillar_${analytics.pillarId}_Report_${generatedDate}.pdf`);
 };
