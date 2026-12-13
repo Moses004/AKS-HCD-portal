@@ -205,7 +205,7 @@ export const exportPillarExcelWorkbook = (
   // SHEET 1: Pillar Summary
   const summaryRows: Array<Array<string | number>> = [
     ['AKWA IBOM STATE GOVERNMENT — HUMAN CAPITAL DEVELOPMENT (ARISE AGENDA)'],
-    [`OFFICIAL PILLAR STATISTICAL INTELLIGENCE REPORT — ${analytics.pillarName.toUpperCase()}`],
+    [sanitizeSpreadsheetCell(`OFFICIAL PILLAR STATISTICAL INTELLIGENCE REPORT — ${analytics.pillarName.toUpperCase()}`)],
     [''],
     ['PILLAR PROFILE & GOVERNANCE SCOPE', 'Value'],
     ['Canonical Pillar Code', sanitizeSpreadsheetCell(analytics.pillarId)],
@@ -252,7 +252,7 @@ export const exportPillarExcelWorkbook = (
     [
       'Reported Beneficiaries (Participant Reach)',
       analytics.totalBeneficiaries,
-      analytics.demographicSummary.beneficiaryCountsNote,
+      sanitizeSpreadsheetCell(analytics.demographicSummary.beneficiaryCountsNote),
     ],
     [
       'Male Beneficiaries',
@@ -286,14 +286,14 @@ export const exportPillarExcelWorkbook = (
       analytics.budgetAnalysis.approvedAllocation !== null
         ? analytics.budgetAnalysis.approvedAllocation
         : 'Not Available',
-      analytics.budgetAnalysis.financialAvailabilityNote,
+      sanitizeSpreadsheetCell(analytics.budgetAnalysis.financialAvailabilityNote),
     ],
     [
       'Actual Expenditure (NGN)',
       analytics.budgetAnalysis.actualExpenditure !== null
         ? analytics.budgetAnalysis.actualExpenditure
         : 'Not Available',
-      analytics.budgetAnalysis.financialAvailabilityNote,
+      sanitizeSpreadsheetCell(analytics.budgetAnalysis.financialAvailabilityNote),
     ],
     [
       'Financial Utilization Rate (Actual / Approved)',
@@ -304,15 +304,17 @@ export const exportPillarExcelWorkbook = (
     ],
     [
       'Official Target & Achievement Rate',
-      formatTargetSummaryValue(analytics),
-      analytics.targetSummary.message,
+      sanitizeSpreadsheetCell(formatTargetSummaryValue(analytics)),
+      sanitizeSpreadsheetCell(analytics.targetSummary.message),
     ],
     [
       'Period-over-Period Trend',
       analytics.periodOverPeriodDelta
-        ? `${analytics.periodOverPeriodDelta.previousPeriodLabel} (${analytics.periodOverPeriodDelta.previousBeneficiaries}) -> ${analytics.periodOverPeriodDelta.currentPeriodLabel} (${analytics.periodOverPeriodDelta.currentBeneficiaries})`
+        ? sanitizeSpreadsheetCell(
+            `${analytics.periodOverPeriodDelta.previousPeriodLabel} (${analytics.periodOverPeriodDelta.previousBeneficiaries}) -> ${analytics.periodOverPeriodDelta.currentPeriodLabel} (${analytics.periodOverPeriodDelta.currentBeneficiaries})`
+          )
         : 'Not Available (< 2 distinct periods)',
-      analytics.historicalTrendNote,
+      sanitizeSpreadsheetCell(analytics.historicalTrendNote),
     ],
   ];
 

@@ -36,21 +36,27 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
 }) => {
   const [overviewItems, setOverviewItems] = useState<HCDActivityReportingOverview[]>([]);
   const [isLoadingOverview, setIsLoadingOverview] = useState(false);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
   const [overviewLevel, setOverviewLevel] = useState<'all' | 'lga' | 'state'>('all');
   const [overviewSearch, setOverviewSearch] = useState('');
 
   // Fetch consolidated overview view
   const loadOverview = async () => {
     setIsLoadingOverview(true);
+    setOverviewError(null);
     try {
       const res = await stateActivitiesService.fetchConsolidatedOverview({
         reportingLevel: overviewLevel,
       });
       if (res.success) {
         setOverviewItems(res.data);
+      } else {
+        setOverviewItems([]);
+        setOverviewError(res.error || 'Failed to load consolidated reporting overview.');
       }
-    } catch (err) {
-      console.warn('Failed to load consolidated overview:', err);
+    } catch (err: any) {
+      setOverviewItems([]);
+      setOverviewError(err?.message || 'Failed to load consolidated reporting overview.');
     } finally {
       setIsLoadingOverview(false);
     }
@@ -64,37 +70,31 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
   const activitiesMap = new Map(activities.map((a) => [a.id, a]));
 
   // Export handlers
-  const handleExportActivitiesCsv = () => {
-    const csv = stateActivitiesService.exportStateActivitiesCsv(activities);
+  const triggerCsvDownload = (csv: string, fileName: string) => {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `state-hcd-activities-register-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = fileName;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleExportActivitiesCsv = () => {
+    const csv = stateActivitiesService.exportStateActivitiesCsv(activities);
+    triggerCsvDownload(csv, `state-hcd-activities-register-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   const handleExportActionItemsCsv = () => {
     const csv = stateActivitiesService.exportActionItemsCsv(actionItems, activitiesMap);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `state-hcd-action-commitments-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerCsvDownload(csv, `state-hcd-action-commitments-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   const handleExportConsolidatedCsv = () => {
     const csv = stateActivitiesService.exportConsolidatedOverviewCsv(overviewItems);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `aks-hcd-consolidated-reporting-overview-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerCsvDownload(csv, `aks-hcd-consolidated-reporting-overview-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   const handlePrintBriefing = () => {
@@ -304,6 +304,19 @@ export const ReportsExportsTab: React.FC<ReportsExportsTabProps> = ({
             />
           </div>
         </div>
+
+        {overviewError && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-2">
+            <span>{overviewError}</span>
+            <button
+              type="button"
+              onClick={loadOverview}
+              className="font-bold underline shrink-0 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Overview Table */}
         <div className="overflow-x-auto rounded-xl border border-slate-200">
