@@ -86,6 +86,8 @@ export const StateActivitiesWorkspace: React.FC<StateActivitiesWorkspaceProps> =
 
       if (actItemRes.success) {
         setActionItems(actItemRes.data);
+      } else {
+        setError((current) => current || actItemRes.error || 'Failed to fetch state action items.');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred loading state activities.');
