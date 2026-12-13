@@ -487,7 +487,7 @@ export interface StateHCDActivity {
   submission_notes?: string | null;
   rejection_reason?: string | null;
   evidence_files: StateEvidenceFile[];
-  created_by?: string | null;
+  created_by: string;
   updated_by?: string | null;
   reviewed_by?: string | null;
   reviewed_at?: string | null;
@@ -516,11 +516,11 @@ export interface StateHCDActivityActionItem {
   status: ActionItemStatus;
   completion_notes?: string | null;
   completed_at?: string | null;
-  created_by?: string | null;
+  created_by: string;
   updated_by?: string | null;
   created_at?: string;
   updated_at?: string;
-  // Join enrichment fields for display
+  // Join enrichment fields for display;
   parent_activity_title?: string;
   parent_activity_code?: string;
 }
