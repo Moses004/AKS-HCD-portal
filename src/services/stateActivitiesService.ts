@@ -70,6 +70,14 @@ export const escapeCsvRow = (cells: (string | number | null | undefined)[]): str
     .join(',');
 };
 
+const isAuthorizedStateAdmin = (userSession?: UserSession): userSession is UserSession =>
+  Boolean(
+    userSession?.isAuthenticated &&
+      userSession.isPrivileged &&
+      userSession.role === 'state_admin' &&
+      userSession.id
+  );
+
 class StateActivitiesService {
   /**
    * Fetch state-level activities with optional filters
@@ -194,6 +202,9 @@ class StateActivitiesService {
     data?: StateHCDActivity;
     error?: string;
   }> {
+    if (!isAuthorizedStateAdmin(userSession)) {
+      return { success: false, error: 'Only an approved, active State Executive can save state-level activities.' };
+    }
     const client = getSupabaseClient();
     if (!client) return { success: false, error: 'Database client unavailable' };
 
@@ -235,8 +246,8 @@ class StateActivitiesService {
           status: activity.status || 'draft',
           submission_notes: activity.submission_notes || null,
           evidence_files: evidenceFiles,
-          created_by: userSession?.id || null,
-          updated_by: userSession?.id || null,
+          created_by: userSession.id,
+          updated_by: userSession.id,
           created_at: now,
           updated_at: now,
         };
@@ -256,7 +267,7 @@ class StateActivitiesService {
       } else {
         // Update existing record
         const updatePayload: Record<string, any> = {
-          updated_by: userSession?.id || null,
+          updated_by: userSession.id,
           updated_at: now,
         };
 
@@ -307,6 +318,9 @@ class StateActivitiesService {
     submissionNotes?: string,
     userSession?: UserSession
   ): Promise<{ success: boolean; data?: StateHCDActivity; error?: string }> {
+    if (!isAuthorizedStateAdmin(userSession)) {
+      return { success: false, error: 'Only an approved, active State Executive can submit state-level activities.' };
+    }
     const client = getSupabaseClient();
     if (!client) return { success: false, error: 'Database client unavailable' };
 
@@ -316,7 +330,7 @@ class StateActivitiesService {
         .update({
           status: 'pending_approval',
           submission_notes: submissionNotes || null,
-          updated_by: userSession?.id || null,
+          updated_by: userSession.id,
           updated_at: new Date().toISOString(),
         })
         .eq('id', activityId)
@@ -339,12 +353,15 @@ class StateActivitiesService {
     rejectionReason?: string;
     userSession?: UserSession;
   }): Promise<{ success: boolean; data?: StateHCDActivity; error?: string }> {
+    if (!isAuthorizedStateAdmin(params.userSession)) {
+      return { success: false, error: 'Only an approved, active State Executive can review state-level activities.' };
+    }
     const client = getSupabaseClient();
     if (!client) return { success: false, error: 'Database client unavailable' };
 
     try {
       const now = new Date().toISOString();
-      const reviewerId = params.userSession?.id || null;
+      const reviewerId = params.userSession.id;
 
       if (params.decision === 'publish') {
         const { data, error } = await client
@@ -597,6 +614,9 @@ class StateActivitiesService {
     data?: StateHCDActivityActionItem;
     error?: string;
   }> {
+    if (!isAuthorizedStateAdmin(userSession)) {
+      return { success: false, error: 'Only an approved, active State Executive can manage state-level action items.' };
+    }
     const client = getSupabaseClient();
     if (!client) return { success: false, error: 'Database client unavailable' };
 
@@ -617,8 +637,8 @@ class StateActivitiesService {
           status: item.status || 'open',
           completion_notes: item.completion_notes || null,
           completed_at: item.status === 'completed' ? now : null,
-          created_by: userSession?.id || null,
-          updated_by: userSession?.id || null,
+          created_by: userSession.id,
+          updated_by: userSession.id,
           created_at: now,
           updated_at: now,
         };
@@ -633,7 +653,7 @@ class StateActivitiesService {
         return { success: true, data: data as StateHCDActivityActionItem };
       } else {
         const updatePayload: Record<string, any> = {
-          updated_by: userSession?.id || null,
+          updated_by: userSession.id,
           updated_at: now,
         };
 
