@@ -516,7 +516,7 @@ export interface StateHCDActivityActionItem {
   status: ActionItemStatus;
   completion_notes?: string | null;
   completed_at?: string | null;
-  created_by: string;
+  created_by?: string | null;
   updated_by?: string | null;
   created_at?: string;
   updated_at?: string;
