@@ -109,6 +109,7 @@ async function runStateActivitiesSuite() {
     decisions_resolutions: 'Approved standard mandate',
     status: 'published',
     evidence_files: [],
+    created_by: '00000000-0000-4000-8000-000000000001',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
