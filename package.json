@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview",
+    "start": "node server.mjs",
+    "preview": "vite preview --host=0.0.0.0",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test:unit": "tsx scripts/test_unit.ts",
@@ -32,7 +33,9 @@
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "recharts": "^3.10.1",
+    "tailwindcss": "^4.3.3",
     "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -41,9 +44,7 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.0",
-    "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "vite-plugin-pwa": "^2.0.0"
+    "typescript": "^7.0.2"
   }
 }
