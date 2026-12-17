@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { ALL_31_LGAS, PILLARS } from '../../data/lgas';
+import { ALL_31_LGAS, PILLARS, getLgaById } from '../../data/lgas';
 import { HCDActivity } from '../../types';
 import { ExecutiveTrendCharts } from './ExecutiveTrendCharts';
 import { ExecutiveLgaComparisonChart } from './ExecutiveLgaComparisonChart';
@@ -72,6 +72,8 @@ interface ExecutivePanelProps {
   onViewActivity: (activity: HCDActivity) => void;
   onOpenRoleSwitcher: () => void;
   initialTab?: 'trends' | 'barchart' | 'quarterly-kpi' | 'queue' | 'published' | 'comparative' | 'ptr' | 'targets' | 'hcd-settings' | 'state-activities' | 'audit';
+  selectedLgaFilter?: string | null;
+  onChangeSelectedLgaFilter?: (lgaId: string | null) => void;
 }
 
 export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
@@ -79,6 +81,8 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
   onViewActivity,
   onOpenRoleSwitcher,
   initialTab = 'trends',
+  selectedLgaFilter = null,
+  onChangeSelectedLgaFilter,
 }) => {
   const { currentUser } = useAuth();
   const {
@@ -225,9 +229,32 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
   const isSuperAdmin = currentUser.role === 'state_admin';
 
-  // Queue of activities awaiting approval
-  const pendingQueue = activities.filter((a) => a.status === 'PENDING_APPROVAL');
-  const publishedActivities = activities.filter((a) => a.status === 'PUBLISHED');
+  const selectedLgaObj = useMemo(
+    () => (selectedLgaFilter ? getLgaById(selectedLgaFilter) || null : null),
+    [selectedLgaFilter]
+  );
+
+  const scopedActivities = useMemo(
+    () =>
+      selectedLgaFilter
+        ? activities.filter((a) => a.lgaId.toLowerCase() === selectedLgaFilter.toLowerCase())
+        : activities,
+    [activities, selectedLgaFilter]
+  );
+
+  useEffect(() => {
+    setSelectedPendingIds([]);
+  }, [selectedLgaFilter]);
+
+  // Queue of activities awaiting approval (scoped to header LGA filter when active)
+  const pendingQueue = useMemo(
+    () => scopedActivities.filter((a) => a.status === 'PENDING_APPROVAL'),
+    [scopedActivities]
+  );
+  const publishedActivities = useMemo(
+    () => scopedActivities.filter((a) => a.status === 'PUBLISHED'),
+    [scopedActivities]
+  );
 
   // Strictly empirical 31-LGA comparative matrix: derived 100% from actual database rows
   const rankedLgas = useMemo(() => {
@@ -275,6 +302,9 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
 
   const filteredRankedLgas = useMemo(() => {
     return rankedLgas.filter((item) => {
+      if (selectedLgaFilter && item.id.toLowerCase() !== selectedLgaFilter.toLowerCase()) {
+        return false;
+      }
       if (comparativeFilter === 'reporting' && !item.hasData) return false;
       if (comparativeFilter === 'pending' && item.hasData) return false;
       if (comparativeSearch.trim()) {
@@ -286,7 +316,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       }
       return true;
     });
-  }, [rankedLgas, comparativeFilter, comparativeSearch]);
+  }, [rankedLgas, selectedLgaFilter, comparativeFilter, comparativeSearch]);
 
   const reportingLgaCount = useMemo(() => {
     return rankedLgas.filter((item) => item.hasData).length;
@@ -429,7 +459,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       'Completion Date',
     ];
 
-    const rows = activities.map((a) =>
+    const rows = scopedActivities.map((a) =>
       escapeCsvRow([
         a.id,
         a.lgaName,
@@ -455,7 +485,8 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `AKS_HCD_State_Wide_Dataset_${new Date().toISOString().split('T')[0]}.csv`);
+    const scopeSlug = selectedLgaObj ? selectedLgaObj.id : 'State_Wide';
+    link.setAttribute('download', `AKS_HCD_${scopeSlug}_Dataset_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -463,7 +494,10 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
   };
 
   const handleExportPdfMatrix = async () => {
-    await exportExecutiveMatrixPdfReport(activities, 'State-Wide 31 Local Government Areas');
+    await exportExecutiveMatrixPdfReport(
+      scopedActivities,
+      selectedLgaObj ? `${selectedLgaObj.name} Local Government Area` : 'State-Wide 31 Local Government Areas'
+    );
   };
 
   const activeTabDisplayLabel: Record<typeof activeTab, string> = {
@@ -481,7 +515,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
   };
 
   const printBriefMetrics = useMemo(() => {
-    const published = activities.filter((a) => a.status === 'PUBLISHED');
+    const published = scopedActivities.filter((a) => a.status === 'PUBLISHED');
     const totalBen = published.reduce((sum, a) => sum + (a.beneficiariesTotal || 0), 0);
     const totalBudgetM = (
       published.reduce((sum, a) => sum + (a.budgetNgn || 0), 0) / 1_000_000
@@ -493,7 +527,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       totalBudgetM,
       reportingLgas,
     };
-  }, [activities]);
+  }, [scopedActivities]);
 
   const handlePrintDashboard = useCallback(async () => {
     if (isPreparingPrint) return;
@@ -571,7 +605,8 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
               Executive Briefing — {activeTabDisplayLabel[activeTab]}
             </h1>
             <div className="text-[8.5pt] text-slate-600 mt-1 font-mono tabular-nums">
-              Verified Beneficiaries: {printBriefMetrics.totalBeneficiaries.toLocaleString()} · Published Projects: {printBriefMetrics.publishedCount} · Active Councils: {printBriefMetrics.reportingLgas}/31 LGAs · Capital: ₦{printBriefMetrics.totalBudgetM}M
+              {selectedLgaObj ? `Scope: ${selectedLgaObj.name} LGA · ` : ''}
+              Verified Beneficiaries: {printBriefMetrics.totalBeneficiaries.toLocaleString()} · Published Projects: {printBriefMetrics.publishedCount} · Active Councils: {printBriefMetrics.reportingLgas}/{selectedLgaObj ? '1' : '31'} LGAs · Capital: ₦{printBriefMetrics.totalBudgetM}M
             </div>
           </div>
         </div>
@@ -1107,19 +1142,46 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
         </div>
       </div>
 
+      {/* ACTIVE HEADER LGA SCOPE BANNER */}
+      {selectedLgaObj && (
+        <div className="no-print bg-emerald-50/90 border border-[#0E6B4D]/25 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-emerald-950">
+            <MapPin className="w-4 h-4 text-[#0E6B4D] shrink-0" />
+            <span>
+              <strong>Active LGA Filter:</strong> {selectedLgaObj.name} LGA ({selectedLgaObj.senatorialDistrict}) ·{' '}
+              <span className="font-mono tabular-nums font-semibold">
+                {publishedActivities.length} published · {pendingQueue.length} pending
+              </span>
+            </span>
+          </div>
+          {onChangeSelectedLgaFilter && (
+            <button
+              type="button"
+              onClick={() => onChangeSelectedLgaFilter(null)}
+              className="px-3 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-[#0E6B4D]/30 text-[#0E6B4D] font-bold transition-colors cursor-pointer"
+            >
+              Show All 31 LGAs
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ROW OF SUMMARY CARDS ABOVE THE CHARTS */}
       {(activeTab === 'trends' || activeTab === 'barchart') && (
-        <ExecutiveSummaryCards activities={activities} />
+        <ExecutiveSummaryCards activities={scopedActivities} />
       )}
 
       {/* TAB 0: TREND ANALYSIS & YEAR-OVER-YEAR PROGRESS (RECHARTS) */}
       {activeTab === 'trends' && (
-        <ExecutiveTrendCharts activities={activities} />
+        <ExecutiveTrendCharts activities={scopedActivities} />
       )}
 
       {/* TAB 0.5: 31-LGA SIDE-BY-SIDE BAR CHART COMPARISON (RECHARTS) */}
       {activeTab === 'barchart' && (
-        <ExecutiveLgaComparisonChart activities={activities} />
+        <ExecutiveLgaComparisonChart
+          activities={activities}
+          selectedLgaId={selectedLgaFilter}
+        />
       )}
 
       {/* TAB 1: PENDING APPROVAL QUEUE */}
@@ -1947,7 +2009,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       {/* SUB-PANEL: HCD SETTINGS INITIATIVE DASHBOARD */}
       {activeTab === 'hcd-settings' && (
         <div className="space-y-4">
-          <HcdSettingsDashboard />
+          <HcdSettingsDashboard defaultLgaId={selectedLgaFilter ?? 'all'} />
         </div>
       )}
 
@@ -1955,7 +2017,7 @@ export const ExecutivePanel: React.FC<ExecutivePanelProps> = ({
       {activeTab === 'quarterly-kpi' && (
         <div className="space-y-4">
           <QuarterlyMilestoneKpiTracker
-            activities={activities}
+            activities={scopedActivities}
             onViewActivity={onViewActivity}
             onNavigateToTargets={() => setActiveTab('targets')}
           />

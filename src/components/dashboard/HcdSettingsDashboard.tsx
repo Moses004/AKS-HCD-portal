@@ -58,6 +58,17 @@ export const HcdSettingsDashboard: React.FC<HcdSettingsDashboardProps> = ({
     if (isLgaAdmin && assignedLgaId) return assignedLgaId;
     return defaultLgaId || 'all';
   });
+
+  useEffect(() => {
+    if (isLgaAdmin && assignedLgaId) {
+      setSelectedLgaId(assignedLgaId);
+      return;
+    }
+    if (defaultLgaId !== undefined) {
+      setSelectedLgaId(defaultLgaId || 'all');
+    }
+  }, [defaultLgaId, isLgaAdmin, assignedLgaId]);
+
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedQuarter, setSelectedQuarter] = useState<string>('all');
   const [selectedSettingFilter, setSelectedSettingFilter] = useState<string>('all');

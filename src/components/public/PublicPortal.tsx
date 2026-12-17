@@ -294,6 +294,18 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
     persistedFilters?.districtFilter ?? 'all'
   );
 
+  // Sync external Header / App persisted filter changes without forcing map scroll
+  useEffect(() => {
+    if (!persistedFilters) return;
+    if (persistedFilters.selectedLgaId !== selectedLgaId) {
+      setSelectedLgaId(persistedFilters.selectedLgaId);
+      setHeroSlideIdx(0);
+    }
+    if (persistedFilters.districtFilter !== districtFilter) {
+      setDistrictFilter(persistedFilters.districtFilter);
+    }
+  }, [persistedFilters?.selectedLgaId, persistedFilters?.districtFilter]);
+
   useEffect(() => {
     onPersistedFiltersChange?.({
       selectedPillar,
@@ -390,19 +402,27 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
     return activities.filter((a) => a.status === 'PUBLISHED');
   }, [activities]);
 
+  // Instant LGA-scoped published activities for all Public Portal KPIs, charts, spotlight, and pillars
+  const lgaScopedActivities = useMemo(() => {
+    if (!selectedLgaId) return publishedActivities;
+    return publishedActivities.filter(
+      (a) => a.lgaId.toLowerCase() === selectedLgaId.toLowerCase()
+    );
+  }, [publishedActivities, selectedLgaId]);
+
   // Dynamic background reel cycling through all verified project dossier photos & videos
   const heroBackdropReel = useHeroDossierReel({
-    publishedActivities,
+    publishedActivities: lgaScopedActivities,
     publishedStateActivities,
     curatedFallbacks: HERO_CURATED_FALLBACKS,
   });
 
   // Featured Spotlight items for the Living Hero Carousel
   const spotlightActivities = useMemo(() => {
-    return [...publishedActivities]
+    return [...lgaScopedActivities]
       .sort((a, b) => (b.beneficiariesTotal || 0) - (a.beneficiariesTotal || 0))
       .slice(0, 6);
-  }, [publishedActivities]);
+  }, [lgaScopedActivities]);
 
   // Auto-cycle hero spotlight when not paused and reduced motion is off
   useEffect(() => {
@@ -418,21 +438,21 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       ? spotlightActivities[heroSlideIdx % spotlightActivities.length]
       : null;
 
-  // Aggregate Key Counters
+  // Aggregate Key Counters (instantaneously scoped to selected LGA when filtered)
   const totalBeneficiaries = useMemo(
-    () => publishedActivities.reduce((acc, a) => acc + (a.beneficiariesTotal || 0), 0),
-    [publishedActivities]
+    () => lgaScopedActivities.reduce((acc, a) => acc + (a.beneficiariesTotal || 0), 0),
+    [lgaScopedActivities]
   );
 
   const totalBudget = useMemo(
-    () => publishedActivities.reduce((acc, a) => acc + (a.budgetNgn || 0), 0),
-    [publishedActivities]
+    () => lgaScopedActivities.reduce((acc, a) => acc + (a.budgetNgn || 0), 0),
+    [lgaScopedActivities]
   );
 
   const activeLgasCount = useMemo(() => {
-    const set = new Set(publishedActivities.map((a) => a.lgaId));
+    const set = new Set(lgaScopedActivities.map((a) => a.lgaId));
     return set.size;
-  }, [publishedActivities]);
+  }, [lgaScopedActivities]);
 
   // Senatorial District live comparison dataset
   const districtAnalytics = useMemo(() => {
@@ -469,7 +489,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       },
     ];
 
-    publishedActivities.forEach((act) => {
+    lgaScopedActivities.forEach((act) => {
       const lga = getLgaById(act.lgaId);
       const dist = lga?.senatorialDistrict || '';
       const target = dist.includes('North-East')
@@ -496,14 +516,14 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
           ? Number((b.budgetNgn / 1_000_000).toFixed(2))
           : b.projects,
     }));
-  }, [publishedActivities, districtChartMetric]);
+  }, [lgaScopedActivities, districtChartMetric]);
 
   // Active Spotlight Pillar Analytics
   const activeSpotlightPillar = useMemo(() => {
     const pObj = pillars.find((p) => p.pillar_code === spotlightPillarCode) || pillars[0];
     if (!pObj) return null;
 
-    const pActs = publishedActivities.filter((a) => a.pillar === pObj.pillar_code);
+    const pActs = lgaScopedActivities.filter((a) => a.pillar === pObj.pillar_code);
     const totalBen = pActs.reduce((acc, a) => acc + (a.beneficiariesTotal || 0), 0);
     const maleBen = pActs.reduce((acc, a) => acc + (a.beneficiariesMale || 0), 0);
     const femaleBen = pActs.reduce((acc, a) => acc + (a.beneficiariesFemale || 0), 0);
@@ -530,7 +550,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
       councilsCount: lgaSet.size,
       topLgas,
     };
-  }, [pillars, spotlightPillarCode, publishedActivities]);
+  }, [pillars, spotlightPillarCode, lgaScopedActivities]);
 
   // Filtered LGA Activities
   const filteredActivities = useMemo(() => {
@@ -587,10 +607,10 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
   };
 
   const marqueeItems = useMemo(() => {
-    if (publishedActivities.length === 0) return [];
-    const base = publishedActivities.slice(0, 10);
+    if (lgaScopedActivities.length === 0) return [];
+    const base = lgaScopedActivities.slice(0, 10);
     return [...base, ...base];
-  }, [publishedActivities]);
+  }, [lgaScopedActivities]);
 
   const hasActiveFilters =
     Boolean(selectedLgaId) || selectedPillar !== 'all' || districtFilter !== 'all' || Boolean(searchQuery);
@@ -852,11 +872,54 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
           2. ROLLING SPRING KPI STRIP + IMPACT PULSE + GRASSROOTS MARQUEE
           ===================================================================== */}
       <section className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg mt-4 sm:-mt-6 lg:-mt-8 relative z-20 space-y-4">
+        {selectedLgaObj && (
+          <div className="no-print px-4 py-2.5 rounded-xl bg-white border border-[#0E6B4D]/35 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-700 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-[#0E6B4D] shrink-0" />
+              <span className="font-bold text-[#093326]">
+                Active LGA Scope: {selectedLgaObj.name} LGA
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="text-slate-500">{selectedLgaObj.senatorialDistrict}</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="font-mono tabular-nums text-[#0E6B4D] font-semibold">
+                {lgaScopedActivities.length} {lgaScopedActivities.length === 1 ? 'project' : 'projects'}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollToSection('map-section')}
+                className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-[#F2F6F3] text-slate-700 font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Inspect Map
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPortalScope('lga');
+                  scrollToSection('registry-section');
+                }}
+                className="px-2.5 py-1 rounded-lg border border-[#E3E6DF] bg-[#FAF9F5] hover:bg-[#F2F6F3] text-slate-700 font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                View Dossiers
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLgaId(null)}
+                className="px-2.5 py-1 rounded-lg bg-[#0E6B4D] hover:bg-[#09523A] text-white font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                All 31 LGAs
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="relative bg-white rounded-2xl shadow-lg shadow-[#093326]/8 border border-[#E3E6DF] overflow-hidden">
           {/* Grassroots HCD Heartbeat Bar */}
           <ImpactPulse
             variant="bar"
-            projectCount={publishedActivities.length}
+            projectCount={lgaScopedActivities.length}
             activeLgasCount={activeLgasCount}
             beneficiariesTotal={totalBeneficiaries}
             className="hidden!"
@@ -880,7 +943,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 Published Grassroots Projects
               </span>
               <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-950 font-mono tabular-nums break-words">
-                <AnimatedCounter value={publishedActivities.length} />
+                <AnimatedCounter value={lgaScopedActivities.length} />
               </div>
               <p className="text-[11px] sm:text-xs text-slate-500">
                 Cabinet approved & EXIF verified
@@ -889,13 +952,16 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
 
             <div className="space-y-1 lg:px-6 min-w-0">
               <span className="text-xs font-semibold text-slate-500 block">
-                Active Local Governments
+                {selectedLgaObj ? 'Filtered LGA Scope' : 'Active Local Governments'}
               </span>
               <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-950 font-mono tabular-nums break-words">
-                <AnimatedCounter value={activeLgasCount} suffix=" / 31" />
+                <AnimatedCounter
+                  value={activeLgasCount}
+                  suffix={selectedLgaObj ? ' / 1 Selected' : ' / 31'}
+                />
               </div>
               <p className="text-[11px] sm:text-xs text-emerald-800 font-medium">
-                Across 3 Senatorial Districts
+                {selectedLgaObj ? selectedLgaObj.name : 'Across 3 Senatorial Districts'}
               </p>
             </div>
 
@@ -1009,7 +1075,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
             <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 h-full">
               {pillars.map((p, index) => {
                 const isSpotlight = activeSpotlightPillar?.pillar.pillar_code === p.pillar_code;
-                const pActs = publishedActivities.filter((a) => a.pillar === p.pillar_code);
+                const pActs = lgaScopedActivities.filter((a) => a.pillar === p.pillar_code);
                 const pBen = pActs.reduce((acc, a) => acc + (a.beneficiariesTotal || 0), 0);
                 const color = PILLARS[p.pillar_code]?.color || '#0E6B4D';
 
@@ -1436,7 +1502,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
               }
             >
               <LivelihoodImpactFlow
-                publishedActivities={publishedActivities}
+                publishedActivities={lgaScopedActivities}
                 onSelectPillarFilter={(pillarCode) => {
                   setSelectedPillar(pillarCode);
                   setPortalScope('lga');
@@ -1741,7 +1807,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
                 )}
                 <Building2 className="w-3.5 h-3.5 relative z-10 shrink-0" />
                 <span className="relative z-10">
-                  31-LGA Community Projects ({publishedActivities.length})
+                  31-LGA Community Projects ({lgaScopedActivities.length})
                 </span>
               </button>
 
@@ -2349,10 +2415,14 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
           <HistoricalImpactTrendOverlay
             isOpen={isTrendOverlayOpen}
             onClose={() => setIsTrendOverlayOpen(false)}
-            activities={publishedActivities}
+            activities={lgaScopedActivities}
             initialMetric={trendOverlayMetric}
             allowAllStatuses={false}
-            scopeTitle="Akwa Ibom Public Transparency Portal · 31 LGAs"
+            scopeTitle={
+              selectedLgaObj
+                ? `${selectedLgaObj.name} LGA · Akwa Ibom Transparency Portal`
+                : 'Akwa Ibom Public Transparency Portal · 31 LGAs'
+            }
           />
         )}
       </Suspense>

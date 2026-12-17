@@ -38,6 +38,10 @@ import {
 import { buildPillarCsvContent } from '../src/services/pillarReportExportService';
 import { sanitizeSpreadsheetCell } from '../src/services/lgaReportExportService';
 import {
+  buildLgaQuickFilterOptions,
+  filterLgaQuickFilterOptions,
+} from '../src/components/common/HeaderLgaQuickFilter';
+import {
   STATE_CATEGORY_LABELS,
   STATE_STATUS_LABELS,
   ACTION_ITEM_STATUS_LABELS,
@@ -823,5 +827,35 @@ assert.equal(sanitizeSpreadsheetCell('-CMD|calc'), "'-CMD|calc");
 assert.equal(sanitizeSpreadsheetCell('\t=1+1'), "'=1+1");
 assert.equal(sanitizeSpreadsheetCell(-1500), -1500);
 assert.equal(sanitizeSpreadsheetCell('Uyo LGA'), 'Uyo LGA');
+
+// 13. Header 31-LGA Quick-Filter Options, Senatorial Partitioning & Search Filtering
+const publicQuickOptions = buildLgaQuickFilterOptions(syntheticActivities, false);
+assert.equal(publicQuickOptions.length, 31, 'Header quick-filter must list all 31 LGAs');
+assert.equal(publicQuickOptions[0].lga.name, 'Abak', 'Options must be sorted alphabetically starting with Abak');
+assert.equal(publicQuickOptions[30].lga.name, 'Uyo', 'Options must end alphabetically with Uyo');
+
+const uyoQuickPublic = publicQuickOptions.find((o) => o.lga.id === 'uyo')!;
+assert.equal(uyoQuickPublic.activityCount, 2, 'Uyo has 2 published synthetic activities');
+assert.equal(uyoQuickPublic.beneficiariesTotal, 1900, 'Uyo published beneficiaries must sum to 1900');
+
+const eketQuickPublic = publicQuickOptions.find((o) => o.lga.id === 'eket')!;
+assert.equal(eketQuickPublic.activityCount, 0, 'Public quick-filter must exclude Eket PENDING_APPROVAL activity');
+
+const privilegedQuickOptions = buildLgaQuickFilterOptions(syntheticActivities, true);
+const eketQuickPrivileged = privilegedQuickOptions.find((o) => o.lga.id === 'eket')!;
+assert.equal(eketQuickPrivileged.activityCount, 1, 'Privileged quick-filter includes Eket PENDING_APPROVAL activity');
+assert.equal(eketQuickPrivileged.beneficiariesTotal, 500);
+
+const neCount = filterLgaQuickFilterOptions(publicQuickOptions, '', 'north-east').length;
+const nwCount = filterLgaQuickFilterOptions(publicQuickOptions, '', 'north-west').length;
+const southCount = filterLgaQuickFilterOptions(publicQuickOptions, '', 'south').length;
+assert.equal(neCount + nwCount + southCount, 31, 'Three senatorial districts must partition all 31 LGAs cleanly');
+
+const ikotMatches = filterLgaQuickFilterOptions(publicQuickOptions, 'ikot', 'all');
+assert.ok(ikotMatches.some((o) => o.lga.id === 'ikot-ekpene'));
+assert.ok(ikotMatches.some((o) => o.lga.id === 'ikot-abasi'));
+
+const districtSearchMatches = filterLgaQuickFilterOptions(publicQuickOptions, 'Eket South', 'south');
+assert.equal(districtSearchMatches.length, southCount, 'Searching by short district label must match all LGAs in that district');
 
 console.log('All offline unit tests passed.');

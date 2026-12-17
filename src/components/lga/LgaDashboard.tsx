@@ -35,12 +35,15 @@ interface LgaDashboardProps {
   onOpenCreateWizard: () => void;
   onOpenRoleSwitcher: () => void;
   onViewActivity: (activity: HCDActivity) => void;
+  externalSelectedLgaId?: string | null;
+  onExternalLgaChange?: (lgaId: string | null) => void;
 }
 
 export const LgaDashboard: React.FC<LgaDashboardProps> = ({
   onOpenCreateWizard,
   onOpenRoleSwitcher,
   onViewActivity,
+  externalSelectedLgaId,
 }) => {
   const { currentUser } = useAuth();
   const {
@@ -69,8 +72,14 @@ export const LgaDashboard: React.FC<LgaDashboardProps> = ({
   // Selected LGA to view in workspace
   // An approved LGA Desk Worker is strictly locked to their approved assignedLgaId
   const [selectedLgaIdForExecutive, setSelectedLgaIdForExecutive] = useState<string>(
-    currentUser.assignedLgaId || 'uyo'
+    externalSelectedLgaId || currentUser.assignedLgaId || 'uyo'
   );
+
+  React.useEffect(() => {
+    if (currentUser.role === 'state_admin' && externalSelectedLgaId) {
+      setSelectedLgaIdForExecutive(externalSelectedLgaId);
+    }
+  }, [currentUser.role, externalSelectedLgaId]);
 
   const activeLgaId =
     currentUser.role === 'lga_admin' && currentUser.assignedLgaId

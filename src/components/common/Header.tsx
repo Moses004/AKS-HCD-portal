@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { HcdLogo } from './Logos';
 import { KINETIC_EASE } from './MotionPrimitives';
 import { HeaderPredictiveSearch } from './HeaderPredictiveSearch';
+import { HeaderLgaQuickFilter } from './HeaderLgaQuickFilter';
 import { HCDActivity } from '../../types';
 import {
   Search,
@@ -45,6 +46,8 @@ interface HeaderProps {
   onSelectSearchActivity?: (activity: HCDActivity) => void;
   onSelectSearchLga?: (lgaId: string) => void;
   onJumpToPublicRegistry?: () => void;
+  selectedHeaderLgaId?: string | null;
+  onSelectHeaderLga?: (lgaId: string | null) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -60,6 +63,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectSearchActivity,
   onSelectSearchLga,
   onJumpToPublicRegistry,
+  selectedHeaderLgaId = null,
+  onSelectHeaderLga,
 }) => {
   const { currentUser, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -294,6 +299,23 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Primary Actions & User State */}
         <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+          {/* Dedicated 31-LGA Quick-Filter Dropdown */}
+          {onSelectHeaderLga && (
+            <HeaderLgaQuickFilter
+              selectedLgaId={selectedHeaderLgaId}
+              onSelectLga={onSelectHeaderLga}
+              includeNonPublished={
+                isStateExecutive &&
+                (currentTab === 'executive' ||
+                  currentTab === 'ptr' ||
+                  currentTab === 'targets' ||
+                  currentTab === 'lga')
+              }
+              isTenantLocked={isLgaOfficer && currentTab === 'lga'}
+              lockedLgaName={currentUser.assignedLgaName}
+            />
+          )}
+
           {/* Predictive Real-Time LGA Activity Search (Desktop Slide-In on Public Portal) */}
           {isPublicPortalView && onPublicSearchChange && (
             <HeaderPredictiveSearch

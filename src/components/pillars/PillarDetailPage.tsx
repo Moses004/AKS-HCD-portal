@@ -31,6 +31,8 @@ interface PillarDetailPageProps {
   onBackToSixPillars: () => void;
   onSelectPillarRoute: (pillarId: PillarId) => void;
   onViewActivity: (activity: HCDActivity) => void;
+  externalLgaId?: string | null;
+  onExternalLgaChange?: (lgaId: string | null) => void;
 }
 
 export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
@@ -38,6 +40,8 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
   onBackToSixPillars,
   onSelectPillarRoute,
   onViewActivity,
+  externalLgaId,
+  onExternalLgaChange,
 }) => {
   const { currentUser } = useAuth();
   const {
@@ -49,9 +53,16 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
     isLoading,
   } = useData();
 
-  const [filters, setFilters] = useState<PillarDashboardFilters>(DEFAULT_PILLAR_FILTERS);
-  const [selectedProfileLgaId, setSelectedProfileLgaId] = useState<string | null>(null);
-  const [selectedMapLgaId, setSelectedMapLgaId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<PillarDashboardFilters>(() => ({
+    ...DEFAULT_PILLAR_FILTERS,
+    lgaId: externalLgaId || 'ALL',
+  }));
+  const [selectedProfileLgaId, setSelectedProfileLgaId] = useState<string | null>(
+    externalLgaId || null
+  );
+  const [selectedMapLgaId, setSelectedMapLgaId] = useState<string | null>(
+    externalLgaId || null
+  );
   const [targetRows, setTargetRows] = useState<HCDLgaTargetPerformance[]>([]);
   const [targetFetchState, setTargetFetchState] = useState<TargetFetchState>('idle');
   const [targetFetchError, setTargetFetchError] = useState<string | null>(null);
@@ -60,11 +71,35 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
   const validPillar = isValidPillarId(pillarId, pillars);
   const canonicalPillarId = validPillar ? (pillarId.trim().toLowerCase() as PillarId) : null;
 
-  // Reset LGA sub-selection when switching between the 6 pillars
+  // Keep local LGA filter & inspector synced with the Header 31-LGA quick-filter dropdown
   useEffect(() => {
-    setSelectedProfileLgaId(null);
-    setSelectedMapLgaId(null);
-  }, [canonicalPillarId]);
+    const nextFilterLga = externalLgaId || 'ALL';
+    setFilters((prev) => {
+      if (prev.lgaId === nextFilterLga) return prev;
+      return {
+        ...prev,
+        lgaId: nextFilterLga,
+        senatorialDistrict: nextFilterLga !== 'ALL' ? 'ALL' : prev.senatorialDistrict,
+      };
+    });
+    setSelectedProfileLgaId(externalLgaId || null);
+    setSelectedMapLgaId(externalLgaId || null);
+  }, [externalLgaId]);
+
+  const handleFiltersChange = (next: PillarDashboardFilters) => {
+    setFilters(next);
+    if (next.lgaId !== filters.lgaId) {
+      onExternalLgaChange?.(next.lgaId === 'ALL' ? null : next.lgaId);
+    }
+  };
+
+  // Reset LGA map inspector sub-selection when switching between the 6 pillars if unfiltered
+  useEffect(() => {
+    if (!externalLgaId) {
+      setSelectedProfileLgaId(null);
+      setSelectedMapLgaId(null);
+    }
+  }, [canonicalPillarId, externalLgaId]);
 
   const isOfficer = Boolean(
     currentUser.isAuthenticated &&
@@ -215,7 +250,7 @@ export const PillarDetailPage: React.FC<PillarDetailPageProps> = ({
         analytics={analytics}
         allPillars={pillars}
         filters={filters}
-        onChangeFilters={setFilters}
+        onChangeFilters={handleFiltersChange}
         onBackToSixPillars={onBackToSixPillars}
         onSelectPillarRoute={onSelectPillarRoute}
         onExportPdf={handleExportPdf}

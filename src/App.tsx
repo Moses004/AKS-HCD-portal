@@ -231,7 +231,40 @@ function AppContent() {
     else if (tab === 'state-activities') handleNavigate('/executive/state-activities');
   };
 
+  const handleHeaderSelectLga = (lgaId: string | null) => {
+    setPersistedPortalFilters((prev) => ({
+      ...prev,
+      selectedLgaId: lgaId,
+      districtFilter: lgaId ? 'all' : prev.districtFilter,
+    }));
+
+    const isPrivilegedLgaWorkerOnDesk =
+      currentUser.isAuthenticated &&
+      currentUser.isPrivileged &&
+      currentUser.role === 'lga_admin' &&
+      (currentRoute === '/lga' || currentTab === 'lga');
+
+    const isInteractiveFilteredRoute =
+      currentRoute === '/' ||
+      currentRoute === '/reports' ||
+      parsePillarRoute(currentRoute) !== null ||
+      currentRoute.startsWith('/executive') ||
+      (currentRoute === '/lga' && currentUser.role === 'state_admin');
+
+    if (
+      (isPrivilegedLgaWorkerOnDesk && lgaId && lgaId !== currentUser.assignedLgaId) ||
+      !isInteractiveFilteredRoute
+    ) {
+      handleNavigate('/');
+    }
+  };
+
   const handleNavigateToLga = (lgaId: string) => {
+    setPersistedPortalFilters((prev) => ({
+      ...prev,
+      selectedLgaId: lgaId,
+      districtFilter: 'all',
+    }));
     if (currentUser.isAuthenticated && currentUser.isPrivileged) {
       switchLga(lgaId);
       handleTabChange('lga');
@@ -287,7 +320,11 @@ function AppContent() {
         <div className="max-w-7xl mx-auto px-dashboard-x sm:px-dashboard-x-sm lg:px-dashboard-x-lg py-dashboard-y">
           <LgaReportExportCentre
             isPageMode
-            defaultLgaId={currentUser.role === 'lga_admin' ? currentUser.assignedLgaId : undefined}
+            defaultLgaId={
+              currentUser.role === 'lga_admin'
+                ? currentUser.assignedLgaId
+                : persistedPortalFilters.selectedLgaId || undefined
+            }
             onClose={() => handleNavigate('/')}
           />
         </div>
@@ -305,6 +342,8 @@ function AppContent() {
             handleNavigate(`/public/pillars/${encodeURIComponent(nextPillarId)}`)
           }
           onViewActivity={(act) => setInspectedActivity(act)}
+          externalLgaId={persistedPortalFilters.selectedLgaId}
+          onExternalLgaChange={handleHeaderSelectLga}
         />
       );
     }
@@ -347,6 +386,8 @@ function AppContent() {
             onOpenCreateWizard={() => setIsWizardOpen(true)}
             onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
             onViewActivity={(act) => setInspectedActivity(act)}
+            externalSelectedLgaId={persistedPortalFilters.selectedLgaId}
+            onExternalLgaChange={handleHeaderSelectLga}
           />
         );
       }
@@ -364,6 +405,8 @@ function AppContent() {
             onOpenReportExport={() => setIsReportExportOpen(true)}
             onViewActivity={(act) => setInspectedActivity(act)}
             onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+            selectedLgaFilter={persistedPortalFilters.selectedLgaId}
+            onChangeSelectedLgaFilter={handleHeaderSelectLga}
           />
         );
       }
@@ -382,6 +425,8 @@ function AppContent() {
             onOpenReportExport={() => setIsReportExportOpen(true)}
             onViewActivity={(act) => setInspectedActivity(act)}
             onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+            selectedLgaFilter={persistedPortalFilters.selectedLgaId}
+            onChangeSelectedLgaFilter={handleHeaderSelectLga}
           />
         );
       }
@@ -400,6 +445,8 @@ function AppContent() {
             onOpenReportExport={() => setIsReportExportOpen(true)}
             onViewActivity={(act) => setInspectedActivity(act)}
             onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+            selectedLgaFilter={persistedPortalFilters.selectedLgaId}
+            onChangeSelectedLgaFilter={handleHeaderSelectLga}
           />
         );
       }
@@ -418,6 +465,8 @@ function AppContent() {
             onOpenReportExport={() => setIsReportExportOpen(true)}
             onViewActivity={(act) => setInspectedActivity(act)}
             onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+            selectedLgaFilter={persistedPortalFilters.selectedLgaId}
+            onChangeSelectedLgaFilter={handleHeaderSelectLga}
           />
         );
       }
@@ -532,6 +581,8 @@ function AppContent() {
             el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }}
+        selectedHeaderLgaId={persistedPortalFilters.selectedLgaId}
+        onSelectHeaderLga={handleHeaderSelectLga}
       />
 
       {/* Global Official Print Letterhead (visible when printing main pages) */}
@@ -576,6 +627,11 @@ function AppContent() {
         {isReportExportOpen && (
           <ReportExportModal
             isOpen={isReportExportOpen}
+            defaultLgaId={
+              currentUser.role === 'lga_admin'
+                ? currentUser.assignedLgaId
+                : persistedPortalFilters.selectedLgaId || undefined
+            }
             onClose={() => setIsReportExportOpen(false)}
           />
         )}

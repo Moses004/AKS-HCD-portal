@@ -98,6 +98,11 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
     return defaultLgaId || (isStateAdmin ? 'all' : 'all');
   });
 
+  useEffect(() => {
+    if (isLgaAdmin && userAssignedLgaId) return;
+    setSelectedLgaId(defaultLgaId || 'all');
+  }, [defaultLgaId, isLgaAdmin, userAssignedLgaId]);
+
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');

@@ -31,6 +31,7 @@ import {
 
 interface ExecutiveLgaComparisonChartProps {
   activities: HCDActivity[];
+  selectedLgaId?: string | null;
 }
 
 // Senatorial District Accent Colors & Config
@@ -57,6 +58,7 @@ const DISTRICT_COLORS: Record<string, { primary: string; hover: string; light: s
 
 export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartProps> = ({
   activities,
+  selectedLgaId = null,
 }) => {
   const { pillars, getPillarDisplayName } = useData();
   // Filter and Sorting state
@@ -120,9 +122,13 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
       };
     });
 
-    // Apply district filtering
+    // Apply header quick-filter LGA scoping or senatorial district filtering
     let filtered = results;
-    if (districtFilter !== 'all') {
+    if (selectedLgaId) {
+      filtered = filtered.filter(
+        (item) => item.id.toLowerCase() === selectedLgaId.toLowerCase()
+      );
+    } else if (districtFilter !== 'all') {
       filtered = filtered.filter((item) => item.senatorialDistrict === districtFilter);
     }
 
@@ -136,12 +142,12 @@ export const ExecutiveLgaComparisonChart: React.FC<ExecutiveLgaComparisonChartPr
     }
 
     // Top N slice if active
-    if (highlightTopCount < 31) {
+    if (!selectedLgaId && highlightTopCount < 31) {
       filtered = filtered.slice(0, highlightTopCount);
     }
 
     return filtered;
-  }, [activities, districtFilter, pillarFilter, sortOrder, displayLayout, highlightTopCount, metricType]);
+  }, [activities, selectedLgaId, districtFilter, pillarFilter, sortOrder, displayLayout, highlightTopCount, metricType]);
 
   // Aggregate KPI summary - STRICTLY DERIVED FROM DATABASE RECORDS
   const summaryKpis = useMemo<{
