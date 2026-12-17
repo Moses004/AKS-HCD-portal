@@ -6,15 +6,15 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "start": "node server.mjs",
-    "preview": "vite preview --host=0.0.0.0",
+    "preview": "vite preview --host=0.0.0.0 --port=3000",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test:unit": "tsx scripts/test_unit.ts",
-    "test": "tsx scripts/test_suite.ts && tsx scripts/test_state_activities.ts && tsx scripts/test_image_reliability.ts"
+    "test": "tsx scripts/test_suite.ts && tsx scripts/test_state_activities.ts && tsx scripts/test_image_reliability.ts",
+    "verify:hostinger": "node scripts/verify_hostinger_dist.mjs"
   },
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=22"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

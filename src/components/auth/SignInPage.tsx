@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { HcdLogo } from '../common/Logos';
 import {
@@ -29,6 +29,15 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const navTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,8 +57,11 @@ export const SignInPage: React.FC<SignInPageProps> = ({ onNavigate }) => {
         setErrorMessage(res.error || 'Authentication rejected. Verify official credentials.');
       } else {
         setSuccessMessage('Identity verified. Routing to appropriate workspace...');
+        if (navTimerRef.current !== null) {
+          window.clearTimeout(navTimerRef.current);
+        }
         // Brief moment to allow state to settle
-        setTimeout(() => {
+        navTimerRef.current = window.setTimeout(() => {
           const user = res.user || currentUser;
           if (user.role === 'state_admin' && user.isPrivileged) {
             onNavigate('/executive');

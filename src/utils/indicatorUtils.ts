@@ -127,7 +127,9 @@ export const joinIndicatorsToMeasurements = (
 
     // Completeness check
     const isMissingEvidence = ind.evidence_required && ind.evidence_required.length > 0 && !latest.evidence_reference;
-    const isMissingNumeric = ind.measurement_unit !== 'text' && latest.value_numeric === null && latest.value_numeric === undefined;
+    const isMissingNumeric =
+      ind.measurement_unit !== 'text' &&
+      (latest.value_numeric === null || latest.value_numeric === undefined);
     const status: 'Data reported' | 'Incomplete submission' =
       isMissingEvidence || isMissingNumeric ? 'Incomplete submission' : 'Data reported';
 

@@ -932,7 +932,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                 }}
                 className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-800 focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium"
               >
-                <option value="all">All 6 Categories (39 Indicators)</option>
+                <option value="all">All 6 Categories ({indicators.length} Indicators)</option>
                 {HCD_REPORTING_CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.name}>
                     {cat.name} ({cat.expectedCount} indicators)
@@ -1335,7 +1335,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
               {totalScopedIndicators}
             </span>
             <span className="text-[10px] text-slate-500 mt-0.5 block">
-              {selectedCategory === 'all' ? 'All 34 indicators' : selectedCategory}
+              {selectedCategory === 'all' ? `All ${indicators.length} indicators` : selectedCategory}
             </span>
           </div>
 
@@ -1747,7 +1747,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
             <Download className="w-4 h-4 text-emerald-700" />
-            <span>Authorized Export Formats (Full 34 Indicators + Joined Activities)</span>
+            <span>Authorized Export Formats (Full {indicators.length} Indicators + Joined Activities)</span>
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1769,7 +1769,7 @@ export const LgaReportExportCentre: React.FC<LgaReportExportCentreProps> = ({
                 {isExporting && exportType === 'excel' ? 'Generating...' : 'Excel Workbook (.xlsx)'}
               </span>
               <span className="text-[11px] text-emerald-800/80 mt-1 text-justified block w-full">
-                Comprehensive workbook including dedicated Indicator Catalogue with all 34 indicators.
+                Comprehensive workbook including dedicated Indicator Catalogue with all {indicators.length} indicators.
               </span>
             </button>
 
